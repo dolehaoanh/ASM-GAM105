@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags:
+  - matdat
+  - PlayerBullet
+  - Enemy
+  - PlayerSword
+  - do
+  - re
+  - mi
+  - fa
+  - sol
+  - la
+  - ti
+  - do2
+  - ru
+  - mu
+  - su
+  - lu
+  - tu
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Circle
+  - Enemy
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: PlayerBullet
+    uniqueID: 3182696485
+    locked: 0
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Gun
+    uniqueID: 925648273
+    locked: 0
+  - name: Enemy
+    uniqueID: 2046158557
+    locked: 0
+  - name: HpBar
+    uniqueID: 2599743691
+    locked: 0
+  m_RenderingLayers:
+  - Default
