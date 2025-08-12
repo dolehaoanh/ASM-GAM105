@@ -23,6 +23,11 @@ public class EnemyGAM105 : EnemyLGD
     {
         // Lay NavMeshAgent som de SetInfo() co the su dung truoc Start()
         agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            agent.updateRotation = false; // NavMesh khong tu xoay root (2D)
+            agent.updateUpAxis = false;   // Dat truc Z lam up axis (2D)
+        }
     }
 
     public void SetInfo(EnemyInfomationGAM105 enemyInfo)
@@ -41,7 +46,6 @@ public class EnemyGAM105 : EnemyLGD
         if (agent != null)
         {
             agent.speed = info.speed;
-            Debug.Log($"[EnemyGAM105] Set agent.speed = {agent.speed} (info.speed = {info.speed})");
         }
 
         // Cap nhat HP tu info
@@ -55,7 +59,6 @@ public class EnemyGAM105 : EnemyLGD
         base.Start();
 
         _animator = GetComponent<Animator>();
-        GetComponent<SpriteRenderer>().flipX = true;
 
         // Neu Spawner chua goi SetInfo thi dung mac dinh slimeLv1
         if (info == null && slimeLv1 != null)
@@ -66,7 +69,9 @@ public class EnemyGAM105 : EnemyLGD
 
     protected override void Update()
     {
-        transform.rotation = Quaternion.identity; // NAVMESH 2D: giu dung truc Z
+    // Dam bao huong facing dung huong (ke thua tu base)
+    FlipEnemy();
+
         if (death || player == null || info == null) return;
 
         // Level up logic -> su dung ApplyInfo de dam bao speed duoc cap nhat
@@ -144,22 +149,25 @@ public class EnemyGAM105 : EnemyLGD
 
     void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("PlayerBullet"))
+        if (collision.CompareTag("Player"))
         {
-            // Su dung attack value hien tai cua Player de tinh dam, neu ko available thi set = 1
-            float dmg = player != null ? player.atk : 1f;
-            TakeDamage(dmg);
-            if (cuteDeathAudio != null)
-                cuteDeathAudio.Play();
-        }
-        else if (collision.CompareTag("Player"))
-        {
-            PlayerController player = collision.GetComponent<PlayerController>();
-            if (player != null)
+            // Doi ten bien de tranh shadow field 'player' tu base
+            PlayerController pc = collision.GetComponent<PlayerController>();
+            if (pc != null)
             {
-                player.TakeDamage(info.atkDmg);
+                pc.TakeDamage(info.atkDmg);
             }
-            Destroy(gameObject);
+            base.Die();
+        }
+    }
+
+    // Khi bi trung dan: quay visual va phat am thanh de bao
+    public override void OnHitByBullet()
+    {
+        base.OnHitByBullet();
+        if (cuteDeathAudio != null)
+        {
+            cuteDeathAudio.Play();
         }
     }
 
@@ -170,7 +178,7 @@ public class EnemyGAM105 : EnemyLGD
         _animator.Play("SlimeDeath");
         yield return new WaitForSeconds(0.33f);
         GameManagerGAM105.gm.AddScore();
-        Destroy(gameObject);
+    base.Die();
     }
 }
 

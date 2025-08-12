@@ -1,3 +1,4 @@
+using Unity.Collections;
 using UnityEngine;
 
 public class BulletGAM105 : MonoBehaviour
@@ -14,6 +15,8 @@ public class BulletGAM105 : MonoBehaviour
 
     private void Start()
     {
+    // Dat tag de dong bo voi Sword (PlayerBullet)
+    gameObject.tag = "PlayerBullet";
         Destroy(gameObject, 3f); // Huỷ đạn sau 3 giây để tối ưu hóa
     }
 
@@ -39,14 +42,12 @@ public class BulletGAM105 : MonoBehaviour
     // Xử lý va chạm với enemy
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("Enemy"))
+        EnemyLGD enemy = collision.GetComponent<EnemyLGD>() ?? collision.GetComponentInParent<EnemyLGD>();
+        if (enemy != null)
         {
-            EnemyLGD enemy = collision.GetComponent<EnemyLGD>();
-            if (enemy != null)
-            {
-                enemy.TakeDamage(damage); // Gây damage theo giá trị của player
-            }
-            Destroy(gameObject); // Huỷ đạn sau khi va chạm
+            enemy.TakeDamage(damage);
+            enemy.OnHitByBullet();
+            Destroy(gameObject);
         }
     }
 }

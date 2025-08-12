@@ -1,13 +1,25 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AI;
 
 public class BasicEnemy : EnemyLGD
 {
+    private NavMeshAgent agent; // NavMeshPlus 2D agent
     [Header("Stats cua Enemy")]
     public EnemyInfomationGAM105[] levelStats;
     private int currentLevel = 0;
     private Animator _animator;
+
+    void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            agent.updateRotation = false; // 2D flags
+            agent.updateUpAxis = false;
+        }
+    }
 
     protected override void Start()
     {
@@ -16,6 +28,10 @@ public class BasicEnemy : EnemyLGD
         maxHP = levelStats[currentLevel].maxHealth;
         currentHP = maxHP;
         UpdateHpBar();
+        if (agent != null)
+        {
+            agent.speed = levelStats[currentLevel].speed;
+        }
     }
 
     protected override void Update()
@@ -24,7 +40,15 @@ public class BasicEnemy : EnemyLGD
         if (player != null && levelStats.Length > 0)
         {
             float speed = levelStats[currentLevel].speed;
-            transform.position = Vector2.MoveTowards(transform.position, player.transform.position, speed * Time.deltaTime);
+            if (agent != null)
+            {
+                agent.speed = speed;
+                agent.SetDestination(player.transform.position);
+            }
+            else
+            {
+                transform.position = Vector2.MoveTowards(transform.position, player.transform.position, speed * Time.deltaTime);
+            }
             FlipEnemy();
         }
     }
@@ -49,6 +73,7 @@ public class BasicEnemy : EnemyLGD
             _animator.Play("BasicEnemyExplode");
             yield return new WaitForSeconds(0.5f);
         }
+    if (agent != null) agent.isStopped = true;
         GameManagerGAM105.gm.AddScore();
         Debug.Log("BasicEnemy killed. Score: " + GameManagerGAM105.gm.GetScore());
         // Goi base.Die() de kich hoat logic drop item va log

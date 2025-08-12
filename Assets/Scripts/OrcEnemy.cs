@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AI;
 
 public class OrcEnemy : EnemyLGD
 {
@@ -14,15 +15,31 @@ public class OrcEnemy : EnemyLGD
     private bool isAttacking;
     private bool isHurting = false;
     private float levelChangeTimer = 0f;
+    private NavMeshAgent agent;
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            // Configure for 2D NavMesh (NavMeshPlus): no Y-up, no auto rotation
+            agent.updateUpAxis = false;
+            agent.updateRotation = false;
+        }
+    }
 
     protected override void Start()
     {
         base.Start();
         _animator = GetComponent<Animator>();
         info = orcLv1;
-    maxHP = (float)info.maxHealth;
-    currentHP = maxHP;
+        maxHP = (float)info.maxHealth;
+        currentHP = maxHP;
         UpdateHpBar();
+        if (agent != null)
+        {
+            agent.speed = info.speed;
+        }
     }
 
     protected override void Update()
@@ -50,13 +67,26 @@ public class OrcEnemy : EnemyLGD
 
         if (Vector2.Distance(transform.position, player.transform.position) > info.atkRange)
         {
-            Vector3 directionToPlayer = player.transform.position - transform.position;
-            directionToPlayer.Normalize();
-            transform.Translate(directionToPlayer * (info.speed * Time.deltaTime));
+            if (agent != null)
+            {
+                agent.isStopped = false;
+                agent.SetDestination(player.transform.position);
+            }
+            else
+            {
+                Vector3 directionToPlayer = player.transform.position - transform.position;
+                directionToPlayer.Normalize();
+                transform.Translate(directionToPlayer * (info.speed * Time.deltaTime));
+            }
             _animator.Play("OrcMove");
         }
         else
         {
+            if (agent != null)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+            }
             if (timer > 0)
             {
                 timer -= Time.deltaTime;
@@ -77,6 +107,10 @@ public class OrcEnemy : EnemyLGD
         maxHP = info.maxHealth;
         currentHP = maxHP;
         UpdateHpBar();
+        if (agent != null)
+        {
+            agent.speed = info.speed;
+        }
     }
 
     public override void TakeDamage(float damage)
@@ -115,23 +149,21 @@ public class OrcEnemy : EnemyLGD
     timer = info.atkCd;
     }
 
-    void OnTriggerEnter2D(Collider2D collision)
-    {
-        if (collision.CompareTag("PlayerBullet"))
-        {
-            float dmg = player != null ? player.atk : 1f;
-            TakeDamage(dmg);
-        }
-    // Orc khong gay damage khi cham vao Player
-    }
+    // Bullet damage is handled by the bullet script for non-slime enemies (to avoid double damage).
 
     IEnumerator DelayBeforeDeath()
     {
         death = true;
         gameObject.GetComponent<Collider2D>().enabled = false;
+        if (agent != null)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
         _animator.Play("OrcDeath");
         yield return new WaitForSeconds(0.33f);
         GameManagerGAM105.gm.AddScore();
-        Destroy(gameObject);
+        // Use base.Die() to trigger item drop logic and cleanup
+        base.Die();
     }
 }

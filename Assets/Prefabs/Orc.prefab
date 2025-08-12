@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7843233231563762131}
   - component: {fileID: 7432772438383869473}
   - component: {fileID: -4543857011429933825}
+  - component: {fileID: -8096228458999570053}
   m_Layer: 7
   m_Name: Orc
   m_TagString: Enemy
@@ -193,9 +194,32 @@ MonoBehaviour:
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
   itemDropChance: 1
   hpBar: {fileID: 7753711666829729622}
+  rotateOnHit: {fileID: 0}
   orcLv1: {fileID: 11400000, guid: a389ae0c6396642c79579c610411e2d5, type: 2}
   orcLv2: {fileID: 11400000, guid: 7b4e5712b4e104362833fe81790a3c8f, type: 2}
   orcLv3: {fileID: 11400000, guid: 41021926f044b4131bb49d1626afe057, type: 2}
+--- !u!195 &-8096228458999570053
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5711749115011069932}
+  m_Enabled: 1
+  m_AgentTypeID: -334000983
+  m_Radius: 0.79
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2.34
+  m_BaseOffset: 0.91
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1001 &5272080209853137613
 PrefabInstance:
   m_ObjectHideFlags: 0

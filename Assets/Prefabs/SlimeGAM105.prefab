@@ -32,7 +32,7 @@ Transform:
   m_GameObject: {fileID: 1944383811269837640}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.542, y: -0.552, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -131,6 +131,7 @@ MonoBehaviour:
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
   itemDropChance: 0.3
   hpBar: {fileID: 5331968371518953829}
+  rotateOnHit: {fileID: 5417520825175800666}
   slimeLv1: {fileID: 11400000, guid: 852debb91c79a4d52b17b33a7da10123, type: 2}
   slimeLv2: {fileID: 11400000, guid: 28590eb78216b4cff8286f57fe73b93d, type: 2}
   slimeLv3: {fileID: 11400000, guid: 9255ddc27ca03477f81ab92362538c5b, type: 2}
@@ -169,8 +170,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.8788532}
-  m_Radius: 0.36807227
+  m_Offset: {x: 0, y: -0.09065133}
+  m_Radius: 0.39336365
 --- !u!50 &5456615405600719713
 Rigidbody2D:
   serializedVersion: 5
@@ -179,14 +180,14 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1944383811269837640}
-  m_BodyType: 1
+  m_BodyType: 0
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -219,7 +220,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
-  MinDistance: 1
+  MinDistance: 0.055786908
   MaxDistance: 500
   Pan2D: 0
   rolloffMode: 0
@@ -314,7 +315,7 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 0.82
-  m_BaseOffset: -0.47
+  m_BaseOffset: 0.48
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
 --- !u!1001 &7732243304029914366
@@ -403,7 +404,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3268526547379562246, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.48
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3268526547379562246, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

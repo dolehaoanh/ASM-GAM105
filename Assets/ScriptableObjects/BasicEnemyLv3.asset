@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89f132ec0bcc7491fa0583e558a1528e, type: 3}
   m_Name: BasicEnemyLv3
   m_EditorClassIdentifier: 
-  health: 11
-  maxHealth: 11
+  health: 12
+  maxHealth: 12
   speed: 6
   atkDmg: 3
   def: 2

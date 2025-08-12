@@ -17,6 +17,9 @@ public abstract class EnemyLGD : MonoBehaviour
     protected float currentHP;
     protected float maxHP;
 
+
+    // Them transform de de quay khi bi trung dan (chi quay visual, ko quay root)
+    [SerializeField] protected Transform rotateOnHit;
     protected virtual void Start()
     {
         player = FindAnyObjectByType<PlayerController>();
@@ -29,6 +32,31 @@ public abstract class EnemyLGD : MonoBehaviour
             transform.localScale = new Vector3(player.transform.position.x < transform.position.x ? -1 : 1, 1, 1);
         }
     }
+
+
+    // Goi khi enemy bi trung dan -> quay Z 180 do tren visual child
+    // Ly do: root co the bi cac he thong khac (Animator/logic) reset rotation
+    public virtual void OnHitByBullet()
+    {
+        if (rotateOnHit == null)
+        {
+            var sr = GetComponentInChildren<SpriteRenderer>();
+            rotateOnHit = sr != null ? sr.transform : transform;
+        }
+    // Debug: in ra transform se quay va goc Z truoc/sau
+    float beforeZ = rotateOnHit.localEulerAngles.z;
+    Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(truoc)={beforeZ}");
+
+    // Quay Z 180 do (va mod 360 do de tranh tran so)
+    Vector3 currentEuler = rotateOnHit.localEulerAngles;
+    currentEuler.z = (currentEuler.z + 180f) % 360f;
+    rotateOnHit.localEulerAngles = currentEuler;
+
+    float afterZ = rotateOnHit.localEulerAngles.z;
+    Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(sau)={afterZ}");
+    }
+
+
     protected void UpdateHpBar()
     {
         if (hpBar != null && maxHP > 0)
@@ -54,7 +82,7 @@ public abstract class EnemyLGD : MonoBehaviour
             // Spawn item tai vi tri enemy
             Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
             // Debug log khi drop item
-            Debug.Log($"[EnemyLGD] {gameObject.name} dropped item: {itemDropPrefab.name} at {transform.position}");
+            Debug.Log($"[EnemyLGD] {gameObject.name} roi item {itemDropPrefab.name} tai {transform.position}");
         }
         else if (itemDropPrefab == null)
         {
