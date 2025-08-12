@@ -44,10 +44,16 @@ namespace SingletonExample
             if (!Application.isPlaying) return;
             DonDestroyOnLoad(gameObject);
             InitializationTime = Time.time;
-
-            if (instance == null){
-                instance = this as T;
+            T[] oldInstances = FindObjectsOfType<T>(FindObjectsSortMode.None);
+            foreach (T old in oldInstances){
+                if (old.GetComponent<RegulatorSingleton<T>>().InitializationTime < InitializationTime){
+                    Destroy(old.gameObject);
+                }
             }
+            if (instance == null)
+                {
+                    instance = this as T;
+                }
 
         }
     }

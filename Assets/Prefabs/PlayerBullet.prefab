@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 1265744075133022132}
   - component: {fileID: 1868294123455421941}
   - component: {fileID: 6564404417361510801}
-  - component: {fileID: 5139237244911451425}
   m_Layer: 0
   m_Name: PlayerBullet
   m_TagString: PlayerBullet
@@ -126,17 +125,3 @@ CapsuleCollider2D:
   m_Offset: {x: -0.031243628, y: -0.010415074}
   m_Size: {x: 1.0278225, y: 0.3126745}
   m_Direction: 1
---- !u!114 &5139237244911451425
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2684527008725174132}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efe5452c53f8d4b1b820ec50b115b90b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bulletSpeed: 20
-  timeUntilDestroy: 5

@@ -1,19 +1,15 @@
-
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI; // THEM VAO DE DUNG DUOC NAVMESH AI + 2D PLUGIN FROM GITHUB (H8MAN)
+
 // Ke thua tu EnemyLGD cho hpBar, TakeDamage, Die, va shared logic
 public class EnemyGAM105 : EnemyLGD
 {
-    public void SetInfo(EnemyInfomationGAM105 enemyInfo)
-    {
-        info = enemyInfo;
-    maxHP = (float)info.maxHealth;
-    currentHP = maxHP;
-        UpdateHpBar();
-    }
+    NavMeshAgent agent; // NAVMESH!!
     public EnemyInfomationGAM105 slimeLv1;
     public EnemyInfomationGAM105 slimeLv2;
     public EnemyInfomationGAM105 slimeLv3;
+
     private EnemyInfomationGAM105 info;
     private Animator _animator;
     private bool isHurting = false;
@@ -23,44 +19,74 @@ public class EnemyGAM105 : EnemyLGD
     public AudioSource cuteDeathAudio;
     private float levelChangeTimer = 0f;
 
+    void Awake()
+    {
+        // Lay NavMeshAgent som de SetInfo() co the su dung truoc Start()
+        agent = GetComponent<NavMeshAgent>();
+    }
+
+    public void SetInfo(EnemyInfomationGAM105 enemyInfo)
+    {
+        // Ap dung thong tin stats tu ScriptableObject
+        ApplyInfo(enemyInfo);
+    }
+
+    // Helper gom logic cap nhat stats vao 1 method de tai su dung
+    private void ApplyInfo(EnemyInfomationGAM105 newInfo)
+    {
+        info = newInfo;
+
+        // Gan speed cho NavMeshAgent o runtime
+        if (agent == null) agent = GetComponent<NavMeshAgent>(); // phong truong hop null
+        if (agent != null)
+        {
+            agent.speed = info.speed;
+            Debug.Log($"[EnemyGAM105] Set agent.speed = {agent.speed} (info.speed = {info.speed})");
+        }
+
+        // Cap nhat HP tu info
+        maxHP = info.maxHealth;         // su dung float trong he thong HP
+        currentHP = maxHP;              // co the thay doi neu muon giu HP hien tai khi len level
+        UpdateHpBar();                  // cap nhat UI hpBar
+    }
+
     protected override void Start()
     {
         base.Start();
+
         _animator = GetComponent<Animator>();
         GetComponent<SpriteRenderer>().flipX = true;
-        info = slimeLv1;
-        maxHP = info.maxHealth;
-        currentHP = maxHP;
-        UpdateHpBar();
+
+        // Neu Spawner chua goi SetInfo thi dung mac dinh slimeLv1
+        if (info == null && slimeLv1 != null)
+        {
+            ApplyInfo(slimeLv1);
+        }
     }
 
     protected override void Update()
     {
-        if (death || player == null || info == null)
-            return;
-        // Level up logic
+        transform.rotation = Quaternion.identity; // NAVMESH 2D: giu dung truc Z
+        if (death || player == null || info == null) return;
+
+        // Level up logic -> su dung ApplyInfo de dam bao speed duoc cap nhat
         levelChangeTimer += Time.deltaTime;
         if (levelChangeTimer >= 60f && info != slimeLv3)
         {
-            info = slimeLv3;
-            maxHP = (float)info.maxHealth;
-            currentHP = maxHP;
-            UpdateHpBar();
+            ApplyInfo(slimeLv3); // cap nhat speed + HP + hpBar
         }
         else if (levelChangeTimer >= 30f && info != slimeLv2 && levelChangeTimer < 60f)
         {
-            info = slimeLv2;
-            maxHP = (float)info.maxHealth;
-            currentHP = maxHP;
-            UpdateHpBar();
+            ApplyInfo(slimeLv2); // cap nhat speed + HP + hpBar
         }
+
         if (isHurting) return;
-        // Logic cua Move/attack
+
+        // Move / Attack
         if (Vector2.Distance(transform.position, player.transform.position) > info.atkRange)
         {
-            Vector3 directionToPlayer = player.transform.position - transform.position;
-            directionToPlayer.Normalize();
-            transform.Translate(directionToPlayer * (info.speed * Time.deltaTime));
+            // Di chuyen bang NavMesh
+            if (agent != null) agent.SetDestination(player.transform.position);
             _animator.Play("SlimeMove");
         }
         else

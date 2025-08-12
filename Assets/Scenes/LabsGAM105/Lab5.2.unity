@@ -1169,7 +1169,7 @@ AudioSource:
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -2134,6 +2134,54 @@ PrefabInstance:
     - target: {fileID: 8603435918372966710, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
       propertyPath: m_LocalPosition.y
       value: -1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[0].x
+      value: -0.046636224
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[0].y
+      value: 0.26317906
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].x
+      value: -0.29102325
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].y
+      value: -0.11936903
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].x
+      value: 0.04921353
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].y
+      value: -0.23497432
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[6].x
+      value: 2.6407347
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[6].y
+      value: -2.4403481
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[7].x
+      value: 2.9544945
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[7].y
+      value: -2.0904245
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[9].x
+      value: 0.20935452
+      objectReference: {fileID: 0}
+    - target: {fileID: 8754525824512663333, guid: 13b8d8beb65d74ee0bf751151dcb8cec, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[9].y
+      value: 0.2402631
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -4036,7 +4084,6 @@ MonoBehaviour:
   boinkWhenHit: {fileID: 1068365088}
   totalYellowDots: 0
   gameStatsSO: {fileID: 11400000, guid: e99ba78ca8d0048cdbbbb7d3de513d78, type: 2}
-  death: 0
   topBarUI: {fileID: 1603346431}
 --- !u!50 &1446358201
 Rigidbody2D:

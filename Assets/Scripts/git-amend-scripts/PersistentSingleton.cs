@@ -1,58 +1,58 @@
-using UnityEngine;
+// using UnityEngine;
 
 
-namespace SingletonExample
-    /// <summary>
-    /// A persistent singleton that survives scene changes
-    /// </summary>
-{
-    public class PersistentSingleton<T> : MonoBehaviour where T : Component
-    {
-        public bool AutoUnparentOnAwake = true;
-        protected static T instance;
+// namespace SingletonExample
+//     /// <summary>
+//     /// A persistent singleton that survives scene changes
+//     /// </summary>
+// {
+//     public class PersistentSingleton<T> : MonoBehaviour where T : Component
+//     {
+//         public bool AutoUnparentOnAwake = true;
+//         protected static T instance;
 
-        public static bool HasInstance => instance != null;
-        public static T TryGetInstance() => HasInstance ? instance : null;
+//         public static bool HasInstance => instance != null;
+//         public static T TryGetInstance() => HasInstance ? instance : null;
 
 
-        public static T Instance
-        {
-            get
-            {
-                if (instance == null)
-                {
-                    instance = FindObjectOfType<T>();
-                    if (instance == null)
-                    {
-                        var go = new GameObject(typeof(T).Name + "Auto-Generated");
-                        instance = go.AddComponent<T>();
-                    }
-                }
-                return instance;
-            }
-        }
+//         public static T Instance
+//         {
+//             get
+//             {
+//                 if (instance == null)
+//                 {
+//                     instance = FindObjectOfType<T>();
+//                     if (instance == null)
+//                     {
+//                         var go = new GameObject(typeof(T).Name + "Auto-Generated");
+//                         instance = go.AddComponent<T>();
+//                     }
+//                 }
+//                 return instance;
+//             }
+//         }
 
-        protected virtual void Awake()
-        {
-            InitializeSingleton();
-        }
+//         protected virtual void Awake()
+//         {
+//             InitializeSingleton();
+//         }
 
-        protected virtual void InitializeSingleton()
-        {
-            if (!Application.isPlaying) return;
+//         protected virtual void InitializeSingleton()
+//         {
+//             if (!Application.isPlaying) return;
 
-            if (AutoUnparentOnAwake){
-                transform.SetParent(null);
-            }
-            if (instance == null){
-            instance = this as T;
-            DonDestroyOnLoad(gameObject);
-            } else {
-                if (instance != this) {
-                    Destroy(gameObject);
-                }
-            }
-        }
-    }
-}
+//             if (AutoUnparentOnAwake){
+//                 transform.SetParent(null);
+//             }
+//             if (instance == null){
+//             instance = this as T;
+//             DonDestroyOnLoad(gameObject);
+//             } else {
+//                 if (instance != this) {
+//                     Destroy(gameObject);
+//                 }
+//             }
+//         }
+//     }
+// }
 

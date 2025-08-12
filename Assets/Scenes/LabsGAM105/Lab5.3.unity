@@ -6075,7 +6075,7 @@ AudioSource:
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -6196,7 +6196,6 @@ MonoBehaviour:
   boinkWhenHit: {fileID: 425461326}
   totalYellowDots: 0
   gameStatsSO: {fileID: 11400000, guid: e99ba78ca8d0048cdbbbb7d3de513d78, type: 2}
-  death: 0
   topBarUI: {fileID: 1257149654}
 --- !u!50 &2120510695
 Rigidbody2D:
