@@ -70,7 +70,6 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (slime != null && slimeDataList.Count > levelIdx)
                 {
                     slime.SetInfo(slimeDataList[levelIdx]);
-                    Debug.Log($"Vua spawn mot SlimeLv{levelIdx + 1}");
                 }
             }
             // 33% chance tao ra BasicEnemy
@@ -81,7 +80,6 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (basic != null && basicEnemyDataList.Count > levelIdx)
                 {
                     basic.levelStats = new EnemyInfomationGAM105[] { basicEnemyDataList[levelIdx] };
-                    Debug.Log($"Vua spawn mot BasicEnemyLv{levelIdx + 1}");
                 }
             }
             // 11% chance tao ra Orc
@@ -92,7 +90,6 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (orc != null && orcDataList.Count > levelIdx)
                 {
                     orc.SetInfo(orcDataList[levelIdx]);
-                    Debug.Log($"Vua spawn mot OrcLv{levelIdx + 1}");
                 }
             }
             // 1% reserved de spawn Boss (CHUA LAM)

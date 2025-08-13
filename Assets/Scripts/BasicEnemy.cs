@@ -75,7 +75,6 @@ public class BasicEnemy : EnemyLGD
         }
     if (agent != null) agent.isStopped = true;
         GameManagerGAM105.gm.AddScore();
-        Debug.Log("BasicEnemy killed. Score: " + GameManagerGAM105.gm.GetScore());
         // Goi base.Die() de kich hoat logic drop item va log
         base.Die();
     }
@@ -87,7 +86,6 @@ public class BasicEnemy : EnemyLGD
         currentHP -= finalDamage;
         currentHP = Mathf.Max(currentHP, 0);
         UpdateHpBar();
-        Debug.Log($"BasicEnemy nhan {finalDamage} damage (goc: {damage}, def: {def})");
         if (currentHP <= 0)
         {
             StartCoroutine(ExplodeAndDestroy());

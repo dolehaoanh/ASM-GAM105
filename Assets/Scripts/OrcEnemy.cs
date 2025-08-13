@@ -144,7 +144,6 @@ public class OrcEnemy : EnemyLGD
     {
     _animator.Play("OrcAttack");
     yield return new WaitForSeconds(0.5f);
-    Debug.Log($"OrcEnemy tan cong Player, gay {info.atkDmg} damage");
     player.TakeDamage(info.atkDmg);
     timer = info.atkCd;
     }

@@ -117,14 +117,14 @@ public class EnemyGAM105 : EnemyLGD
         currentHP -= finalDamage;
         currentHP = Mathf.Max(currentHP, 0f);
         UpdateHpBar();
-        Debug.Log($"Slime {gameObject.name} nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
+        // Debug.Log($"Slime {gameObject.name} nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
             StartCoroutine(DelayBeforeDeath());
         }
         else
         {
-            Debug.Log($"Slime {gameObject.name} nhan damage va dang chay SlimeHurt animation.");
+            // Debug.Log($"Slime {gameObject.name} nhan damage va dang chay SlimeHurt animation.");
             if (!isHurting)
                 StartCoroutine(HurtCoroutine());
         }

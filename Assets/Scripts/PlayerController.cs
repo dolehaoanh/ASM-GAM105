@@ -10,7 +10,7 @@ public class PlayerController : MonoBehaviour
     private static readonly int Run = Animator.StringToHash("run");
     private static readonly int X = Animator.StringToHash("x");
     private static readonly int Y = Animator.StringToHash("y");
-    public Animator animata;
+    public Animator _animator;
 
     public Rigidbody2D rg;
 
@@ -61,7 +61,7 @@ public class PlayerController : MonoBehaviour
         }
 
         rg = GetComponent<Rigidbody2D>();
-        animata = GetComponent<Animator>();
+        _animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
         {
@@ -87,9 +87,9 @@ public class PlayerController : MonoBehaviour
 
         if (direction.magnitude > 0)
         {
-            animata.SetBool(Run, true);
-            animata.SetFloat(X, inputH);
-            animata.SetFloat(Y, inputV);
+            _animator.SetBool(Run, true);
+            _animator.SetFloat(X, inputH);
+            _animator.SetFloat(Y, inputV);
 
             // CODE TRUOC KHI AP DUNG CACH CUA JETBRAINS RIDER:
             // animata.SetBool("run", true);
@@ -98,7 +98,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            animata.SetBool(Run, false);
+            _animator.SetBool(Run, false);
         }
     }
     private void FixedUpdate()
@@ -130,7 +130,6 @@ public class PlayerController : MonoBehaviour
         {
             GameManagerGAM105.gm.UpdateUIAtkDmg(atk);
         }
-        Debug.Log($"Attack Damage cua Player da tang len thanh {atk}");
     }
     void UpdateDefenseUI()
     {
@@ -150,7 +149,7 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-    Debug.Log($"Player nhan {damage} tu enemy");
+        // Debug.Log($"Player nhan {damage} tu enemy");
         // Tang defense cua player them 1% moi lan player bi hit
         defense *= 1.01f;
         UpdateDefenseUI();
@@ -161,7 +160,7 @@ public class PlayerController : MonoBehaviour
 
         float finalDamage = Mathf.Max(1f, damage - defense);
         health -= finalDamage;
-        Debug.Log($"Player nhan {finalDamage} damage (goc: {damage}, def: {defense:F2})");
+        // Debug.Log($"Player nhan {finalDamage} damage (goc: {damage}, def: {defense:F2})");
         if (health <= 0f)
         {
             health = 0f;
@@ -175,7 +174,7 @@ public class PlayerController : MonoBehaviour
     private void PlayerDie()
     {
         dead = true;
-        animata.Play("Player_Dead");
+        _animator.Play("Player_Dead");
         gun1.enabled = false; // Disable script cua gun2
         gun2.enabled = false; // Disable script cua gun2
 

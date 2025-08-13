@@ -45,7 +45,7 @@ public abstract class EnemyLGD : MonoBehaviour
         }
     // Debug: in ra transform se quay va goc Z truoc/sau
     float beforeZ = rotateOnHit.localEulerAngles.z;
-    Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(truoc)={beforeZ}");
+    // Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(truoc)={beforeZ}");
 
     // Quay Z 180 do (va mod 360 do de tranh tran so)
     Vector3 currentEuler = rotateOnHit.localEulerAngles;
@@ -53,7 +53,7 @@ public abstract class EnemyLGD : MonoBehaviour
     rotateOnHit.localEulerAngles = currentEuler;
 
     float afterZ = rotateOnHit.localEulerAngles.z;
-    Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(sau)={afterZ}");
+    // Debug.Log($"[EnemyLGD] OnHitByBullet doi tuong={rotateOnHit.name} Z(sau)={afterZ}");
     }
 
 
@@ -74,7 +74,7 @@ public abstract class EnemyLGD : MonoBehaviour
     }
     // Ham xu ly khi enemy chet
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
-    protected virtual void Die()
+    public virtual void Die()
     {
         // Kiem tra co prefab va random theo ti le
         if (itemDropPrefab != null && Random.value < itemDropChance)
@@ -82,7 +82,7 @@ public abstract class EnemyLGD : MonoBehaviour
             // Spawn item tai vi tri enemy
             Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
             // Debug log khi drop item
-            Debug.Log($"[EnemyLGD] {gameObject.name} roi item {itemDropPrefab.name} tai {transform.position}");
+            // Debug.Log($"[EnemyLGD] {gameObject.name} roi item {itemDropPrefab.name} tai {transform.position}");
         }
         else if (itemDropPrefab == null)
         {

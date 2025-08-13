@@ -16,10 +16,10 @@ public class GameManagerGAM105 : MonoBehaviour
     private int highScore;
     public int gameLevel = 1;
 
-    //lastLevelScore la diem so cuoi cung de kich hoat nang cap level
+    // lastLevelScore la diem so cuoi cung de kich hoat nang cap level
     // dung trong demo code cua Thay Lap de minh hoa 
     // neu game level tang them 1 khi score dat 100
-    private int lastLevelScore = 0; // Track last score (last score da  trigger su kien level up)
+    // private int lastLevelScore = 0; // Track last score (last score da  trigger su kien level up)
 
     private void Awake()
     {
@@ -81,7 +81,6 @@ public class GameManagerGAM105 : MonoBehaviour
     {
         score++;
         ui.SetUIScoreText(score.ToString("n0")); // Cap nhat UI voi score da format
-        Debug.Log("Score: " + score);
 
         // Tang player attack them 1% voi moi 2 kills
         if (score % killsForAtkUp == 0)
@@ -93,13 +92,14 @@ public class GameManagerGAM105 : MonoBehaviour
             }
         }
 
-        if (score % 100 == 0 && score != lastLevelScore)
-        {
-            gameLevel++;
-            lastLevelScore = score;
-            Debug.Log("Game Level Up! Current Level: " + gameLevel);
-            UpdateUI();
-        }
+        // CODE MINH HOA TANG LEVEL GAME THEO SCORE:
+        // if (score % 100 == 0 && score != lastLevelScore)
+        // {
+        //     gameLevel++;
+        //     lastLevelScore = score;
+        //     Debug.Log("Game Level Up! Current Level: " + gameLevel);
+        //     UpdateUI();
+        // }
     }
     public void UpdateUI()
     {

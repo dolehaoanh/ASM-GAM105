@@ -45,6 +45,7 @@ public class BulletGAM105 : MonoBehaviour
         EnemyLGD enemy = collision.GetComponent<EnemyLGD>() ?? collision.GetComponentInParent<EnemyLGD>();
         if (enemy != null)
         {
+            // Destroy enemy ngay lap tuc: enemy.Die();
             enemy.TakeDamage(damage);
             enemy.OnHitByBullet();
             Destroy(gameObject);
