@@ -58,7 +58,8 @@ public class EnemyGAM105 : EnemyLGD
     {
         base.Start();
 
-        _animator = GetComponent<Animator>();
+        // Lay Animator tu object con (Visuals) hoac chinh no
+        _animator = GetComponentInChildren<Animator>();
 
         // Neu Spawner chua goi SetInfo thi dung mac dinh slimeLv1
         if (info == null && slimeLv1 != null)

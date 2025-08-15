@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.AI;
 
 public class BasicEnemy : EnemyLGD
@@ -24,7 +23,8 @@ public class BasicEnemy : EnemyLGD
     protected override void Start()
     {
         base.Start();
-        _animator = GetComponent<Animator>();
+        // Lay Animator tu object con (Visuals) hoac chinh no
+        _animator = GetComponentInChildren<Animator>();
         maxHP = levelStats[currentLevel].maxHealth;
         currentHP = maxHP;
         UpdateHpBar();
@@ -62,19 +62,23 @@ public class BasicEnemy : EnemyLGD
             {
                 player.TakeDamage(levelStats[currentLevel].atkDmg);
             }
-            StartCoroutine(ExplodeAndDestroy());
+            StartCoroutine(ExplodeAndDestroy(false)); //Quai tu huy, nen ko tinh Score
         }
     }
 
-    private IEnumerator ExplodeAndDestroy()
+    private IEnumerator ExplodeAndDestroy(bool shouldAddScore)
     {
         if (_animator != null)
         {
             _animator.Play("BasicEnemyExplode");
             yield return new WaitForSeconds(0.5f);
         }
-    if (agent != null) agent.isStopped = true;
-        GameManagerGAM105.gm.AddScore();
+        if (agent != null) agent.isStopped = true; //dung NavMesh de enemy dung tai cho khi chet
+
+        if (shouldAddScore)
+        {
+            GameManagerGAM105.gm.AddScore();
+        }
         // Goi base.Die() de kich hoat logic drop item va log
         base.Die();
     }
@@ -88,7 +92,7 @@ public class BasicEnemy : EnemyLGD
         UpdateHpBar();
         if (currentHP <= 0)
         {
-            StartCoroutine(ExplodeAndDestroy());
+            StartCoroutine(ExplodeAndDestroy(true)); //Neu quai bi giet boi Player thi co tinh Score
         }
     }
 }

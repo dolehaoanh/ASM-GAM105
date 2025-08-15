@@ -17,5 +17,5 @@ MonoBehaviour:
   speed: 1.1
   atkDmg: 6
   def: 1
-  atkRange: 1
+  atkRange: 2
   atkCd: 0.4

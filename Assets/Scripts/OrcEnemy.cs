@@ -31,7 +31,8 @@ public class OrcEnemy : EnemyLGD
     protected override void Start()
     {
         base.Start();
-        _animator = GetComponent<Animator>();
+        // Lay Animator tu object con (Visuals) hoac chinh no
+        _animator = GetComponentInChildren<Animator>();
         info = orcLv1;
         maxHP = (float)info.maxHealth;
         currentHP = maxHP;
