@@ -70,8 +70,8 @@ public class EnemyGAM105 : EnemyLGD
 
     protected override void Update()
     {
-    // Dam bao huong facing dung huong (ke thua tu base)
-    FlipEnemy();
+        // Dam bao huong facing dung huong (ke thua tu base)
+        FlipEnemy();
 
         if (death || player == null || info == null) return;
 
@@ -121,6 +121,10 @@ public class EnemyGAM105 : EnemyLGD
         // Debug.Log($"Slime {gameObject.name} nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
+
+            hpBar.gameObject.SetActive(false); // An HPBar ngay lap tuc!
+            Debug.Log($"Slime {gameObject.name} chet, an HPBar!");
+
             StartCoroutine(DelayBeforeDeath());
         }
         else
@@ -144,7 +148,7 @@ public class EnemyGAM105 : EnemyLGD
     {
         _animator.Play("SlimeAttack");
         yield return new WaitForSeconds(0.5f);
-    player.TakeDamage(info.atkDmg);
+        player.TakeDamage(info.atkDmg);
         timer = info.atkCd;
     }
 
@@ -179,7 +183,7 @@ public class EnemyGAM105 : EnemyLGD
         _animator.Play("SlimeDeath");
         yield return new WaitForSeconds(0.33f);
         GameManagerGAM105.gm.AddScore();
-    base.Die();
+        base.Die();
     }
 }
 

@@ -232,6 +232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12fce1485aee14417a28dd0638870217, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 7762245563133754376, guid: 5d87b59c518e94947a9fcfc5690937cb, type: 3}
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
   itemDropChance: 1
   hpBar: {fileID: 1609417960006193753}

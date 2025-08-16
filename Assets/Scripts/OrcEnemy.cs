@@ -124,6 +124,7 @@ public class OrcEnemy : EnemyLGD
         Debug.Log($"Orc nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
+            hpBar.gameObject.SetActive(false); // An HPBar ngay lap tuc!
             StartCoroutine(DelayBeforeDeath());
         }
         else
@@ -149,12 +150,11 @@ public class OrcEnemy : EnemyLGD
     timer = info.atkCd;
     }
 
-    // Bullet damage is handled by the bullet script for non-slime enemies (to avoid double damage).
-
     IEnumerator DelayBeforeDeath()
     {
         death = true;
         gameObject.GetComponent<Collider2D>().enabled = false;
+        
         if (agent != null)
         {
             agent.isStopped = true;

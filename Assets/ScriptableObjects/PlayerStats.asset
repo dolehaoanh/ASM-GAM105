@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: PlayerStats
   m_EditorClassIdentifier: 
   maxHealth: 100
-  attackPower: 5
+  attackPower: 999999
   defense: 1
   speed: 5

@@ -15,7 +15,7 @@ MonoBehaviour:
   health: 3000
   maxHealth: 3000
   speed: 0.2
-  atkDmg: 30000
+  atkDmg: 1
   def: 6
   atkRange: 1.5
   atkCd: 1

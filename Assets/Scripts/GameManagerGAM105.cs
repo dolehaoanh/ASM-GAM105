@@ -92,12 +92,25 @@ public class GameManagerGAM105 : MonoBehaviour
 
 
     //CODE PHONG TO NHAN VAT KHI GIET DUOC 3 ENEMIES
+    bool isDoubleSized = false;
+
     private int enemyKillCount = 0; //bien de dem so luong enemy da giet
     private void PlayerScaler() // Goi ham nay tronh AddScore()
     {
         enemyKillCount++;
-        if (enemyKillCount > 0 && enemyKillCount % 3 == 0)
+        if (enemyKillCount > 0 && enemyKillCount % 3 == 0 && isDoubleSized == false)
+        {
             player.transform.localScale *= 2f;
+            isDoubleSized = true;
+            StartCoroutine(ResetPlayerSizeAfterDelay());
+        }
+    }
+
+    IEnumerator ResetPlayerSizeAfterDelay()
+    {
+        yield return new WaitForSeconds(5f); // Sau 5 giay, tra ve kich thuoc ban dau
+        player.transform.localScale = Vector3.one; // Reset ve kich thuoc goc (1,1,1)
+        isDoubleSized = false; // Reset trang thai double sized
     }
 
 
