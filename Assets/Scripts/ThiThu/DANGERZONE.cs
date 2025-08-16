@@ -16,13 +16,25 @@ public class DangerZone : MonoBehaviour
         // Kiem tra xem co phai va cham voi Player khong
         if (other.CompareTag("Player"))
         {
-            // Bao GamaManagerGAM105 hien thi Warning ('decouple' Zone voi UI)
+            // FIX: Su dung Instance thay cho gm
             Debug.Log("Player entered the danger zone!");
-            if (GameManagerGAM105.gm != null)
+            if (GameManagerGAM105.Instance != null)
             {
-                GameManagerGAM105.gm.ShowDangerWarning();
+                GameManagerGAM105.Instance.ShowDangerWarning();
             }
         }
     }
 
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        // Kiem tra xem co phai Player da roi khoi vung nguy hiem khong
+        if (other.CompareTag("Player"))
+        {
+            Debug.Log("Player exited the danger zone!");
+            if (GameManagerGAM105.Instance != null)
+            {
+                GameManagerGAM105.Instance.HideDangerWarning();
+            }
+        }
+    }
 }

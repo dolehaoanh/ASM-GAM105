@@ -77,7 +77,7 @@ public class BasicEnemy : EnemyLGD
 
         if (shouldAddScore)
         {
-            GameManagerGAM105.gm.AddScore();
+            GameManagerGAM105.Instance.AddScore();
         }
         // Goi base.Die() de kich hoat logic drop item va log
         base.Die();

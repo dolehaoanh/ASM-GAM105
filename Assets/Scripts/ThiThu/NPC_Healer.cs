@@ -30,7 +30,11 @@ public class NPC_Healer : MonoBehaviour
 
     public void HealPanelClickYes()
     {
-        pl.health = pl.statsSO.maxHealth;
+        // Goi phuong thuc HealToFull() cua PlayerController thay vi truc tiep thay doi health
+        if (pl != null)
+        {
+            pl.HealToFull();
+        }
         HealPanel.SetActive(false);
     }
     public void HealPanelClickNo()

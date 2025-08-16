@@ -183,10 +183,10 @@ public class EnemyGAM105 : EnemyLGD
 
         // Khong chay animation khi chet (chet luong + tao vu no bang base.Die())
         // _animator.Play("SlimeDeath");
-        
+
         yield return new WaitForSeconds(0.33f);
 
-        GameManagerGAM105.gm.AddScore();
+        GameManagerGAM105.Instance.AddScore();
         base.Die();
     }
 }

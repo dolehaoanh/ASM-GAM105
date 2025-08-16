@@ -1,47 +1,142 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-
 public class UIManager : MonoBehaviour
 {
-    [Header("UI Elements")] //hien thi cac thanh phan hien thi trong inpector thanh nhom
-
-    [Tooltip("Text hien thi so mau cua Player")] // Hien thi tooltip khi hover chuot vao
-    public TextMeshProUGUI health_Text;
-    [Tooltip("Text hien thi atk cua Player")]
-    public TextMeshProUGUI atk_Text;
-    [Tooltip("Text hien thi def cua Player")]
-    public TextMeshProUGUI score_Text;
-    public TextMeshProUGUI def_Text;
-    public TextMeshProUGUI speed_Text;
-
-    // THEM SAU NAY:
-    // public TextMeshProUGUI level_Text;
-    // public TextMeshProUGUI gameLevel_Text;
+    #region UI References
+    [Header("UI Elements")]
+    [SerializeField] private TextMeshProUGUI health_Text;
+    [SerializeField] private TextMeshProUGUI atk_Text;
+    [SerializeField] private TextMeshProUGUI def_Text;
+    [SerializeField] private TextMeshProUGUI score_Text;
+    [SerializeField] private TextMeshProUGUI speed_Text;
 
     [Header("Settings Panel")]
-    [Tooltip("Settings UI panel (assign o Inspector)")]
-    public GameObject settingsPanel; // <-- Keo DOI TUONG CHUA COMPONENT SCRIPT UIMANANGER VAO CHU KO PHAI KEO SCRIPT UIMANAGER.CS VAO !!
-    [Header("High Score Board")] // Nhom cac thanh phan trong inspector theo de muc
-    [Tooltip("Bang highscore xuat hien khi Player chet")] // Hien thi tooltip khi hover chuot vao
-    public GameObject highScore_Board_Panel;
-    [Tooltip("Phan tieu de, se hien thi your score hoac highscore tuy vao diem so nguoi choi dat duoc")]
-    public TextMeshProUGUI highScore__Board_Title; // Hien thi highscore
-    [Tooltip("Diem so cua nguoi choi hien thi trong bang highscore khi nguoi choi chet")]
-    public TextMeshProUGUI highScore__Board_Score;
+    [SerializeField] private GameObject settingsPanel;
 
+    [Header("High Score Board")]
+    [SerializeField] private GameObject highScore_Board_Panel;
+    [SerializeField] private TextMeshProUGUI highScore__Board_Title;
+    [SerializeField] private TextMeshProUGUI highScore__Board_Score;
 
-    //Test slider thu nghiem (ko lien quan den code game)
-    [Range(0f, 1f)]
-    public float testslider;
+    [Header("Stat Icons")]
+    [SerializeField] private Image healthIcon;
+    [SerializeField] private Image attackIcon;
+    [SerializeField] private Image defenseIcon;
+    [SerializeField] private Image speedIcon;
+    [SerializeField] private Image scoreIcon;
+    #endregion
 
+    #region Private State
+    private readonly float flashDuration = 0.2f;
+    private readonly float flashAlpha = 0.3f;
+    private Coroutine healthFlashRoutine;
+    private Coroutine attackFlashRoutine;
+    private Coroutine defenseFlashRoutine;
+    private Coroutine speedFlashRoutine;
+    private Coroutine scoreFlashRoutine;
+    private readonly Dictionary<Image, float> originalAlphas = new Dictionary<Image, float>();
+    #endregion
 
-    // 1. Chi hien thi HP la so nguyen khong co thap phan
-    // 2. Cap nhat text va lam flash icon mau khi thay doi
-    // (Goi FlashIcon de lam icon mo di mot chut roi hien lai)
+    #region Event Subscriptions
+    // --- Dang ky lang nghe Events khi UIManager duoc kich hoat ---
+    private void OnEnable()
+    {
+        GameManagerGAM105.OnScoreChanged += UpdateScoreUI;
+        GameManagerGAM105.OnHighScoreChanged += UpdateHighScoreUI; // Su dung de cap nhat high score real-time neu can
+        GameManagerGAM105.OnPlayerDeath += ShowGameOverScreen;
+    }
+
+    // --- Huy dang ky de tranh memory leak khi UIManager bi huy ---
+    private void OnDisable()
+    {
+        GameManagerGAM105.OnScoreChanged -= UpdateScoreUI;
+        GameManagerGAM105.OnHighScoreChanged -= UpdateHighScoreUI;
+        GameManagerGAM105.OnPlayerDeath -= ShowGameOverScreen;
+    }
+    #endregion
+
+    private void Start()
+    {
+        // --- An cac panel khi bat dau game ---
+        if (highScore_Board_Panel != null) highScore_Board_Panel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+    }
+
+    #region Event Handlers
+    // --- Phuong thuc duoc goi tu dong khi event OnScoreChanged duoc kich hoat ---
+    private void UpdateScoreUI(int newScore)
+    {
+        if (score_Text != null)
+        {
+            score_Text.text = newScore.ToString("n0");
+            FlashIcon(scoreIcon, ref scoreFlashRoutine);
+        }
+    }
+
+    // --- Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh ---
+    private void UpdateHighScoreUI(int newHighScore)
+    {
+        // Ban co the them mot Text element de hien thi high score o day neu muon
+        // Vi du: if (mainHighScoreText != null) mainHighScoreText.text = "Best: " + newHighScore.ToString("n0");
+    }
+
+    // --- Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat ---
+    private void ShowGameOverScreen()
+    {
+        if (highScore_Board_Panel != null)
+        {
+            highScore_Board_Panel.SetActive(true);
+        }
+
+        int finalScore = GameManagerGAM105.Instance.Score;
+        int highScore = GameManagerGAM105.Instance.HighScore;
+
+        if (highScore__Board_Score != null)
+        {
+            highScore__Board_Score.text = finalScore.ToString("n0");
+        }
+
+        if (highScore__Board_Title != null)
+        {
+            if (finalScore >= highScore && finalScore > 0)
+            {
+                highScore__Board_Title.text = "New High Score!";
+            }
+            else
+            {
+                highScore__Board_Title.text = "Your Score";
+            }
+        }
+    }
+    #endregion
+
+    #region Public Methods for UI Buttons
+    // --- Cac ham nay duoc goi tu cac nut UI (gan trong Inspector) ---
+    public void Home_Button()
+    {
+        SceneManager.LoadScene(0);
+    }
+
+    public void Replay_Button()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void OpenSettingsPanel()
+    {
+        if (settingsPanel != null)
+            settingsPanel.SetActive(true);
+    }
+    #endregion
+
+    #region Icon Flashing Logic
+    // --- Logic de lam nhap nhay icon khi chi so thay doi ---
+    // (Luu y: Cac ham SetUI... ben duoi can duoc goi tu PlayerController)
     public void SetUIHealthText(string health)
     {
         health_Text.text = health;
@@ -63,89 +158,25 @@ public class UIManager : MonoBehaviour
         FlashIcon(speedIcon, ref speedFlashRoutine);
     }
 
-    //CODE HIGHSCOREBOARD TIEP:
-    //2 nut cua baong highscore:
-    public void Home_Button()
-    {
-        SceneManager.LoadScene(0); // Load scene Home co index la 0
-    }
-    public void Replay_Button()
-    {
-        // CODE LOAD SCENE HIEN TAI :SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // Load lai scene hien tai
-        SceneManager.LoadScene(1); //Cach don gian neu biet ro chi load scene nay trong truong hop nay
-
-    }
-    //Khi nguoi choi chet -> hien thi bang highscore
-    public void Open_HighScoreBoard()
-    {
-        highScore_Board_Panel.SetActive(true);
-    }
-
-    // Goi ham nay khi SCORE UI element duoc click de mo Settings panel
-    public void OpenSettingsPanel()
-    {
-        if (settingsPanel != null)
-            settingsPanel.SetActive(true);
-    }
-
-
-    // TOAN BO CODE MOI DE FLASH ICON:
-    // Icon cua cac chi so (keo tu Inspector vao day)
-    [Header("Stat Icons")]
-    public Image healthIcon;
-    public Image attackIcon;
-    public Image defenseIcon;
-    public Image speedIcon;
-    public Image scoreIcon; // Icon hien thi diem so
-
-    // Thoi gian va mau sac flash
-    private readonly float flashDuration = 0.2f;
-    private readonly float flashAlpha = 0.3f; // Alpha khi flash (0 = trong suot, 1 = binh thuong)
-
-
-    // Coroutine cho tung icon
-    private Coroutine healthFlashRoutine;
-    private Coroutine attackFlashRoutine;
-    private Coroutine defenseFlashRoutine;
-    private Coroutine speedFlashRoutine;
-    private Coroutine scoreFlashRoutine;
-    // Cap nhat text va lam flash icon diem so khi thay doi
-    public void SetUIScoreText(string score)
-    {
-        score_Text.text = score;
-        FlashIcon(scoreIcon, ref scoreFlashRoutine);
-    }
-
-    // Luu lai alpha goc cua moi icon de dam bao tra ve dung gia tri
-    private readonly System.Collections.Generic.Dictionary<Image, float> originalAlphas = new System.Collections.Generic.Dictionary<Image, float>();
-
-    // Ham nay duoc goi moi khi chi so tuong ung thay doi
-    // icon: hinh anh can flash
-    // routine: bien luu tru coroutine de dam bao chi co 1 flash chay cung luc tren moi icon
     private void FlashIcon(Image icon, ref Coroutine routine)
     {
-        if (icon == null) return; // Neu chua gan icon thi bo qua
-        // Luu lai alpha goc neu chua co
-        if (!originalAlphas.ContainsKey(icon))
-    // Luon cap nhat alpha goc moi lan flash (neu icon co the bi thay doi tu ngoai)
-    originalAlphas[icon] = icon.color.a;
-        if (routine != null) StopCoroutine(routine); // Neu dang co flash chay thi dung lai de khong bi xung dot
-        routine = StartCoroutine(FlashCoroutine(icon)); // Bat coroutine moi de flash icon
+        if (icon == null) return;
+        if (!originalAlphas.ContainsKey(icon)) originalAlphas[icon] = icon.color.a;
+        if (routine != null) StopCoroutine(routine);
+        routine = StartCoroutine(FlashCoroutine(icon));
     }
 
-    // Coroutine nay se lam icon mo di mot chut roi tra ve trang thai cu
-    // icon: hinh anh se bi mo di tam thoi
-    // Flash icon 2 lan (2 blink) moi lan cap nhat
     private IEnumerator FlashCoroutine(Image icon)
     {
         float originalAlpha = originalAlphas.ContainsKey(icon) ? originalAlphas[icon] : 1f;
         Color c = icon.color;
         for (int i = 0; i < 2; i++)
         {
-            icon.color = new Color(c.r, c.g, c.b, flashAlpha); // Lam mo icon
+            icon.color = new Color(c.r, c.g, c.b, flashAlpha);
             yield return new WaitForSeconds(flashDuration);
-            icon.color = new Color(c.r, c.g, c.b, originalAlpha); // Hien lai
+            icon.color = new Color(c.r, c.g, c.b, originalAlpha);
             yield return new WaitForSeconds(flashDuration);
         }
     }
-} 
+    #endregion
+}
