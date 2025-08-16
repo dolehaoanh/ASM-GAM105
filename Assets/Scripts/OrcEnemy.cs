@@ -124,7 +124,7 @@ public class OrcEnemy : EnemyLGD
         Debug.Log($"Orc nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
-            hpBar.gameObject.SetActive(false); // An HPBar ngay lap tuc!
+            hpBar.SetActive(false); // An HPBar ngay lap tuc!
             StartCoroutine(DelayBeforeDeath());
         }
         else

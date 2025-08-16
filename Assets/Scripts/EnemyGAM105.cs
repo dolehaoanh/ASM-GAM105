@@ -122,7 +122,7 @@ public class EnemyGAM105 : EnemyLGD
         if (currentHP <= 0f)
         {
 
-            hpBar.gameObject.SetActive(false); // An HPBar ngay lap tuc!
+            hpBar.SetActive(false); // An HPBar ngay lap tuc!
             Debug.Log($"Slime {gameObject.name} chet, an HPBar!");
 
             StartCoroutine(DelayBeforeDeath());
@@ -186,4 +186,3 @@ public class EnemyGAM105 : EnemyLGD
         base.Die();
     }
 }
-

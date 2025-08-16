@@ -92,7 +92,7 @@ public class BasicEnemy : EnemyLGD
         UpdateHpBar();
         if (currentHP <= 0)
         {
-            hpBar.gameObject.SetActive(false); // An HPBar ngay lap tuc!
+            hpBar.SetActive(false); // An HPBar ngay lap tuc!
             StartCoroutine(ExplodeAndDestroy(true)); //Neu quai bi giet boi Player thi co tinh Score
         }
     }

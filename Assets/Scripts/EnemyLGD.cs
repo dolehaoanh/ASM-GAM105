@@ -17,7 +17,8 @@ public abstract class EnemyLGD : MonoBehaviour
     public float itemDropChance = 1.0f;
 
     protected PlayerController player;
-    [SerializeField] protected Image hpBar;
+    [SerializeField] protected GameObject hpBar;
+    protected Image hpBarImage; // Image de cap nhat fill amount
     protected float currentHP;
     protected float maxHP;
 
@@ -32,12 +33,7 @@ public abstract class EnemyLGD : MonoBehaviour
 
         // Tu dong tim object "Visuals" de flip
         enemyVisuals = transform.Find("Visuals");
-        if (enemyVisuals == null)
-        {
-            // Fallback: neu khong co child "Visuals", dung chinh object nay
-            // de tranh loi, nhung HP bar se bi flip
-            enemyVisuals = transform;
-        }
+        hpBarImage = hpBar.GetComponent<Image>();
     }
 
     protected virtual void Update() { }
@@ -96,9 +92,9 @@ public abstract class EnemyLGD : MonoBehaviour
 
     protected void UpdateHpBar()
     {
-        if (hpBar != null && maxHP > 0)
+        if (hpBarImage != null && maxHP > 0)
         {
-            hpBar.fillAmount = currentHP / maxHP;
+            hpBarImage.fillAmount = currentHP / maxHP;
         }
     }
     public virtual void TakeDamage(float damage)
