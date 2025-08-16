@@ -180,8 +180,12 @@ public class EnemyGAM105 : EnemyLGD
     {
         death = true;
         gameObject.GetComponent<Collider2D>().enabled = false;
-        _animator.Play("SlimeDeath");
+
+        // Khong chay animation khi chet (chet luong + tao vu no bang base.Die())
+        // _animator.Play("SlimeDeath");
+        
         yield return new WaitForSeconds(0.33f);
+
         GameManagerGAM105.gm.AddScore();
         base.Die();
     }

@@ -229,7 +229,6 @@ public class GameManagerGAM105 : MonoBehaviour
     //         health = 0; // Ensure health doesn't go below zero
     //     }
     //
-    //     player.GameObject.GetComponent<PlayerController>().UpdateHealthUI(health); // <== goi nguoc tu transform ten la 'player' 
-    //     // ra duoc GameObject roi lay component scrip (Player Controller)
+    //     player.GameObject.GetComponent<PlayerController>().UpdateHealthUI(health); // <== goi nguoc tu transform ten la 'player' ra duoc GameObject roi lay component script (Player Controller)
 
 }
