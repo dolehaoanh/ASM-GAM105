@@ -214,6 +214,22 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // --- HAM DEBUG PLAYER'S HP TU EDITOR ---
+#if UNITY_EDITOR
+    public void Debug_SetHealth(float value)
+    {
+        if (dead) return; // Khong lam gi neu da chet
+
+        health = value;
+        
+        // Thong bao cho UI va cac he thong khac rang mau da thay doi
+        OnHealthChanged?.Invoke(health, statsSO.maxHealth);
+        UpdateHpBar(); // Cap nhat truc tiep thanh mau
+
+        Debug.Log($"DEBUG: Player health set to {value}.");
+    }
+#endif
+
     public void SetPlayerScale(float multiplier)
     {
         transform.localScale = Vector3.one * multiplier;

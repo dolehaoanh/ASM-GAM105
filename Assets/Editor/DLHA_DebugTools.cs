@@ -19,4 +19,28 @@ public class DebugTools
             Debug.Log("Da reset HighScore ve to 0.");
         }
     }
+
+    // --- DEBUG METHOD - SET HP PLAYER VE 1, CHI HOAT DONG O PLAY MODE ---
+    [MenuItem("Tools/Set Player Health to 1")]
+    public static void SetPlayerHealthToOne()
+    {
+        // Chi hoat dong khi game dang chay trong Editor
+        if (!Application.isPlaying)
+        {
+            Debug.LogError("Chi kha dung trong Play Mode.");
+            return;
+        }
+
+        // Tim PlayerController thong qua Singleton pattern
+        PlayerController player = PlayerController.Instance;
+        if (player != null)
+        {
+            // Goi phuong thuc debug moi ma chung ta da them vao
+            player.Debug_SetHealth(1f);
+        }
+        else
+        {
+            Debug.LogError("Ko tim thay PlayerController instance trong scene.");
+        }
+    }
 }

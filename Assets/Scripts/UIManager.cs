@@ -18,7 +18,8 @@ public class UIManager : MonoBehaviour
 
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
-    [SerializeField] private TextMeshProUGUI settingPanel_HighScore_Text;
+    [SerializeField] private TextMeshProUGUI settingsHighScoreText;
+    [SerializeField] private Slider musicVolumeSlider;
 
     [Header("High Score Board")]
     [SerializeField] private GameObject highScore_Board_Panel;
@@ -48,10 +49,12 @@ public class UIManager : MonoBehaviour
     // --- Dang ky lang nghe Events khi UIManager duoc kich hoat ---
     private void OnEnable()
     {
-        // --- Lang nghe GameManager ---
+        // Dang ky lang nghe cac event tu GameManager
         GameManagerGAM105.OnScoreChanged += UpdateScoreUI;
         GameManagerGAM105.OnHighScoreChanged += UpdateHighScoreUI;
-        GameManagerGAM105.OnPlayerDeath += ShowGameOverScreen;
+        GameManagerGAM105.OnPlayerDeath += ShowHighScoreBoard;
+        GameManagerGAM105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
+        if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
 
         // --- Lang nghe PlayerController ---
         PlayerController.OnHealthChanged += UpdateHealthUI;
@@ -64,10 +67,12 @@ public class UIManager : MonoBehaviour
     // --- Huy dang ky de tranh memory leak khi UIManager bi huy ---
     private void OnDisable()
     {
-        // --- Huy lang nghe GameManager ---
+        // Huy dang ky de tranh loi
         GameManagerGAM105.OnScoreChanged -= UpdateScoreUI;
         GameManagerGAM105.OnHighScoreChanged -= UpdateHighScoreUI;
-        GameManagerGAM105.OnPlayerDeath -= ShowGameOverScreen;
+        GameManagerGAM105.OnPlayerDeath -= ShowHighScoreBoard;
+        GameManagerGAM105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
+        if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
 
         // --- Huy lang nghe PlayerController ---
         PlayerController.OnHealthChanged -= UpdateHealthUI;
@@ -148,16 +153,30 @@ public class UIManager : MonoBehaviour
     private void UpdateHighScoreUI(int newHighScore)
     {
         //Cap nhat text high score trong settings panel
-        if (settingPanel_HighScore_Text != null)
+        if (settingsHighScoreText != null)
         {
-            settingPanel_HighScore_Text.text = newHighScore.ToString("n0");
+            settingsHighScoreText.text = "Current High Score: " + newHighScore.ToString("n0");
         }
-        // Them mot Text element de hien thi high score o day
-        // Vi du: if (mainHighScoreText != null) mainHighScoreText.text = "Best: " + newHighScore.ToString("n0");
+    }
+
+    // Duoc goi khi slider thay doi gia tri
+    private void OnMusicSliderChanged(float value)
+    {
+        GameManagerGAM105.Instance?.SetMusicVolume(value);
+    }
+
+    // Duoc goi khi game manager phat tin hieu volume da thay doi (de dong bo UI)
+    private void UpdateVolumeSliderUI(float volume)
+    {
+        if (musicVolumeSlider != null)
+        {
+            // Gan gia tri cho slider ma khong kich hoat lai event onValueChanged
+            musicVolumeSlider.SetValueWithoutNotify(volume);
+        }
     }
 
     // --- Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat ---
-    private void ShowGameOverScreen()
+    private void ShowHighScoreBoard()
     {
         if (highScore_Board_Panel != null)
         {
@@ -202,6 +221,11 @@ public class UIManager : MonoBehaviour
     {
         if (settingsPanel != null)
             settingsPanel.SetActive(true);
+    }
+    public void CloseSettingsPanel()
+    {
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
     }
     #endregion
 

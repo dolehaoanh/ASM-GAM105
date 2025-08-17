@@ -22,6 +22,8 @@ public class GameManagerGAM105 : MonoBehaviour
     public static event System.Action<int> OnHighScoreChanged;
     public static event System.Action OnPlayerDeath;
     public static event System.Action<bool> OnDangerZoneStatusChanged;
+    // --- ADD THIS EVENT ---
+    public static event System.Action<float> OnMusicVolumeChanged;
     #endregion
 
     #region Inspector Fields
@@ -58,6 +60,8 @@ public class GameManagerGAM105 : MonoBehaviour
     #region Private State
     // --- Cac bien trang thai noi bo ---
     private const string HIGH_SCORE_KEY = "HighScore";
+    // --- ADD THIS CONSTANT ---
+    private const string MUSIC_VOLUME_KEY = "MusicVolume";
     private int enemyKillCount = 0;
     private bool isPlayerDoubleSized = false;
     private Coroutine warningRoutine;
@@ -76,7 +80,7 @@ public class GameManagerGAM105 : MonoBehaviour
         // --- Khoi tao ---
         Time.timeScale = 1f;
         if (sfxAudioSource == null) sfxAudioSource = GetComponent<AudioSource>();
-        LoadHighScore();
+        LoadSavedData();
     }
 
     private void Start()
@@ -84,6 +88,9 @@ public class GameManagerGAM105 : MonoBehaviour
         // --- Kich hoat event ban dau de dong bo UI ---
         OnScoreChanged?.Invoke(Score);
         OnHighScoreChanged?.Invoke(HighScore);
+        // --- ADD THIS LINE ---
+        // Phat tin hieu de slider cap nhat gia tri volume khi moi mo game
+        if (backgroundMusicSource != null) OnMusicVolumeChanged?.Invoke(backgroundMusicSource.volume);
     }
 
     public void AddScore(int amount = 1)
@@ -134,6 +141,19 @@ public class GameManagerGAM105 : MonoBehaviour
         OnPlayerDeath?.Invoke();
     }
 
+    // --- ADD THIS NEW METHOD ---
+    public void SetMusicVolume(float volume)
+    {
+        if (backgroundMusicSource != null)
+        {
+            // Dam bao gia tri volume luon nam trong khoang 0 va 1
+            float clampedVolume = Mathf.Clamp(volume, 0f, 1f);
+            backgroundMusicSource.volume = clampedVolume;
+            PlayerPrefs.SetFloat(MUSIC_VOLUME_KEY, clampedVolume);
+            PlayerPrefs.Save();
+        }
+    }
+
     #region Danger Zone
     public void ShowDangerWarning()
     {
@@ -181,10 +201,19 @@ public class GameManagerGAM105 : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    private void LoadHighScore()
+    private void LoadSavedData()
     {
+        // Load High Score
         HighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
         OnHighScoreChanged?.Invoke(HighScore);
+
+        // --- ADD THIS LOGIC ---
+        // Load Music Volume
+        if (backgroundMusicSource != null)
+        {
+            // Load gia tri da luu, neu khong co thi mac dinh la 1 (max volume)
+            backgroundMusicSource.volume = PlayerPrefs.GetFloat(MUSIC_VOLUME_KEY, 1f);
+        }
     }
 
     private void OnApplicationQuit()
