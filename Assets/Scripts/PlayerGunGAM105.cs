@@ -5,8 +5,10 @@ public class PlayerGunGAM105 : MonoBehaviour
     public SpriteRenderer sr;
     // SAO LUU CODE: private readonly float _rotateOffset = 180f;
 
+    [Header("Gun Visuals")] // --- HEADER MOI ---
+    [SerializeField] private Sprite[] gunSprites;
+
     [SerializeField] private Transform firePos;
-    [SerializeField] private GameObject bulletPrefabs;
     [SerializeField] private float fireRate = 0.15f; // khoang thoi gian giua cac shots
     [SerializeField] private int maxAmmo = 30;
     private float _nextFire = 0f;
@@ -24,6 +26,12 @@ public class PlayerGunGAM105 : MonoBehaviour
     }
     void Update()
     {
+        // --- THEM LOGIC MOI DE DOI SPRITE SUNG ---
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            ChangeGunSprite();
+        }
+
         //Xoay huong sung the vi tri chuot
 
         Vector3 mousePosition =
@@ -76,6 +84,20 @@ public class PlayerGunGAM105 : MonoBehaviour
         }
         Reload();
     }
+
+    // --- THEM PHUONG THUC MOI DE THUC HIEN DOI SPRITE ---
+    private void ChangeGunSprite()
+    {
+        // Kiem tra xem mang gunSprites co ton tai va co phan tu khong
+        if (gunSprites != null && gunSprites.Length > 0)
+        {
+            // Chon mot sprite ngau nhien tu mang
+            int randomIndex = Random.Range(0, gunSprites.Length);
+            // Gan sprite moi cho SpriteRenderer cua sung
+            sr.sprite = gunSprites[randomIndex];
+        }
+    }
+
     void Reload()
     {
         if (Input.GetMouseButtonDown(1) && _currentAmmo < maxAmmo)
