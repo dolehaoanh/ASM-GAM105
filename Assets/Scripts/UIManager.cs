@@ -20,6 +20,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private TextMeshProUGUI settingsHighScoreText;
     [SerializeField] private Slider musicVolumeSlider;
+    [SerializeField] private Toggle sfxToggle;
+
 
     [Header("High Score Board")]
     [SerializeField] private GameObject highScore_Board_Panel;
@@ -32,6 +34,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Image defenseIcon;
     [SerializeField] private Image speedIcon;
     [SerializeField] private Image scoreIcon;
+    [SerializeField] private Image bowIcon;
     #endregion
 
     #region Private State
@@ -62,6 +65,10 @@ public class UIManager : MonoBehaviour
         PlayerController.OnAttackChanged += UpdateAttackUI;
         PlayerController.OnDefenseChanged += UpdateDefenseUI;
         PlayerController.OnSpeedChanged += UpdateSpeedUI;
+
+        // --- THEM DONG MOI ---
+        // Lang nghe su kien doi vu khi
+        WeaponSwitcher.OnWeaponSwitched += UpdateWeaponIcon;
     }
 
     // --- Huy dang ky de tranh memory leak khi UIManager bi huy ---
@@ -80,14 +87,21 @@ public class UIManager : MonoBehaviour
         PlayerController.OnAttackChanged -= UpdateAttackUI;
         PlayerController.OnDefenseChanged -= UpdateDefenseUI;
         PlayerController.OnSpeedChanged -= UpdateSpeedUI;
+
+        // --- THEM DONG MOI ---
+        // Huy lang nghe su kien doi vu khi
+        WeaponSwitcher.OnWeaponSwitched -= UpdateWeaponIcon;
     }
-    #endregion
 
     private void Start()
     {
         // --- An cac panel khi bat dau game ---
         if (highScore_Board_Panel != null) highScore_Board_Panel.SetActive(false);
         if (settingsPanel != null) settingsPanel.SetActive(false);
+
+        // --- FIX: Thiet lap trang thai ban dau cho icon vu khi ---
+        // Dam bao icon cua Cung duoc an khi game bat dau
+        UpdateWeaponIcon(false);
     }
 
     #region Event Handlers
@@ -175,6 +189,27 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    private void UpdateSfxToggleUI(bool isMuted)
+    {
+        if (sfxToggle != null)
+        {
+            // Neu bi mute, toggle se o trang thai khong tick
+            sfxToggle.isOn = !isMuted;
+        }
+    }
+
+    // --- THEM PHUONG THUC MOI ---
+    private void UpdateWeaponIcon(bool isBowActive)
+    {
+        // --- THEM DONG NAY DE KIEM TRA ---
+        Debug.Log($"UpdateWeaponIcon duoc goi voi gia tri: {isBowActive}. Trying to set bowIcon.enabled.");
+
+        if (bowIcon != null)
+        {
+            bowIcon.enabled = isBowActive;
+        }
+    }
+
     // --- Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat ---
     private void ShowHighScoreBoard()
     {
@@ -259,5 +294,8 @@ public class UIManager : MonoBehaviour
             yield return new WaitForSeconds(flashDuration);
         }
     }
+    #endregion
+    
+    // --- PHAI CO DONG NAY DE DONG REGION "EVENT SUBSCRIPTIONS" ---
     #endregion
 }
