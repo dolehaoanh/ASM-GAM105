@@ -7,7 +7,7 @@ public class SHRINKZONE : MonoBehaviour
     float shrinkDuration = 3f; // Thời gian để thu nhỏ
     private void Awake()
     {
-        GetComponent<Collider2D>().isTrigger = true;
+        GetComponent<Collider2D>().isTrigger = true; //Dam bao Collider duoc set dang Trigger
     }
 
 
