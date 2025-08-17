@@ -18,6 +18,6 @@ public class SpawnEnemyAfter1Second : MonoBehaviour
     {
         yield return new WaitForSeconds(timer);
         Instantiate(enemyPrefab, transform.position, Quaternion.identity);
-        Debug.Log("Enemy spawned at: " + transform.position);
+        Debug.Log("Sau 1 giay: Enemy spawned!);
     }
 }

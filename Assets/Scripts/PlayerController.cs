@@ -128,7 +128,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // --- Energy Regen/Depletion ---
-        EnergyCalc(direction); // FIX: Truyen huong di chuyen vao ham EnergyCalc
+        EnergyCalc(direction); // Truyen huong di chuyen vao ham EnergyCalc
     }
 
     // --- Phuong thuc moi de xu ly rieng logic cho Animation ---
