@@ -120,7 +120,7 @@ public class UIManager : MonoBehaviour
     {
         if (atk_Text != null)
         {
-            atk_Text.text = newAttack.ToString("F1"); // "F1" de hien thi 1 chu so thap phan
+            atk_Text.text = newAttack.ToString("F2"); // "F1" de hien thi 1 chu so thap phan
             FlashIcon(attackIcon, ref attackFlashRoutine);
         }
     }
@@ -129,7 +129,7 @@ public class UIManager : MonoBehaviour
     {
         if (def_Text != null)
         {
-            def_Text.text = newDefense.ToString("F1");
+            def_Text.text = newDefense.ToString("F2");
             FlashIcon(defenseIcon, ref defenseFlashRoutine);
         }
     }
@@ -138,7 +138,7 @@ public class UIManager : MonoBehaviour
     {
         if (speed_Text != null)
         {
-            speed_Text.text = newSpeed.ToString("F1");
+            speed_Text.text = newSpeed.ToString("F2");
             FlashIcon(speedIcon, ref speedFlashRoutine);
         }
     }
