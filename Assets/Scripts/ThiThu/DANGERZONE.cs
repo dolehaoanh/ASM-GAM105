@@ -25,16 +25,17 @@ public class DangerZone : MonoBehaviour
         }
     }
 
-    private void OnTriggerExit2D(Collider2D other)
-    {
-        // Kiem tra xem co phai Player da roi khoi vung nguy hiem khong
-        if (other.CompareTag("Player"))
-        {
-            Debug.Log("Player exited the danger zone!");
-            if (GameManagerGAM105.Instance != null)
-            {
-                GameManagerGAM105.Instance.HideDangerWarning();
-            }
-        }
-    }
+    // CODE DE TAT CANH BAO KHI PLAYER ROI KHOI DANGER ZONE NGAY LAP TUC:
+    // private void OnTriggerExit2D(Collider2D other)
+    // {
+    //     // Kiem tra xem co phai Player da roi khoi vung nguy hiem khong
+    //     if (other.CompareTag("Player"))
+    //     {
+    //         Debug.Log("Player exited the danger zone!");
+    //         if (GameManagerGAM105.Instance != null)
+    //         {
+    //             GameManagerGAM105.Instance.HideDangerWarning();
+    //         }
+    //     }
+    // }
 }

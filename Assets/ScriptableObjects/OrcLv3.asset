@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89f132ec0bcc7491fa0583e558a1528e, type: 3}
   m_Name: OrcLv3
   m_EditorClassIdentifier: 
-  health: 3000
-  maxHealth: 3000
+  health: 120
+  maxHealth: 120
   speed: 0.2
   atkDmg: 1
   def: 6

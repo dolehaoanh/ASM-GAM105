@@ -4,6 +4,22 @@ using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
+    #region Animator Hashes
+    // --- Toi uu hoa Animator bang cach luu tru ID cua cac parameter ---
+    private static readonly int AnimX = Animator.StringToHash("x");
+    private static readonly int AnimY = Animator.StringToHash("y");
+    private static readonly int AnimRun = Animator.StringToHash("run");
+    #endregion
+
+    #region Events
+    // --- Thong bao khi chi so cua Player thay doi ---
+    public static event System.Action<float, float> OnHealthChanged;
+    public static event System.Action<float, float> OnEnergyChanged; // THEM EVENT MOI CHO ENERGY
+    public static event System.Action<float> OnAttackChanged;
+    public static event System.Action<float> OnDefenseChanged;
+    public static event System.Action<float> OnSpeedChanged;
+    #endregion
+
     #region Singleton
     // --- Mau Singleton cho PlayerController ---
     public static PlayerController Instance { get; private set; }
@@ -24,6 +40,7 @@ public class PlayerController : MonoBehaviour
     public float dashSpeed = 20f;
     public float dashDuration = 0.2f;
     public float energyRegenRate = 10f;
+    public float energyDepletionRate = 5f; // THEM DONG NAY: Nang luong tieu hao moi giay khi di chuyen
 
     // --- State Variables ---
     public bool dead { get; private set; }
@@ -52,7 +69,6 @@ public class PlayerController : MonoBehaviour
         _animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
 
-        // --- Khoi tao Stats tu ScriptableObject ---
         if (statsSO != null)
         {
             health = statsSO.maxHealth;
@@ -62,6 +78,13 @@ public class PlayerController : MonoBehaviour
         }
         currentEnergy = maxEnergy;
         UpdateHpBar();
+
+        // --- Thong bao gia tri ban dau cho UI ---
+        OnHealthChanged?.Invoke(health, statsSO.maxHealth);
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy); // THONG BAO ENERGY BAN DAU
+        OnAttackChanged?.Invoke(atk);
+        OnDefenseChanged?.Invoke(defense);
+        OnSpeedChanged?.Invoke(speed); // CAP NHAT UI SPEED KHI BAT DAU
     }
 
     void Update()
@@ -73,20 +96,49 @@ public class PlayerController : MonoBehaviour
         float inputV = Input.GetAxisRaw("Vertical");
         Vector2 direction = new Vector2(inputH, inputV).normalized;
 
+        // --- Animation ---
+        UpdateAnimation(direction, inputH, inputV);
+
         // --- Movement ---
-        if (!isDashing)
+        // FIX: Player chi di chuyen khi khong dash VA con energy
+        if (!isDashing && currentEnergy > 0)
         {
             rg.linearVelocity = direction * speed;
         }
+        else if (!isDashing)
+        {
+            // Tu dong dung lai neu het energy
+            rg.linearVelocity = Vector2.zero;
+        }
 
         // --- Dash ---
-        if (Input.GetKeyDown(KeyCode.Space) && currentEnergy >= dashCost && !isDashing)
+        if (Input.GetKeyDown(KeyCode.Q) && currentEnergy >= dashCost && !isDashing)
         {
             StartCoroutine(DashCoroutine(direction));
         }
 
-        // --- Energy Regen ---
-        EnergyCalc();
+        // --- Energy Regen/Depletion ---
+        EnergyCalc(direction); // FIX: Truyen huong di chuyen vao ham EnergyCalc
+    }
+
+    // --- Phuong thuc moi de xu ly rieng logic cho Animation ---
+    private void UpdateAnimation(Vector2 direction, float inputH, float inputV)
+    {
+        if (_animator == null) return;
+
+        // Neu player dang di chuyen (va khong dash)
+        if (direction.magnitude > 0 && !isDashing)
+        {
+            _animator.SetBool(AnimRun, true);
+            // Truyen gia tri input vao blend tree de chon animation huong di dung
+            _animator.SetFloat(AnimX, inputH);
+            _animator.SetFloat(AnimY, inputV);
+        }
+        else
+        {
+            // Neu player dung yen, tat animation "run"
+            _animator.SetBool(AnimRun, false);
+        }
     }
 
     public void TakeDamage(float damage)
@@ -98,6 +150,8 @@ public class PlayerController : MonoBehaviour
         health -= finalDamage;
 
         UpdateHpBar();
+        OnHealthChanged?.Invoke(health, statsSO.maxHealth); // THONG BAO HEALTH MOI
+        OnDefenseChanged?.Invoke(defense); // --- Thong bao chi so Def moi ---
 
         if (health <= 0f)
         {
@@ -127,6 +181,7 @@ public class PlayerController : MonoBehaviour
     public void IncreaseAttackByPercent(float percent)
     {
         atk *= (1 + percent / 100f);
+        OnAttackChanged?.Invoke(atk); // --- Thong bao chi so Atk moi ---
     }
 
     public void SetPlayerScale(float multiplier)
@@ -145,6 +200,7 @@ public class PlayerController : MonoBehaviour
         }
         
         UpdateHpBar(); // Cap nhat lai thanh mau tren UI
+        OnHealthChanged?.Invoke(health, statsSO.maxHealth); // THONG BAO HEALTH MOI SAU KHI HOI MAU
     }
 
     private void UpdateHpBar()
@@ -155,12 +211,27 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void EnergyCalc()
+    // FIX: Ham EnergyCalc duoc viet lai hoan toan de xu ly ca viec tieu hao va hoi phuc
+    private void EnergyCalc(Vector2 moveDirection)
     {
-        if (!isDashing)
+        if (isDashing) return; // Neu dang dash thi khong lam gi ca
+
+        if (moveDirection.magnitude > 0)
         {
-            currentEnergy = Mathf.Min(maxEnergy, currentEnergy + energyRegenRate * Time.deltaTime);
+            // Player dang di chuyen -> Giam energy
+            currentEnergy -= energyDepletionRate * Time.deltaTime;
         }
+        else
+        {
+            // Player dung yen -> Hoi energy
+            currentEnergy += energyRegenRate * Time.deltaTime;
+        }
+
+        // Gioi han energy luon trong khoang 0 -> maxEnergy
+        currentEnergy = Mathf.Clamp(currentEnergy, 0, maxEnergy);
+        
+        // Thong bao su thay doi cho UI
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
     }
 
     IEnumerator DashCoroutine(Vector2 dashDirection)
@@ -168,6 +239,7 @@ public class PlayerController : MonoBehaviour
         isDashing = true;
         isInvincible = true;
         currentEnergy -= dashCost;
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy); // THONG BAO ENERGY MOI SAU KHI DASH
 
         rg.linearVelocity = dashDirection * dashSpeed;
         yield return new WaitForSeconds(dashDuration);

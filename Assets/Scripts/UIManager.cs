@@ -14,6 +14,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI def_Text;
     [SerializeField] private TextMeshProUGUI score_Text;
     [SerializeField] private TextMeshProUGUI speed_Text;
+    [SerializeField] private Image energyBar;
 
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
@@ -46,17 +47,33 @@ public class UIManager : MonoBehaviour
     // --- Dang ky lang nghe Events khi UIManager duoc kich hoat ---
     private void OnEnable()
     {
+        // --- Lang nghe GameManager ---
         GameManagerGAM105.OnScoreChanged += UpdateScoreUI;
-        GameManagerGAM105.OnHighScoreChanged += UpdateHighScoreUI; // Su dung de cap nhat high score real-time neu can
+        GameManagerGAM105.OnHighScoreChanged += UpdateHighScoreUI;
         GameManagerGAM105.OnPlayerDeath += ShowGameOverScreen;
+
+        // --- Lang nghe PlayerController ---
+        PlayerController.OnHealthChanged += UpdateHealthUI;
+        PlayerController.OnEnergyChanged += UpdateEnergyUI; // THEM DANG KY LANG NGHE ENERGY
+        PlayerController.OnAttackChanged += UpdateAttackUI;
+        PlayerController.OnDefenseChanged += UpdateDefenseUI;
+        PlayerController.OnSpeedChanged += UpdateSpeedUI;
     }
 
     // --- Huy dang ky de tranh memory leak khi UIManager bi huy ---
     private void OnDisable()
     {
+        // --- Huy lang nghe GameManager ---
         GameManagerGAM105.OnScoreChanged -= UpdateScoreUI;
         GameManagerGAM105.OnHighScoreChanged -= UpdateHighScoreUI;
         GameManagerGAM105.OnPlayerDeath -= ShowGameOverScreen;
+
+        // --- Huy lang nghe PlayerController ---
+        PlayerController.OnHealthChanged -= UpdateHealthUI;
+        PlayerController.OnEnergyChanged -= UpdateEnergyUI; // THEM HUY DANG KY
+        PlayerController.OnAttackChanged -= UpdateAttackUI;
+        PlayerController.OnDefenseChanged -= UpdateDefenseUI;
+        PlayerController.OnSpeedChanged -= UpdateSpeedUI;
     }
     #endregion
 
@@ -68,6 +85,26 @@ public class UIManager : MonoBehaviour
     }
 
     #region Event Handlers
+    // --- Phuong thuc moi de cap nhat UI Energy ---
+    private void UpdateEnergyUI(float currentEnergy, float maxEnergy)
+    {
+        if (energyBar != null && maxEnergy > 0)
+        {
+            energyBar.fillAmount = currentEnergy / maxEnergy;
+        }
+    }
+
+    // --- Phuong thuc moi de cap nhat UI Health ---
+    private void UpdateHealthUI(float currentHealth, float maxHealth)
+    {
+        if (health_Text != null)
+        {
+            // Hien thi mau duoi dang "100 / 100"
+            health_Text.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";
+            FlashIcon(healthIcon, ref healthFlashRoutine);
+        }
+    }
+
     // --- Phuong thuc duoc goi tu dong khi event OnScoreChanged duoc kich hoat ---
     private void UpdateScoreUI(int newScore)
     {
@@ -75,6 +112,34 @@ public class UIManager : MonoBehaviour
         {
             score_Text.text = newScore.ToString("n0");
             FlashIcon(scoreIcon, ref scoreFlashRoutine);
+        }
+    }
+
+    // --- Cac phuong thuc moi de cap nhat UI cua Player ---
+    private void UpdateAttackUI(float newAttack)
+    {
+        if (atk_Text != null)
+        {
+            atk_Text.text = newAttack.ToString("F1"); // "F1" de hien thi 1 chu so thap phan
+            FlashIcon(attackIcon, ref attackFlashRoutine);
+        }
+    }
+
+    private void UpdateDefenseUI(float newDefense)
+    {
+        if (def_Text != null)
+        {
+            def_Text.text = newDefense.ToString("F1");
+            FlashIcon(defenseIcon, ref defenseFlashRoutine);
+        }
+    }
+
+    private void UpdateSpeedUI(float newSpeed)
+    {
+        if (speed_Text != null)
+        {
+            speed_Text.text = newSpeed.ToString("F1");
+            FlashIcon(speedIcon, ref speedFlashRoutine);
         }
     }
 
@@ -136,27 +201,13 @@ public class UIManager : MonoBehaviour
 
     #region Icon Flashing Logic
     // --- Logic de lam nhap nhay icon khi chi so thay doi ---
-    // (Luu y: Cac ham SetUI... ben duoi can duoc goi tu PlayerController)
-    public void SetUIHealthText(string health)
-    {
-        health_Text.text = health;
-        FlashIcon(healthIcon, ref healthFlashRoutine);
-    }
-    public void SetUIAtkDmgText(string atk)
-    {
-        atk_Text.text = atk;
-        FlashIcon(attackIcon, ref attackFlashRoutine);
-    }
-    public void SetUIDefText(string def)
-    {
-        def_Text.text = def;
-        FlashIcon(defenseIcon, ref defenseFlashRoutine);
-    }
-    public void SetUISpeedText(string speed)
-    {
-        speed_Text.text = speed;
-        FlashIcon(speedIcon, ref speedFlashRoutine);
-    }
+    // (Luu y: Cac ham SetUI... ben duoi da khong con can thiet va co the xoa di)
+    /*
+    public void SetUIHealthText(string health) ...
+    public void SetUIAtkDmgText(string atk) ...
+    public void SetUIDefText(string def) ...
+    public void SetUISpeedText(string speed) ...
+    */
 
     private void FlashIcon(Image icon, ref Coroutine routine)
     {

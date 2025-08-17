@@ -4,76 +4,121 @@ using UnityEngine.AI;
 
 public class BasicEnemy : EnemyLGD
 {
-    private NavMeshAgent agent; // NavMeshPlus 2D agent
+    private NavMeshAgent agent;
     [Header("Stats cua Enemy")]
     public EnemyInfomationGAM105[] levelStats;
     private int currentLevel = 0;
     private Animator _animator;
-
-    void Awake()
-    {
-        agent = GetComponent<NavMeshAgent>();
-        if (agent != null)
-        {
-            agent.updateRotation = false; // 2D flags
-            agent.updateUpAxis = false;
-        }
-    }
+    private bool isDying = false; // BIEN CO DE KIEM SOAT TRANG THAI CHET
 
     protected override void Start()
     {
-        base.Start();
-        // Lay Animator tu object con (Visuals) hoac chinh no
-        _animator = GetComponentInChildren<Animator>();
-        maxHP = levelStats[currentLevel].maxHealth;
-        currentHP = maxHP;
-        UpdateHpBar();
+        base.Start(); // Goi Start() cua class cha (EnemyLGD)
+        agent = GetComponent<NavMeshAgent>();
+
+        // FIX: Them cau hinh de NavMeshAgent hoat dong dung trong 2D
         if (agent != null)
         {
-            agent.speed = levelStats[currentLevel].speed;
+            agent.updateRotation = false; // NavMesh se khong tu dong xoay object
+            agent.updateUpAxis = false;   // Giu truc Z khong thay doi (quan trong cho 2D)
+        }
+
+        // FIX: Su dung GetComponentInChildren de tim Animator o object con (Visuals)
+        _animator = GetComponentInChildren<Animator>();
+
+        if (levelStats.Length > 0)
+        {
+            // Su dung InitializeHealth de dam bao UI duoc cap nhat khi bat dau
+            InitializeHealth(levelStats[currentLevel].maxHealth);
         }
     }
 
     protected override void Update()
     {
-        // Di chuyen ve transform.position cua player
-        if (player != null && levelStats.Length > 0)
+        // Neu da chet thi khong di chuyen
+        if (isDying) return;
+
+        base.Update();
+        FlipEnemy(); // FIX: Bat lai ham nay de sprite xoay trai/phai dung huong player
+
+        if (player != null)
         {
-            float speed = levelStats[currentLevel].speed;
             if (agent != null)
             {
-                agent.speed = speed;
                 agent.SetDestination(player.transform.position);
             }
-            else
-            {
-                transform.position = Vector2.MoveTowards(transform.position, player.transform.position, speed * Time.deltaTime);
-            }
-            FlipEnemy();
         }
     }
 
+    // --- PHUONG THUC MOI DE XU LY VA CHAM VOI PLAYER ---
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        // Neu da trong qua trinh chet thi khong xu ly them
+        if (isDying) return;
+
         if (collision.CompareTag("Player"))
         {
-            PlayerController player = collision.GetComponent<PlayerController>();
-            if (player != null)
-            {
-                player.TakeDamage(levelStats[currentLevel].atkDmg);
-            }
-            StartCoroutine(ExplodeAndDestroy(false)); //Quai tu huy, nen ko tinh Score
+            isDying = true; // Thiet lap trang thai chet ngay lap tuc
+            PlayerController pc = collision.GetComponent<PlayerController>();
+            StartCoroutine(SelfDestructSequence(pc));
         }
+    }
+
+    // --- COROUTINE MOI DE XU LY HIEU UNG TU HUY ---
+    private IEnumerator SelfDestructSequence(PlayerController player)
+    {
+        // Dung di chuyen
+        if (agent != null) agent.isStopped = true;
+        
+        // Tim SpriteRenderer de thay doi mau
+        var spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (spriteRenderer != null)
+        {
+            Color originalColor = spriteRenderer.color;
+            float flashEndTime = Time.time + 0.2f;
+
+            // Vong lap de nhap nhay mau do trong 0.2 giay
+            while (Time.time < flashEndTime)
+            {
+                spriteRenderer.color = Color.red;
+                yield return new WaitForSeconds(0.05f);
+                spriteRenderer.color = originalColor;
+                yield return new WaitForSeconds(0.05f);
+            }
+            spriteRenderer.color = originalColor; // Dam bao mau tro ve binh thuong
+        }
+        else
+        {
+            // Neu khong co sprite, chi can doi
+            yield return new WaitForSeconds(0.2f);
+        }
+
+        // Gay sat thuong cho player
+        if (player != null && levelStats.Length > 0)
+        {
+            player.TakeDamage(levelStats[currentLevel].atkDmg);
+        }
+
+        // Goi coroutine no va chet (khong cong diem)
+        StartCoroutine(ExplodeAndDestroy(false));
     }
 
     private IEnumerator ExplodeAndDestroy(bool shouldAddScore)
     {
+        isDying = true; // Dam bao trang thai chet duoc thiet lap chinh xac
+        
+        // An toan bo object cha cua thanh HP (bao gom ca border)
+        if (hpBarImage != null && hpBarImage.transform.parent != null)
+        {
+            hpBarImage.transform.parent.gameObject.SetActive(false);
+        }
+
         if (_animator != null)
         {
             _animator.Play("BasicEnemyExplode");
             yield return new WaitForSeconds(0.5f);
         }
-        if (agent != null) agent.isStopped = true; //dung NavMesh de enemy dung tai cho khi chet
+        if (agent != null) agent.isStopped = true;
 
         if (shouldAddScore)
         {
@@ -85,15 +130,21 @@ public class BasicEnemy : EnemyLGD
 
     public override void TakeDamage(float damage)
     {
-    float def = levelStats.Length > 0 ? levelStats[currentLevel].def : 0f;
-        float finalDamage = Mathf.Max(1, damage - def);
-        currentHP -= finalDamage;
-        currentHP = Mathf.Max(currentHP, 0);
-        UpdateHpBar();
-        if (currentHP <= 0)
+        // Neu da chet thi khong nhan them sat thuong
+        if (isDying) return;
+
+        if (levelStats.Length > 0)
         {
-            hpBar.SetActive(false); // An HPBar ngay lap tuc!
-            StartCoroutine(ExplodeAndDestroy(true)); //Neu quai bi giet boi Player thi co tinh Score
+            float finalDamage = Mathf.Max(1f, damage - levelStats[currentLevel].def);
+            currentHP -= finalDamage;
+            
+            UpdateHpBar();
+
+            if (currentHP <= 0f)
+            {
+                // Bat dau qua trinh chet khi bi ban ha
+                StartCoroutine(ExplodeAndDestroy(true));
+            }
         }
     }
 }

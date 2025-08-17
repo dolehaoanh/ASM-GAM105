@@ -42,6 +42,10 @@ public class GameManagerGAM105 : MonoBehaviour
     [SerializeField] private float playerSizeUpDuration = 5f;
     [SerializeField] private float dangerWarningDuration = 3f;
     [SerializeField] private float dangerFlashInterval = 0.2f;
+
+    [Header("Debug & Cheats")]
+    [Tooltip("If true, player bullets will instantly kill any enemy.")]
+    public bool instantKillMode = false;
     #endregion
 
     #region Properties

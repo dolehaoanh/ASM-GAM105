@@ -1,67 +1,56 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.AI; // THEM VAO DE DUNG DUOC NAVMESH AI + 2D PLUGIN FROM GITHUB (H8MAN)
+using UnityEngine.AI;
 
-// Ke thua tu EnemyLGD cho hpBar, TakeDamage, Die, va shared logic
 public class EnemyGAM105 : EnemyLGD
 {
-    NavMeshAgent agent; // NAVMESH!!
+    [Header("Slime Stats")]
     public EnemyInfomationGAM105 slimeLv1;
     public EnemyInfomationGAM105 slimeLv2;
     public EnemyInfomationGAM105 slimeLv3;
 
+    private NavMeshAgent agent;
     private EnemyInfomationGAM105 info;
     private Animator _animator;
-    private bool isHurting = false;
+    private AudioSource cuteDeathAudio;
     private float timer;
     private bool death;
     private bool isAttacking;
-    public AudioSource cuteDeathAudio;
+    private bool isHurting = false;
     private float levelChangeTimer = 0f;
+
+    private void ApplyInfo(EnemyInfomationGAM105 newInfo)
+    {
+        info = newInfo;
+        if (agent != null)
+        {
+            agent.speed = info.speed;
+        }
+        InitializeHealth(info.maxHealth);
+    }
 
     void Awake()
     {
-        // Lay NavMeshAgent som de SetInfo() co the su dung truoc Start()
         agent = GetComponent<NavMeshAgent>();
         if (agent != null)
         {
-            agent.updateRotation = false; // NavMesh khong tu xoay root (2D)
-            agent.updateUpAxis = false;   // Dat truc Z lam up axis (2D)
+            agent.updateRotation = false;
+            agent.updateUpAxis = false;
         }
     }
 
     public void SetInfo(EnemyInfomationGAM105 enemyInfo)
     {
-        // Ap dung thong tin stats tu ScriptableObject
         ApplyInfo(enemyInfo);
-    }
-
-    // Helper gom logic cap nhat stats vao 1 method de tai su dung
-    private void ApplyInfo(EnemyInfomationGAM105 newInfo)
-    {
-        info = newInfo;
-
-        // Gan speed cho NavMeshAgent o runtime
-        if (agent == null) agent = GetComponent<NavMeshAgent>(); // phong truong hop null
-        if (agent != null)
-        {
-            agent.speed = info.speed;
-        }
-
-        // Cap nhat HP tu info
-        maxHP = info.maxHealth;         // su dung float trong he thong HP
-        currentHP = maxHP;              // co the thay doi neu muon giu HP hien tai khi len level
-        UpdateHpBar();                  // cap nhat UI hpBar
     }
 
     protected override void Start()
     {
         base.Start();
-
-        // Lay Animator tu object con (Visuals) hoac chinh no
+        // FIX: Su dung GetComponentInChildren de tim Animator o object con (Visuals)
         _animator = GetComponentInChildren<Animator>();
+        cuteDeathAudio = GetComponent<AudioSource>();
 
-        // Neu Spawner chua goi SetInfo thi dung mac dinh slimeLv1
         if (info == null && slimeLv1 != null)
         {
             ApplyInfo(slimeLv1);
@@ -70,28 +59,25 @@ public class EnemyGAM105 : EnemyLGD
 
     protected override void Update()
     {
-        // Dam bao huong facing dung huong (ke thua tu base)
         FlipEnemy();
 
         if (death || player == null || info == null) return;
 
-        // Level up logic -> su dung ApplyInfo de dam bao speed duoc cap nhat
+        // FIX: Logic level-up duoc sua lai de chi goi mot lan khi level thay doi
         levelChangeTimer += Time.deltaTime;
         if (levelChangeTimer >= 60f && info != slimeLv3)
         {
-            ApplyInfo(slimeLv3); // cap nhat speed + HP + hpBar
+            ApplyInfo(slimeLv3);
         }
         else if (levelChangeTimer >= 30f && info != slimeLv2 && levelChangeTimer < 60f)
         {
-            ApplyInfo(slimeLv2); // cap nhat speed + HP + hpBar
+            ApplyInfo(slimeLv2);
         }
 
         if (isHurting) return;
 
-        // Move / Attack
         if (Vector2.Distance(transform.position, player.transform.position) > info.atkRange)
         {
-            // Di chuyen bang NavMesh
             if (agent != null) agent.SetDestination(player.transform.position);
             _animator.Play("SlimeMove");
         }
@@ -118,18 +104,18 @@ public class EnemyGAM105 : EnemyLGD
         currentHP -= finalDamage;
         currentHP = Mathf.Max(currentHP, 0f);
         UpdateHpBar();
-        // Debug.Log($"Slime {gameObject.name} nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
+        
         if (currentHP <= 0f)
         {
-
-            hpBar.SetActive(false); // An HPBar ngay lap tuc!
-            Debug.Log($"Slime {gameObject.name} chet, an HPBar!");
-
-            StartCoroutine(DelayBeforeDeath());
+            // FIX: An toan bo object cha cua thanh HP (bao gom ca border)
+            if (hpBarImage != null && hpBarImage.transform.parent != null)
+            {
+                hpBarImage.transform.parent.gameObject.SetActive(false);
+            }
+            StartCoroutine(DelayBeforeDeath(true));
         }
         else
         {
-            // Debug.Log($"Slime {gameObject.name} nhan damage va dang chay SlimeHurt animation.");
             if (!isHurting)
                 StartCoroutine(HurtCoroutine());
         }
@@ -139,7 +125,6 @@ public class EnemyGAM105 : EnemyLGD
     {
         isHurting = true;
         _animator.Play("SlimeHurt");
-        // Doi SlimeHurt animation chay xong (!kiem thu va dieu chinh!)
         yield return new WaitForSeconds(0.25f);
         isHurting = false;
     }
@@ -154,15 +139,16 @@ public class EnemyGAM105 : EnemyLGD
 
     void OnTriggerEnter2D(Collider2D collision)
     {
+        if (death) return; // Neu dang trong qua trinh chet thi khong lam gi
         if (collision.CompareTag("Player"))
         {
-            // Doi ten bien de tranh shadow field 'player' tu base
             PlayerController pc = collision.GetComponent<PlayerController>();
             if (pc != null)
             {
                 pc.TakeDamage(info.atkDmg);
             }
-            base.Die();
+            // FIX: Goi coroutine chet va KHONG tinh diem (tu sat)
+            StartCoroutine(DelayBeforeDeath(false));
         }
     }
 
@@ -176,17 +162,18 @@ public class EnemyGAM105 : EnemyLGD
         }
     }
 
-    IEnumerator DelayBeforeDeath()
+    // FIX: Coroutine chet duoc cai tien de xu ly viec co tinh diem hay khong
+    IEnumerator DelayBeforeDeath(bool shouldAddScore)
     {
         death = true;
         gameObject.GetComponent<Collider2D>().enabled = false;
 
-        // Khong chay animation khi chet (chet luong + tao vu no bang base.Die())
-        // _animator.Play("SlimeDeath");
-
         yield return new WaitForSeconds(0.33f);
 
-        GameManagerGAM105.Instance.AddScore();
-        base.Die();
+        if (shouldAddScore)
+        {
+            GameManagerGAM105.Instance.AddScore();
+        }
+        base.Die(); // Goi ham Die() cua class cha de xu ly drop item va huy object
     }
 }

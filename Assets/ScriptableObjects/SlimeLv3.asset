@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89f132ec0bcc7491fa0583e558a1528e, type: 3}
   m_Name: SlimeLv3
   m_EditorClassIdentifier: 
-  health: 125
-  maxHealth: 125
+  health: 30
+  maxHealth: 30
   speed: 1.2
   atkDmg: 7
   def: 2

@@ -235,7 +235,7 @@ MonoBehaviour:
   explosionPrefab: {fileID: 7762245563133754376, guid: 5d87b59c518e94947a9fcfc5690937cb, type: 3}
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
   itemDropChance: 1
-  hpBar: {fileID: 4947994058472444935}
+  hpBarImage: {fileID: 1609417960006193753}
   levelStats:
   - {fileID: 11400000, guid: 20a4b7f832029425d89d791dfcd21324, type: 2}
   - {fileID: 11400000, guid: 78f5a72baa3064621a9905ed610d4ba3, type: 2}
@@ -371,13 +371,19 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
+--- !u!114 &1609417960006193753 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2499645861107719579, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
+  m_PrefabInstance: {fileID: 3811535884140171202}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &1853627220730996932 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3268526547379562246, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
-  m_PrefabInstance: {fileID: 3811535884140171202}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &4947994058472444935 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8092834185337248709, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
   m_PrefabInstance: {fileID: 3811535884140171202}
   m_PrefabAsset: {fileID: 0}

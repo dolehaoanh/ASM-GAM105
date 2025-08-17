@@ -47,30 +47,33 @@ public class PlayerGunGAM105 : MonoBehaviour
         {
             _nextFire = Time.time + fireRate;
 
-            //Tao vien dan 'b'
             GameObject b = Instantiate(bulletGAM105, bulletPosGAM105.position, Quaternion.identity);
           
             gunDirection.Normalize();
             gunDirection.z = 0;
 
-            // !QUAN TRONG! - Dong duoi day duoc goi tu 'b' tao tu BulletGAM105 de truyen gunDirection vao SetHuong()!
             b.GetComponent<BulletGAM105>().SetHuong(gunDirection);
 
-            // Lấy damage hiện tại của player
-            float playerDamage = 5f; //C# yeu cau bien cuc bo phai duoc assign day du truoc khi su dung ko thi se bao loi! (ke ca khi pc = null)
-            PlayerController pc = GetComponentInParent<PlayerController>();
-            if (pc != null)
-                playerDamage = pc.atk; // gan pc atk dam value hien tai vao
+            // FIX: Check for instant kill mode
+            if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+            {
+                // In instant kill mode, give the bullet a huge damage value
+                b.GetComponent<BulletGAM105>().SetDamage(999999f);
+            }
+            else
+            {
+                // Normal mode: use the player's actual attack stat
+                float playerDamage = 5f;
+                PlayerController pc = GetComponentInParent<PlayerController>();
+                if (pc != null)
+                    playerDamage = pc.atk;
 
-            b.GetComponent<BulletGAM105>().SetDamage(playerDamage);
+                b.GetComponent<BulletGAM105>().SetDamage(playerDamage);
+            }
 
-            // Play am thanh gun shot
             if (gunShotAudio != null)
                 gunShotAudio.Play();
         }
-        // SAO LUU CODE:
-        // RotateGun();
-        // Fire();
         Reload();
     }
     void Reload()

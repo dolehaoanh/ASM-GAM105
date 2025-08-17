@@ -5,35 +5,49 @@ using UnityEngine.UI;
 public abstract class EnemyLGD : MonoBehaviour
 {
     [Header("Explosion Prefab")]
-    [SerializeField] private GameObject explosionPrefab; // Prefab explosion khi enemy chet, de trong thi se ko instantiate
+    [SerializeField] private GameObject explosionPrefab;
 
-    // Prefab vat pham se roi ra khi enemy chet (co the de trong neu khong muon drop)
     [Header("Item Drop Settings")]
     [Tooltip("Prefab vat pham se spawn khi enemy chet")]
     public GameObject itemDropPrefab;
-    // Ti le roi vat pham (0 = khong bao gio, 1 = luon roi, tam thoi set: 1.0 = 100% de test)
     [Range(0, 1)]
     [Tooltip("Ti le roi vat pham (0-1)")]
     public float itemDropChance = 1.0f;
 
     protected PlayerController player;
-    [SerializeField] protected GameObject hpBar;
-    protected Image hpBarImage; // Image de cap nhat fill amount
+    
+    // FIX: Thay doi tu GameObject sang Image de tham chieu truc tiep
+    [SerializeField] protected Image hpBarImage; 
+    
     protected float currentHP;
     protected float maxHP;
 
-    // Cac bien nay se duoc tu dong tim va gan luc runtime
-    // Khong can keo tha vao Inspector
-    protected Transform enemyVisuals; // Transform de flip trai/phai
-    protected Transform enemyTransform;  // Transform de quay 180 do khi bi ban
+    protected Transform enemyVisuals;
+    protected Transform enemyTransform;
+    private Vector3 originalVisualsScale; // BIEN MOI DE LUU TRU SCALE GOC
 
     protected virtual void Start()
     {
         player = FindAnyObjectByType<PlayerController>();
-
-        // Tu dong tim object "Visuals" de flip
         enemyVisuals = transform.Find("Visuals");
-        hpBarImage = hpBar.GetComponent<Image>();
+        if (enemyVisuals == null)
+        {
+            enemyVisuals = transform;
+        }
+        
+        // FIX: Luu lai scale goc cua visuals object khi bat dau
+        if (enemyVisuals != null)
+        {
+            originalVisualsScale = enemyVisuals.localScale;
+        }
+    }
+
+    // --- PHUONG THUC KHOI TAO MAU CHO ENEMY ---
+    protected void InitializeHealth(float startingHealth)
+    {
+        maxHP = startingHealth;
+        currentHP = maxHP;
+        UpdateHpBar(); // Goi de cap nhat UI ngay khi khoi tao
     }
 
     protected virtual void Update() { }
@@ -43,16 +57,16 @@ public abstract class EnemyLGD : MonoBehaviour
     {
         if (player != null && enemyVisuals != null)
         {
-            // Chi flip object visuals, khong flip object cha
-            if (player.transform.position.x < transform.position.x)
+            // FIX: Logic duoc dao nguoc de enemy luon huong ve phia player
+            if (player.transform.position.x > enemyVisuals.position.x)
             {
-                // Huong sang trai
-                enemyVisuals.localScale = new Vector3(-1, 1, 1);
+                // Player o ben phai -> Enemy xoay ve ben phai (scale.x duong)
+                enemyVisuals.localScale = originalVisualsScale;
             }
             else
             {
-                // Huong sang phai
-                enemyVisuals.localScale = new Vector3(1, 1, 1);
+                // Player o ben trai -> Enemy xoay ve ben trai (scale.x am)
+                enemyVisuals.localScale = new Vector3(-originalVisualsScale.x, originalVisualsScale.y, originalVisualsScale.z);
             }
         }
     }
@@ -77,17 +91,20 @@ public abstract class EnemyLGD : MonoBehaviour
 
     IEnumerator RotateEnemy180()
     {
-        isRotatingOnHit = true; // Danh dau dang quay
-        Quaternion targetRotation = enemyTransform.rotation * Quaternion.Euler(0, 0, 180f);
+        isRotatingOnHit = true;
+        float duration = 0.2f;
+        float elapsed = 0f;
+        Quaternion startRotation = enemyTransform.localRotation;
+        Quaternion endRotation = startRotation * Quaternion.Euler(0, 0, 180);
 
-        float rotationSpeed = 555f;
-        while (Quaternion.Angle(enemyTransform.rotation, targetRotation) > 0.00111f) //Khi goc chua bang 0 thi lap (gia tri dat lon hon 0 1 chut de tranh infinite loop)
+        while (elapsed < duration)
         {
-            enemyTransform.rotation = Quaternion.RotateTowards(enemyTransform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-            yield return null; // Doi den frame tiep theo, neu goc giua enemyTransform va targetRotation van chua = 0 thi loop tiep
+            enemyTransform.localRotation = Quaternion.Slerp(startRotation, endRotation, elapsed / duration);
+            elapsed += Time.deltaTime;
+            yield return null;
         }
-        enemyTransform.rotation = targetRotation; // Dam bao quay ve goc chinh xac
-        isRotatingOnHit = false; // Reset trang thai quay ve "dang khong quay"
+        enemyTransform.localRotation = endRotation;
+        isRotatingOnHit = false;
     }
 
     protected void UpdateHpBar()
@@ -105,14 +122,13 @@ public abstract class EnemyLGD : MonoBehaviour
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
     public virtual void Die()
     {
-        // TAO RA VU NO KHI QUAI CHET:
-        GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-        Destroy(explosion, 0.2f); // Tu dong huy sau 0.2 giay
-
-        // Kiem tra co prefab va random theo ti le
+        if (explosionPrefab != null)
+        {
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            // Xu ly tu xoa khoi moi truong nam trong script gan vao prefab vu no
+        }
         if (itemDropPrefab != null && Random.value < itemDropChance)
         {
-            // Spawn item tai vi tri enemy
             Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
         }
         Destroy(gameObject);  

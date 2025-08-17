@@ -17,6 +17,19 @@ public class OrcEnemy : EnemyLGD
     private float levelChangeTimer = 0f;
     private NavMeshAgent agent;
 
+    // --- HELPER METHOD MOI DUOC THEM VAO ---
+    // Gom logic cap nhat stats vao 1 method de tai su dung
+    private void ApplyInfo(EnemyInfomationGAM105 newInfo)
+    {
+        info = newInfo;
+        if (agent != null)
+        {
+            agent.speed = info.speed;
+        }
+        // Su dung InitializeHealth de reset mau va cap nhat UI
+        InitializeHealth(info.maxHealth);
+    }
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -33,13 +46,11 @@ public class OrcEnemy : EnemyLGD
         base.Start();
         // Lay Animator tu object con (Visuals) hoac chinh no
         _animator = GetComponentInChildren<Animator>();
-        info = orcLv1;
-        maxHP = (float)info.maxHealth;
-        currentHP = maxHP;
-        UpdateHpBar();
-        if (agent != null)
+        
+        // FIX: Su dung ApplyInfo de khoi tao mac dinh, dam bao logic nhat quan
+        if (info == null && orcLv1 != null)
         {
-            agent.speed = info.speed;
+            ApplyInfo(orcLv1);
         }
     }
 
@@ -49,21 +60,18 @@ public class OrcEnemy : EnemyLGD
 
         if (death || player == null || info == null)
             return;
+            
+        // FIX: Logic level-up duoc sua lai de chi goi mot lan khi level thay doi
         levelChangeTimer += Time.deltaTime;
         if (levelChangeTimer >= 60f && info != orcLv3)
         {
-            info = orcLv3;
-            maxHP = (float)info.maxHealth;
-            currentHP = maxHP;
-            UpdateHpBar();
+            ApplyInfo(orcLv3);
         }
         else if (levelChangeTimer >= 30f && info != orcLv2 && levelChangeTimer < 60f)
         {
-            info = orcLv2;
-            maxHP = (float)info.maxHealth;
-            currentHP = maxHP;
-            UpdateHpBar();
+            ApplyInfo(orcLv2);
         }
+
         if (isHurting) return;
 
         if (Vector2.Distance(transform.position, player.transform.position) > info.atkRange)
@@ -104,14 +112,8 @@ public class OrcEnemy : EnemyLGD
 
     public void SetInfo(EnemyInfomationGAM105 enemyInfo)
     {
-        info = enemyInfo;
-        maxHP = info.maxHealth;
-        currentHP = maxHP;
-        UpdateHpBar();
-        if (agent != null)
-        {
-            agent.speed = info.speed;
-        }
+        // FIX: Su dung ApplyInfo de dam bao logic nhat quan
+        ApplyInfo(enemyInfo);
     }
 
     public override void TakeDamage(float damage)
@@ -124,7 +126,11 @@ public class OrcEnemy : EnemyLGD
         Debug.Log($"Orc nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
-            hpBar.SetActive(false); // An HPBar ngay lap tuc!
+            // An toan bo object cha cua thanh HP (bao gom ca border)
+            if (hpBarImage != null && hpBarImage.transform.parent != null)
+            {
+                hpBarImage.transform.parent.gameObject.SetActive(false);
+            }
             StartCoroutine(DelayBeforeDeath());
         }
         else

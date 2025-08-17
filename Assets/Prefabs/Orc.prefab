@@ -226,7 +226,7 @@ MonoBehaviour:
   explosionPrefab: {fileID: 7762245563133754376, guid: 5d87b59c518e94947a9fcfc5690937cb, type: 3}
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
   itemDropChance: 1
-  hpBar: {fileID: 4135910659672234248}
+  hpBarImage: {fileID: 7753711666829729622}
   orcLv1: {fileID: 11400000, guid: a389ae0c6396642c79579c610411e2d5, type: 2}
   orcLv2: {fileID: 11400000, guid: 7b4e5712b4e104362833fe81790a3c8f, type: 2}
   orcLv3: {fileID: 11400000, guid: 41021926f044b4131bb49d1626afe057, type: 2}
@@ -361,13 +361,19 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
---- !u!1 &4135910659672234248 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8092834185337248709, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
-  m_PrefabInstance: {fileID: 5272080209853137613}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &7238993892754318795 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3268526547379562246, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
   m_PrefabInstance: {fileID: 5272080209853137613}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7753711666829729622 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2499645861107719579, guid: d02a75ca5d47c4dc68dc09cd14977737, type: 3}
+  m_PrefabInstance: {fileID: 5272080209853137613}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
