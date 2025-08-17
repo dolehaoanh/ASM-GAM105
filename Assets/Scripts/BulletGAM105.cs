@@ -11,8 +11,8 @@ public class BulletGAM105 : MonoBehaviour
     // 3. BulletGAM105 luu lai vector huong nay va su dung de di chuyen dan trong Update()
     Vector3 huong;
     private float damage; // Set khi tạo đạn
-    public float speed = 5f;
-
+    // FIX: Tang toc do dan de di chuyen nhanh hon
+    public float speed = 25f; 
     private void Start()
     {
     // Dat tag de dong bo voi Sword (PlayerBullet)
