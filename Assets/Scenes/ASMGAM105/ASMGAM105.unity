@@ -1614,6 +1614,8 @@ MonoBehaviour:
   speed_Text: {fileID: 1127179958}
   energyBar: {fileID: 1435596990}
   settingsPanel: {fileID: 99931676}
+  settingsHighScoreText: {fileID: 0}
+  musicVolumeSlider: {fileID: 0}
   highScore_Board_Panel: {fileID: 1591414696}
   highScore__Board_Title: {fileID: 1196045726}
   highScore__Board_Score: {fileID: 4835055}
@@ -2489,6 +2491,7 @@ GameObject:
   - component: {fileID: 505768299}
   - component: {fileID: 505768298}
   - component: {fileID: 505768297}
+  - component: {fileID: 505768302}
   - component: {fileID: 505768295}
   - component: {fileID: 505768301}
   m_Layer: 0
@@ -2680,6 +2683,21 @@ CapsuleCollider2D:
   m_Offset: {x: 0.011737227, y: 0.15472311}
   m_Size: {x: 1.1833334, y: 1.5507764}
   m_Direction: 0
+--- !u!114 &505768302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505768294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b873e4631fee7486c9d8ee9306344627, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  activationKey: 116
+  shieldDuration: 2
+  shieldVisual: {fileID: 1398197036}
 --- !u!1 &508601001
 GameObject:
   m_ObjectHideFlags: 0
@@ -13982,14 +14000,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f6d72ed59885419584a5486be9c601a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sr: {fileID: 1735687811}
-  firePos: {fileID: 674090686}
-  bulletPrefabs: {fileID: 2684527008725174132, guid: e77d29ce83aa6492092f901d6156ce56, type: 3}
+  gunSpriteRenderer: {fileID: 0}
+  bulletSpawnPoint: {fileID: 674090686}
+  bulletPrefab: {fileID: 1677022463607694991, guid: eea6f0d8e185a447387d188a8c55ee21, type: 3}
+  gunShotAudio: {fileID: 139088704}
   fireRate: 0.15
   maxAmmo: 30
-  bulletPosGAM105: {fileID: 1848217388}
-  bulletGAM105: {fileID: 1677022463607694991, guid: eea6f0d8e185a447387d188a8c55ee21, type: 3}
-  gunShotAudio: {fileID: 139088704}
+  gunSprites: []
 --- !u!1 &1618822281
 GameObject:
   m_ObjectHideFlags: 0

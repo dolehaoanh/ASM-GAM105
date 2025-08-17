@@ -235,6 +235,13 @@ public class PlayerController : MonoBehaviour
         transform.localScale = Vector3.one * multiplier;
     }
 
+    // --- HAM MOI DE CAC SCRIPT KHAC CO THE SET TRANG THAI BAT TU ---
+    public void SetInvincibility(bool state)
+    {
+        isInvincible = state;
+        Debug.Log("Player invincibility duoc set thanh: " + state);
+    }
+
     // --- Phuong thuc public moi de NPC co the goi ---
     public void HealToFull()
     {
