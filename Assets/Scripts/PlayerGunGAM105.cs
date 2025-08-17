@@ -45,13 +45,18 @@ public class PlayerGunGAM105 : MonoBehaviour
     #region Input & Logic Handlers - Xu ly Logic va Input
     private void HandleAllInputs()
     {
-        // Viec nham ban luon duoc thuc hien
-        HandleAiming();
+        // --- FIX: Tinh toan huong nham mot lan duy nhat o day ---
+        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        mousePosition.z = 0;
+        Vector3 aimDirection = (mousePosition - transform.position);
 
-        // Kiem tra input ban
+        // Viec nham ban luon duoc thuc hien, truyen huong da tinh toan vao
+        HandleAiming(aimDirection);
+
+        // Kiem tra input ban, truyen huong da tinh toan vao
         if (Input.GetMouseButton(0))
         {
-            Fire();
+            Fire(aimDirection);
         }
 
         // Kiem tra input thay dan
@@ -67,28 +72,23 @@ public class PlayerGunGAM105 : MonoBehaviour
         }
     }
 
-    private void HandleAiming()
+    private void HandleAiming(Vector3 aimDirection)
     {
-        // Tinh toan huong tu sung den con tro chuot
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mousePosition.z = 0;
-        Vector3 aimDirection = (mousePosition - transform.position).normalized;
-
-        // Xoay sung de huong ve phia chuot
-        transform.rotation = Quaternion.LookRotation(Vector3.forward, aimDirection);
+        // Khong can tinh toan lai huong o day, chi can su dung
+        transform.rotation = Quaternion.LookRotation(Vector3.forward, aimDirection.normalized);
 
         // Cap nhat hinh anh cua sung (lat sprite, thu tu hien thi)
-        UpdateGunVisuals(aimDirection);
+        UpdateGunVisuals(aimDirection.normalized);
     }
 
-    private void UpdateGunVisuals(Vector3 aimDirection)
+    private void UpdateGunVisuals(Vector3 normalizedAimDirection)
     {
         // Lat sprite cua sung dua tren huong nham
-        if (aimDirection.x > 0)
+        if (normalizedAimDirection.x > 0)
         {
             transform.localScale = new Vector3(1, 1, 1);
         }
-        else if (aimDirection.x < 0)
+        else if (normalizedAimDirection.x < 0)
         {
             transform.localScale = new Vector3(-1, 1, 1);
         }
@@ -106,7 +106,7 @@ public class PlayerGunGAM105 : MonoBehaviour
     #endregion
 
     #region Gun Actions - Hanh dong cua sung
-    private void Fire()
+    private void Fire(Vector3 fireDirection)
     {
         // Kiem tra xem da den luc ban phat tiep theo chua
         if (Time.time < nextFireTime) return;
@@ -115,22 +115,31 @@ public class PlayerGunGAM105 : MonoBehaviour
 
         // Tao vien dan va thiet lap thong so
         GameObject bulletObject = Instantiate(bulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
-        BulletGAM105 bullet = bulletObject.GetComponent<BulletGAM105>();
         
-        Vector3 fireDirection = (Camera.main.ScreenToWorldPoint(Input.mousePosition) - transform.position).normalized;
-        bullet.SetHuong(fireDirection);
+        BulletGAM105 bulletMovement = bulletObject.GetComponent<BulletGAM105>();
+        WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
 
-        // Xac dinh sat thuong cua vien dan
-        float damage = 5f; // Sat thuong mac dinh
-        if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+        // Thiet lap huong di chuyen cho dan (su dung huong da duoc truyen vao)
+        if (bulletMovement != null)
         {
-            damage = 999999f;
+            bulletMovement.SetHuong(fireDirection);
         }
-        else if (playerController != null)
+
+        // Thiet lap sat thuong cho dan
+        if (bulletDamage != null)
         {
-            damage = playerController.atk;
+            float damageToDeal = 5f; // Sat thuong mac dinh
+            if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+            {
+                damageToDeal = 999999f;
+            }
+            else if (playerController != null)
+            {
+                damageToDeal = playerController.atk;
+            }
+            // Gan sat thuong vao bien public cua component WeaponDamage
+            bulletDamage.damage = damageToDeal;
         }
-        bullet.SetDamage(damage);
 
         // Phat am thanh ban
         if (gunShotAudio != null)

@@ -146,7 +146,7 @@ public class UIManager : MonoBehaviour
     // --- Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh ---
     private void UpdateHighScoreUI(int newHighScore)
     {
-        // Ban co the them mot Text element de hien thi high score o day neu muon
+        // Them mot Text element de hien thi high score o day
         // Vi du: if (mainHighScoreText != null) mainHighScoreText.text = "Best: " + newHighScore.ToString("n0");
     }
 

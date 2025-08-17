@@ -70,25 +70,31 @@ public class PlayerController : MonoBehaviour
         rg = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
-        // --- LAY COLLIDER KHI BAT DAU ---
         playerCollider = GetComponent<Collider2D>();
 
         if (statsSO != null)
         {
+            // Su dung dung ten bien duoc dinh nghia trong PlayerStatsSO.cs
             health = statsSO.maxHealth;
             atk = statsSO.attackPower;
             defense = statsSO.defense;
             speed = statsSO.speed;
         }
+        
         currentEnergy = maxEnergy;
-        UpdateHpBar();
+        
+        // --- KHOI TAO CAC GIA TRI BAN DAU ---
+        UpdateAllStatsUI();
+        UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO KIEM CO DAMAGE CHINH XAC
+    }
 
-        // --- Thong bao gia tri ban dau cho UI ---
+    void UpdateAllStatsUI()
+    {
         OnHealthChanged?.Invoke(health, statsSO.maxHealth);
-        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy); // THONG BAO ENERGY BAN DAU
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
         OnAttackChanged?.Invoke(atk);
         OnDefenseChanged?.Invoke(defense);
-        OnSpeedChanged?.Invoke(speed); // CAP NHAT UI SPEED KHI BAT DAU
+        OnSpeedChanged?.Invoke(speed);
     }
 
     void Update()
@@ -191,8 +197,21 @@ public class PlayerController : MonoBehaviour
     // --- Cac phuong thuc Public de GameManager goi ---
     public void IncreaseAttackByPercent(float percent)
     {
-        atk *= (1 + percent / 100f);
-        OnAttackChanged?.Invoke(atk); // --- Thong bao chi so Atk moi ---
+        atk *= 1f + percent / 100f;
+        OnAttackChanged?.Invoke(atk);
+        UpdateSwordDamage(); // GOI MOI KHI ATK THAY DOI
+    }
+
+    // --- HAM MOI DE DONG BO SAT THUONG CUA KIEM ---
+    private void UpdateSwordDamage()
+    {
+        // Tim component WeaponDamage tren object con (Sword)
+        WeaponDamage swordDamage = GetComponentInChildren<WeaponDamage>();
+        if (swordDamage != null)
+        {
+            // Cap nhat sat thuong cua kiem de khop voi sat thuong cua player
+            swordDamage.damage = this.atk;
+        }
     }
 
     public void SetPlayerScale(float multiplier)

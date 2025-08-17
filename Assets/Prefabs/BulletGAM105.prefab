@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2368623432537996093}
   - component: {fileID: -718898472003088147}
   - component: {fileID: -1181818944721118402}
+  - component: {fileID: -6547980270950293694}
   m_Layer: 0
   m_Name: BulletGAM105
   m_TagString: PlayerBullet
@@ -166,3 +167,17 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &-6547980270950293694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1677022463607694991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bd8c54bdfd8c4759b5b4bd0aceec0e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damage: 5
+  destroyOnHit: 1
