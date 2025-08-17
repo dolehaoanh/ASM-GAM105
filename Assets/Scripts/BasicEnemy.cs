@@ -75,7 +75,7 @@ public class BasicEnemy : EnemyLGD
         if (spriteRenderer != null)
         {
             Color originalColor = spriteRenderer.color;
-            float flashEndTime = Time.time + 0.2f;
+            float flashEndTime = Time.time + 0.3f;
 
             // Vong lap de nhap nhay mau do trong 0.2 giay
             while (Time.time < flashEndTime)
@@ -90,7 +90,7 @@ public class BasicEnemy : EnemyLGD
         else
         {
             // Neu khong co sprite, chi can doi
-            yield return new WaitForSeconds(0.2f);
+            yield return new WaitForSeconds(0.3f);
         }
 
         // Gay sat thuong cho player

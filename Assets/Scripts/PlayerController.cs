@@ -33,12 +33,14 @@ public class PlayerController : MonoBehaviour
     private Animator _animator;
     private AudioSource audioSource;
     public Image hpBar; // Keo tha HP Bar Image vao day
+    // --- BIEN MOI DE THAM CHIEU COLLIDER ---
+    private Collider2D playerCollider;
 
     [Header("Energy & Dash")]
     public float maxEnergy = 100f;
-    public float dashCost = 20f;
+    public float dashCost = 0f;
     public float dashSpeed = 20f;
-    public float dashDuration = 0.2f;
+    public float dashDuration = 1f;
     public float energyRegenRate = 10f;
     public float energyDepletionRate = 5f; // THEM DONG NAY: Nang luong tieu hao moi giay khi di chuyen
 
@@ -68,6 +70,8 @@ public class PlayerController : MonoBehaviour
         rg = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
+        // --- LAY COLLIDER KHI BAT DAU ---
+        playerCollider = GetComponent<Collider2D>();
 
         if (statsSO != null)
         {
@@ -111,7 +115,7 @@ public class PlayerController : MonoBehaviour
             rg.linearVelocity = Vector2.zero;
         }
 
-        // --- Dash ---
+        // --- Dash Trigger on button Q down ---
         if (Input.GetKeyDown(KeyCode.Q) && currentEnergy >= dashCost && !isDashing)
         {
             StartCoroutine(DashCoroutine(direction));
@@ -126,8 +130,11 @@ public class PlayerController : MonoBehaviour
     {
         if (_animator == null) return;
 
+        // FIX: Neu dang dash, khong cap nhat animation de giu nguyen trang thai huong dash.
+        if (isDashing) return;
+
         // Neu player dang di chuyen (va khong dash)
-        if (direction.magnitude > 0 && !isDashing)
+        if (direction.magnitude > 0)
         {
             _animator.SetBool(AnimRun, true);
             // Truyen gia tri input vao blend tree de chon animation huong di dung
@@ -143,7 +150,11 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-        if (isInvincible || dead) return;
+        if (isInvincible || dead)
+        {
+            Debug.Log("Dang invincible hoac da chet");
+            return;
+        }
 
         defense *= 1.01f; // Tang defense moi khi bi danh
         float finalDamage = Mathf.Max(1f, damage - defense);
@@ -236,8 +247,25 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator DashCoroutine(Vector2 dashDirection)
     {
+        // FIX: Xu ly truong hop dash khi dang dung yen
+        if (dashDirection == Vector2.zero)
+        {
+            // Lay huong di chuyen cuoi cung tu animator
+            dashDirection = new Vector2(_animator.GetFloat(AnimX), _animator.GetFloat(AnimY));
+            // Neu van khong co huong (vi du: luc moi bat dau game), mac dinh dash xuong duoi
+            if (dashDirection == Vector2.zero)
+            {
+                dashDirection = Vector2.down;
+            }
+        }
+
         isDashing = true;
         isInvincible = true;
+        playerCollider.isTrigger = true; // FIX: Chuyen collider thanh Trigger
+
+        // --- FIX: Freeze the animation to create a "sliding" effect ---
+        if (_animator != null) _animator.speed = 0;
+
         currentEnergy -= dashCost;
         OnEnergyChanged?.Invoke(currentEnergy, maxEnergy); // THONG BAO ENERGY MOI SAU KHI DASH
 
@@ -247,6 +275,10 @@ public class PlayerController : MonoBehaviour
 
         isDashing = false;
         isInvincible = false;
+        playerCollider.isTrigger = false; // FIX: Tra collider ve trang thai binh thuong
+
+        // --- FIX: Unfreeze the animation to resume normal playback ---
+        if (_animator != null) _animator.speed = 1;
     }
 }
 
