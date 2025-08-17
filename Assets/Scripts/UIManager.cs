@@ -18,6 +18,7 @@ public class UIManager : MonoBehaviour
 
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private TextMeshProUGUI settingPanel_HighScore_Text;
 
     [Header("High Score Board")]
     [SerializeField] private GameObject highScore_Board_Panel;
@@ -146,6 +147,11 @@ public class UIManager : MonoBehaviour
     // --- Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh ---
     private void UpdateHighScoreUI(int newHighScore)
     {
+        //Cap nhat text high score trong settings panel
+        if (settingPanel_HighScore_Text != null)
+        {
+            settingPanel_HighScore_Text.text = newHighScore.ToString("n0");
+        }
         // Them mot Text element de hien thi high score o day
         // Vi du: if (mainHighScoreText != null) mainHighScoreText.text = "Best: " + newHighScore.ToString("n0");
     }

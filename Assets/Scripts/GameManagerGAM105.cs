@@ -184,6 +184,7 @@ public class GameManagerGAM105 : MonoBehaviour
     private void LoadHighScore()
     {
         HighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+        OnHighScoreChanged?.Invoke(HighScore);
     }
 
     private void OnApplicationQuit()
