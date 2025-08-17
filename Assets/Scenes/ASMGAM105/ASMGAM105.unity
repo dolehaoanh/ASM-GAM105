@@ -1699,6 +1699,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1558428082}
   - {fileID: 1365933237}
   - {fileID: 1187316540}
   - {fileID: 1591414697}
@@ -1706,7 +1707,6 @@ RectTransform:
   - {fileID: 1776387025}
   - {fileID: 1531758501}
   - {fileID: 859119478}
-  - {fileID: 1558428082}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1735,6 +1735,7 @@ MonoBehaviour:
   settingsPanel: {fileID: 99931676}
   settingsHighScoreText: {fileID: 2139547914}
   musicVolumeSlider: {fileID: 964329900}
+  sfxToggle: {fileID: 0}
   highScore_Board_Panel: {fileID: 1591414696}
   highScore__Board_Title: {fileID: 1196045726}
   highScore__Board_Score: {fileID: 4835055}
@@ -1743,6 +1744,7 @@ MonoBehaviour:
   defenseIcon: {fileID: 1664309901}
   speedIcon: {fileID: 1740510003}
   scoreIcon: {fileID: 1187316541}
+  bowIcon: {fileID: 1558428083}
 --- !u!1 &366488730
 GameObject:
   m_ObjectHideFlags: 0
@@ -3105,7 +3107,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gunWeaponObject: {fileID: 1606060473}
   bowWeaponObject: {fileID: 1717255769}
-  bowIconUI: {fileID: 1558428083}
 --- !u!1 &508601001
 GameObject:
   m_ObjectHideFlags: 0
@@ -10856,7 +10857,7 @@ Camera:
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 247
+    m_Bits: 129
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -14130,7 +14131,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1558428082
 RectTransform:
   m_ObjectHideFlags: 0

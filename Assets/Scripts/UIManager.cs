@@ -198,15 +198,15 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- THEM PHUONG THUC MOI ---
+    // --- PHUONG THUC MOI CHO BOW ICON TREN UI ---
     private void UpdateWeaponIcon(bool isBowActive)
     {
-        // --- THEM DONG NAY DE KIEM TRA ---
-        Debug.Log($"UpdateWeaponIcon duoc goi voi gia tri: {isBowActive}. Trying to set bowIcon.enabled.");
 
         if (bowIcon != null)
         {
-            bowIcon.enabled = isBowActive;
+            // Dieu khien toan bo GameObject thay vi chi component Image
+            // se hoat dong ngay ca khi object nay bi tat trong Editor.
+            bowIcon.gameObject.SetActive(isBowActive);
         }
     }
 
