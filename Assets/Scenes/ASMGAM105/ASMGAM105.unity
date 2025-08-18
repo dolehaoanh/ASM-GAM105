@@ -437517,7 +437517,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   giftBoxPrefab: {fileID: 3222254479132316655, guid: 39a092edab62f4761a387dd9d68a01d4, type: 3}
-  minSpawnTime: 0
+  minSpawnTime: 1
   maxSpawnTime: 15
 --- !u!1 &1735687809
 GameObject:

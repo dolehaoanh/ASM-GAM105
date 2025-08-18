@@ -11,7 +11,10 @@ public class GiftBox : MonoBehaviour
 
     private void Awake()
     {
-        animator = GetComponent<Animator>();
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
