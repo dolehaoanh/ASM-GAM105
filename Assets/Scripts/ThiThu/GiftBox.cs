@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class GiftBox : MonoBehaviour
@@ -6,6 +7,12 @@ public class GiftBox : MonoBehaviour
     [Header("Score Added Value")]
     [Tooltip("So diem se duoc cong khi nhat hop qua nay.")]
     [SerializeField] private int scoreValue = 10;
+    private Animator animator;
+
+    private void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -16,10 +23,25 @@ public class GiftBox : MonoBehaviour
             {
                 GameManagerGAM105.Instance.AddScore(scoreValue);
             }
+            if (animator != null)
+            {
+                animator.SetTrigger("PickedUp");
+            }
 
             // Notify GiftBoxSpawner
             OnPickedUp?.Invoke();
+
             // Tu huy sau khi duoc nhat
+            StartCoroutine(DestroyAfterAnimation());
+        }
+    }
+
+    private IEnumerator DestroyAfterAnimation()
+    {
+        // Dung cho animation "PickedUp" hoat dong
+        yield return new WaitForSeconds(0.5f);
+        if (gameObject != null)
+        {
             Destroy(gameObject);
         }
     }

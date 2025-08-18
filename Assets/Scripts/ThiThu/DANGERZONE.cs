@@ -16,8 +16,7 @@ public class DangerZone : MonoBehaviour
         // Kiem tra xem co phai va cham voi Player khong
         if (other.CompareTag("Player"))
         {
-            // FIX: Su dung Instance thay cho gm
-            Debug.Log("Player entered the danger zone!");
+            // Debug.Log("Player entered the danger zone!");
             if (GameManagerGAM105.Instance != null)
             {
                 GameManagerGAM105.Instance.ShowDangerWarning();
