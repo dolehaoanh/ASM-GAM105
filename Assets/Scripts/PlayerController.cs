@@ -44,6 +44,9 @@ public class PlayerController : MonoBehaviour
     public float energyRegenRate = 10f;
     public float energyDepletionRate = 5f; // THEM DONG NAY: Nang luong tieu hao moi giay khi di chuyen
 
+    // MOVESPEED INCREASE MULTIPLIER
+    float moveSpeedIncreaseMultiplier = 2f; // Tang toc do di chuyen khi giu Shift
+    
     // --- State Variables ---
     public bool dead { get; private set; }
     public float health { get; private set; }
@@ -110,14 +113,23 @@ public class PlayerController : MonoBehaviour
         UpdateAnimation(direction, inputH, inputV);
 
         // --- Movement ---
-        // FIX: Player chi di chuyen khi khong dash VA con energy
+
+        //Sprint Logic
+        bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && currentEnergy > 0;
+
+        // Tinh toan toc do hien tai dua tren co dang sprint ko.
+        float currentSpeed = isSprinting ? speed * moveSpeedIncreaseMultiplier : speed;
+        
+        // Ap dung toc do vao Rigidbody:
+        // Player chi di chuyen khi khong dash VA con energy
         if (!isDashing && currentEnergy > 0)
         {
-            rg.linearVelocity = direction * speed;
+            // Dung 'currentSpeed' thay vi 'speed' de ap dung toc do sprint.
+            rg.linearVelocity = direction * currentSpeed;
         }
         else if (!isDashing)
         {
-            // Tu dong dung lai neu het energy
+            // Tu dong dung lai neu het energy.
             rg.linearVelocity = Vector2.zero;
         }
 
@@ -128,7 +140,7 @@ public class PlayerController : MonoBehaviour
         }
 
         // --- Energy Regen/Depletion ---
-        EnergyCalc(direction); // Truyen huong di chuyen vao ham EnergyCalc
+        EnergyCalc(direction);
     }
 
     // --- Phuong thuc moi de xu ly rieng logic cho Animation ---
@@ -306,7 +318,7 @@ public class PlayerController : MonoBehaviour
         // FIX: Xu ly truong hop dash khi dang dung yen
         if (dashDirection == Vector2.zero)
         {
-            // Lay huong di chuyen cuoi cung tu animator
+            // Lay huong di chuyen cuoi cùng tu animator
             dashDirection = new Vector2(_animator.GetFloat(AnimX), _animator.GetFloat(AnimY));
             // Neu van khong co huong (vi du: luc moi bat dau game), mac dinh dash xuong duoi
             if (dashDirection == Vector2.zero)
