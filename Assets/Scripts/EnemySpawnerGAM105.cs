@@ -95,13 +95,7 @@ public class EnemySpawnerGAM105 : MonoBehaviour
             // 1% reserved de spawn Boss (CHUA LAM)
             else
             {
-                // CODE DU TRU:
-
-                // spawned = Instantiate(bossPrefab, pos, Quaternion.identity);
-                // var boss = spawned.GetComponent<BossEnemy>();
-                // CO LE SE KO DUNG CODE DUOI DAY VI BOSS SE CO 1 LV THOI:
-                // if (boss != null && bossDataList.Count > levelIdx)
-                //     boss.SetInfo(bossDataList[levelIdx]); 
+                // Debug.LogWarning("Boss spawning logic not implemented yet!");
             }
 
             if (spawned != null && popAudio != null)
