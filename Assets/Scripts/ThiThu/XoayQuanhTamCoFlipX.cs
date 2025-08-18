@@ -16,7 +16,7 @@ public class XoayQuanhTamCoFlipX : MonoBehaviour
     {
         transform.RotateAround(centerPoint.position, Vector3.forward, 90 * Time.deltaTime);
         transform.rotation = Quaternion.identity; // Reset rotation để tránh xoay sprite liên tục
-        
+
         Vector3 directionToCenter = centerPoint.position - transform.position;
         if (directionToCenter.x < 0)
         {
@@ -26,6 +26,13 @@ public class XoayQuanhTamCoFlipX : MonoBehaviour
         if (directionToCenter.x > 0)
         {
             spriteRenderer.flipX = false;
+        }
+    }
+        void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("PlayerBullet"))
+        {
+            Destroy(gameObject); // Xoa doi tuong khi dan va cham
         }
     }
 }
