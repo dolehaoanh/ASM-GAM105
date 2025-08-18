@@ -234,7 +234,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   explosionPrefab: {fileID: 7762245563133754376, guid: 5d87b59c518e94947a9fcfc5690937cb, type: 3}
   itemDropPrefab: {fileID: 8567741518586249422, guid: fd5d7ee16180341f98b09ea881390e6a, type: 3}
-  itemDropChance: 1
+  itemDropChance: 0.11
   hpBarImage: {fileID: 1609417960006193753}
   levelStats:
   - {fileID: 11400000, guid: 20a4b7f832029425d89d791dfcd21324, type: 2}

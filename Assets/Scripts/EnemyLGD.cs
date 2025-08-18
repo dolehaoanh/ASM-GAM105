@@ -12,7 +12,7 @@ public abstract class EnemyLGD : MonoBehaviour
     public GameObject itemDropPrefab;
     [Range(0, 1)]
     [Tooltip("Ti le roi vat pham (0-1)")]
-    public float itemDropChance = 1.0f;
+    public float itemDropChance = 0.22f;
 
     protected PlayerController player;
     
