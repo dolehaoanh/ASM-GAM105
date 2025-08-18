@@ -757,7 +757,7 @@ AudioSource:
   m_audioClip: {fileID: 8300000, guid: d68fbed3471504df3801d45194a13979, type: 3}
   m_Resource: {fileID: 8300000, guid: d68fbed3471504df3801d45194a13979, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.33
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -2755,6 +2755,7 @@ GameObject:
   - component: {fileID: 505768305}
   - component: {fileID: 505768301}
   - component: {fileID: 505768295}
+  - component: {fileID: 505768307}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -2809,7 +2810,7 @@ MonoBehaviour:
   dashSpeed: 12
   dashDuration: 1
   energyRegenRate: 10
-  energyDepletionRate: 5
+  energyDepletionRate: 2.55
 --- !u!95 &505768298
 Animator:
   serializedVersion: 7
@@ -3107,6 +3108,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gunWeaponObject: {fileID: 1606060473}
   bowWeaponObject: {fileID: 1717255769}
+--- !u!81 &505768307
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505768294}
+  m_Enabled: 1
 --- !u!1 &508601001
 GameObject:
   m_ObjectHideFlags: 0
@@ -3180,7 +3189,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519420028}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!114 &519420030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -437163,8 +437172,8 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 84e95d07e05c44bbd8ec20694ed2a202, type: 3}
-  m_Resource: {fileID: 8300000, guid: 84e95d07e05c44bbd8ec20694ed2a202, type: 3}
+  m_audioClip: {fileID: 8300000, guid: 4cd0a7bf5dc9945d0b3d23b597f80f63, type: 3}
+  m_Resource: {fileID: 8300000, guid: 4cd0a7bf5dc9945d0b3d23b597f80f63, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
