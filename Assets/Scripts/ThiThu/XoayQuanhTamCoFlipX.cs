@@ -16,6 +16,7 @@ public class XoayQuanhTamCoFlipX : MonoBehaviour
     {
         transform.RotateAround(centerPoint.position, Vector3.forward, 90 * Time.deltaTime);
         transform.rotation = Quaternion.identity; // Reset rotation để tránh xoay sprite liên tục
+        
         Vector3 directionToCenter = centerPoint.position - transform.position;
         if (directionToCenter.x < 0)
         {

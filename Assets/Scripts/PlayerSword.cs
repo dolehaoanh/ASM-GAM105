@@ -16,11 +16,11 @@ public class PlayerSword : MonoBehaviour
 
     void Update()
     {
-        // Giu lai logic quay kiem
+        // Logic quay kiem (thay Lap day)
         transform.rotation *= Quaternion.AngleAxis(speed * Time.deltaTime, Vector3.back);
     }
 
-    // --- PHUONG THUC PUBLIC MOI DE PLAYERCONTROLLER GOI ---
+    // --- PHUONG THUC PUBLIC DE PLAYERCONTROLLER GOI ---
     public void UpdateDamage(float playerAttackStat)
     {
         if (weaponDamage == null)
@@ -29,6 +29,17 @@ public class PlayerSword : MonoBehaviour
             return;
         }
 
-        weaponDamage.damage = playerAttackStat;
+        // --- LOGIC KIEM TRA INSTANT KILL MODE ---
+        // Kiem tra xem che do Instant Kill trong GameManager co dang bat ko
+        if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+        {
+            // Neu co, gan sat thuong cuc lon de giet ke dich ngay lap tuc
+            weaponDamage.damage = 999999f;
+        }
+        else
+        {
+            // Neu khong, su dung sat thuong binh thuong tu chi so ATK cua Player
+            weaponDamage.damage = playerAttackStat;
+        }
     }
 }
