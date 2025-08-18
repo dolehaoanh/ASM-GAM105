@@ -162,18 +162,24 @@ public class EnemyGAM105 : EnemyLGD
         }
     }
 
-    // FIX: Coroutine chet duoc cai tien de xu ly viec co tinh diem hay khong
+    // Coroutine chet duoc cai tien de xu ly viec co tinh diem hay khong
     IEnumerator DelayBeforeDeath(bool shouldAddScore)
     {
         death = true;
         gameObject.GetComponent<Collider2D>().enabled = false;
-
-        yield return new WaitForSeconds(0.33f);
-
-        if (shouldAddScore)
+        if (agent != null)
         {
-            GameManagerGAM105.Instance.AddScore();
+            agent.isStopped = true;
+            agent.ResetPath();
         }
-        base.Die(); // Goi ham Die() cua class cha de xu ly drop item va huy object
+        _animator.Play("SlimeDeath");
+        if (cuteDeathAudio != null)
+        {
+            cuteDeathAudio.Play();
+        }
+        yield return new WaitForSeconds(0.5f);
+        
+        // Goi base.Die() va truyen thong tin co cong diem hay khong
+        base.Die(shouldAddScore);
     }
 }

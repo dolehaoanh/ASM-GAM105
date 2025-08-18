@@ -120,12 +120,8 @@ public class BasicEnemy : EnemyLGD
         }
         if (agent != null) agent.isStopped = true;
 
-        if (shouldAddScore)
-        {
-            GameManagerGAM105.Instance.AddScore();
-        }
-        // Goi base.Die() de kich hoat logic drop item va log
-        base.Die();
+        // Goi base.Die() va truyen thong tin co cong diem hay khong
+        base.Die(shouldAddScore);
     }
 
     public override void TakeDamage(float damage)

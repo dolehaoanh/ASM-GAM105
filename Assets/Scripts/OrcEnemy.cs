@@ -168,8 +168,7 @@ public class OrcEnemy : EnemyLGD
         }
         _animator.Play("OrcDeath");
         yield return new WaitForSeconds(0.33f);
-        GameManagerGAM105.Instance.AddScore();
-        // Use base.Die() to trigger item drop logic and cleanup
+        
         base.Die();
     }
 }

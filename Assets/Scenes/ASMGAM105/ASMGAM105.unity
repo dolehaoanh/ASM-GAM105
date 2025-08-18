@@ -436980,6 +436980,7 @@ GameObject:
   - component: {fileID: 1682809306}
   - component: {fileID: 1682809307}
   - component: {fileID: 1682809308}
+  - component: {fileID: 1682809309}
   m_Layer: 0
   m_Name: SwordSprite
   m_TagString: PlayerBullet
@@ -437116,6 +437117,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.6007886, y: 0.60515213}
   m_EdgeRadius: 0
+--- !u!114 &1682809309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1682809304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bd8c54bdfd8c4759b5b4bd0aceec0e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damage: 10
+  destroyOnHit: 0
 --- !u!1 &1717255769
 GameObject:
   m_ObjectHideFlags: 0
@@ -437516,7 +437531,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   giftBoxPrefab: {fileID: 3222254479132316655, guid: 39a092edab62f4761a387dd9d68a01d4, type: 3}
   minSpawnTime: 0
-  maxSpawnTime: 5
+  maxSpawnTime: 15
 --- !u!1 &1735687809
 GameObject:
   m_ObjectHideFlags: 0

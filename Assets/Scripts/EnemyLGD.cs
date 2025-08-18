@@ -120,7 +120,7 @@ public abstract class EnemyLGD : MonoBehaviour
     }
     // Ham xu ly khi enemy chet
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
-    public virtual void Die()
+    public virtual void Die(bool awardPoints = true)
     {
         // Phat hieu ung no
         if (explosionPrefab != null)
@@ -128,12 +128,12 @@ public abstract class EnemyLGD : MonoBehaviour
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
 
-        // --- Phan biet giua goi AddScore va goi RegisterEnemyKill ---
-        if (GameManagerGAM105.Instance != null)
+        // --- Chi cong diem va kill count neu duoc phep ---
+        if (awardPoints && GameManagerGAM105.Instance != null)
         {
-            // Them diem
-            GameManagerGAM105.Instance.AddScore(10); 
-            // Register enemy kills kich hoat power-up
+            // Them diem (gia su moi enemy cho 1 diem)
+            GameManagerGAM105.Instance.AddScore(1);
+            // Dang ky la da giet mot ke dich de kich hoat power-up
             GameManagerGAM105.Instance.RegisterEnemyKill();
         }
 
