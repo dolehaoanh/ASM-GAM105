@@ -24,7 +24,10 @@ public class NPC_Healer : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             pl = null;
-            HealPanel.SetActive(false);
+            if (HealPanel != null)
+            {
+                HealPanel.SetActive(false);
+            }
         }
     }
 

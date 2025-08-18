@@ -123,7 +123,7 @@ public class OrcEnemy : EnemyLGD
         currentHP -= finalDamage;
         currentHP = Mathf.Max(currentHP, 0f);
         UpdateHpBar();
-        Debug.Log($"Orc nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
+        // Debug.Log($"Orc nhan {finalDamage} damage (goc: {damage}, def: {info.def})");
         if (currentHP <= 0f)
         {
             // An toan bo object cha cua thanh HP (bao gom ca border)
@@ -168,7 +168,7 @@ public class OrcEnemy : EnemyLGD
         }
         _animator.Play("OrcDeath");
         yield return new WaitForSeconds(0.33f);
-        
+
         base.Die();
     }
 }
