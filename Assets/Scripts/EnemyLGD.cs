@@ -122,16 +122,29 @@ public abstract class EnemyLGD : MonoBehaviour
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
     public virtual void Die()
     {
+        // Phat hieu ung no
         if (explosionPrefab != null)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-            // Xu ly tu xoa khoi moi truong nam trong script gan vao prefab vu no
         }
+
+        // --- Phan biet giua goi AddScore va goi RegisterEnemyKill ---
+        if (GameManagerGAM105.Instance != null)
+        {
+            // Them diem
+            GameManagerGAM105.Instance.AddScore(10); 
+            // Register enemy kills kich hoat power-up
+            GameManagerGAM105.Instance.RegisterEnemyKill();
+        }
+
+        // Logic roi vat pham
         if (itemDropPrefab != null && Random.value < itemDropChance)
         {
             Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
         }
-        Destroy(gameObject);  
+
+        // Huy doi tuong enemy
+        Destroy(gameObject);
     }
     
 }

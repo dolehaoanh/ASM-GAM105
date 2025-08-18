@@ -96,10 +96,7 @@ public class GameManagerGAM105 : MonoBehaviour
     public void AddScore(int amount = 1)
     {
         Score += amount;
-        enemyKillCount++;
         OnScoreChanged?.Invoke(Score);
-
-        HandlePlayerPowerUps();
 
         if (Score > HighScore)
         {
@@ -107,6 +104,14 @@ public class GameManagerGAM105 : MonoBehaviour
             OnHighScoreChanged?.Invoke(HighScore);
             SaveHighScore();
         }
+    }
+
+    // --- PHUONG THUC DE XU LY KHI ENEMY BI GIET ---
+    public void RegisterEnemyKill()
+    {
+        // Chi tang kill count va kiem tra power-up o day
+        enemyKillCount++;
+        HandlePlayerPowerUps();
     }
 
     private void HandlePlayerPowerUps()

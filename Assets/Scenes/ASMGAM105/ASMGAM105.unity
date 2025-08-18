@@ -1912,7 +1912,7 @@ Transform:
   m_GameObject: {fileID: 378169848}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.09, y: -0.1, z: 0}
+  m_LocalPosition: {x: 7.05, y: -1.94, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2749,12 +2749,12 @@ GameObject:
   - component: {fileID: 505768298}
   - component: {fileID: 505768297}
   - component: {fileID: 505768302}
-  - component: {fileID: 505768295}
-  - component: {fileID: 505768301}
   - component: {fileID: 505768303}
   - component: {fileID: 505768304}
-  - component: {fileID: 505768305}
   - component: {fileID: 505768306}
+  - component: {fileID: 505768305}
+  - component: {fileID: 505768301}
+  - component: {fileID: 505768295}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -12663,9 +12663,12 @@ GameObject:
   - component: {fileID: 1276521859}
   - component: {fileID: 1276521861}
   - component: {fileID: 1276521860}
+  - component: {fileID: 1276521862}
+  - component: {fileID: 1276521863}
+  - component: {fileID: 1276521864}
   m_Layer: 0
   m_Name: DoiTuongXoayQuanhTam
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
@@ -12742,7 +12745,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 2446715294408889903, guid: da262347b6f25411ca1650c520770641, type: 3}
+  m_Sprite: {fileID: 1702279688969781617, guid: d8d7fb9450da949c3ad5ba70e6c45240, type: 3}
   m_Color: {r: 0, g: 1, b: 0.07727194, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -12753,6 +12756,82 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!70 &1276521862
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1276521858}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 0.9375, y: 1.25}
+  m_Direction: 0
+--- !u!50 &1276521863
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1276521858}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
+--- !u!114 &1276521864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1276521858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce1a65cbf4f874d7b9a9c49422c6a2e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1277242695
 GameObject:
   m_ObjectHideFlags: 0
@@ -14687,7 +14766,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 327439095}
         m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
-        m_MethodName: Replay_Button
+        m_MethodName: CloseSettingsPanel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -437283,8 +437362,9 @@ GameObject:
   - component: {fileID: 1734362907}
   - component: {fileID: 1734362906}
   - component: {fileID: 1734362908}
+  - component: {fileID: 1734362909}
   m_Layer: 0
-  m_Name: EnemySpawnerGAM105
+  m_Name: SPAWNER
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -437422,6 +437502,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1734362909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734362905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d5ac02dfe6545beb3432e4546ea977, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  giftBoxPrefab: {fileID: 3222254479132316655, guid: 39a092edab62f4761a387dd9d68a01d4, type: 3}
+  minSpawnTime: 0
+  maxSpawnTime: 5
 --- !u!1 &1735687809
 GameObject:
   m_ObjectHideFlags: 0
@@ -439330,8 +439425,8 @@ SceneRoots:
   - {fileID: 921987956}
   - {fileID: 505768300}
   - {fileID: 273565416}
-  - {fileID: 327439094}
   - {fileID: 324799641}
+  - {fileID: 327439094}
   - {fileID: 521455601}
   - {fileID: 1734362907}
   - {fileID: 1416930574}
