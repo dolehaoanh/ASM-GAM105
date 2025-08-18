@@ -8,6 +8,8 @@ public class GiftBoxSpawner : MonoBehaviour
     [SerializeField] private float minSpawnTime = 0f;
     [SerializeField] private float maxSpawnTime = 10f;
 
+    private GameObject activeGiftBox; // Track gift box da duoc spawn
+
     void Start()
     {
         // chay spawn loop khi game bat dau
@@ -23,8 +25,8 @@ public class GiftBoxSpawner : MonoBehaviour
             float waitTime = Random.Range(minSpawnTime, maxSpawnTime);
             yield return new WaitForSeconds(waitTime);
 
-            // Chi spawn neu co prefab va player con song
-            if (giftBoxPrefab != null && PlayerController.Instance != null && !PlayerController.Instance.dead)
+            // Chi spawn neu ko co box nao va player dang alive
+            if (giftBoxPrefab != null && PlayerController.Instance != null && !PlayerController.Instance.dead && activeGiftBox == null)
             {
                 SpawnBoxInView();
             }
@@ -45,7 +47,20 @@ public class GiftBoxSpawner : MonoBehaviour
 
         Vector3 spawnPosition = new Vector3(randomX, randomY, 0);
 
-        // Tao hop qua tai vi tri da tinh
-        Instantiate(giftBoxPrefab, spawnPosition, Quaternion.identity);
+        // Spawn and track the box
+        activeGiftBox = Instantiate(giftBoxPrefab, spawnPosition, Quaternion.identity);
+
+        // Listen for box destruction (de clear reference)
+        GiftBox giftBoxScript = activeGiftBox.GetComponent<GiftBox>();
+        if (giftBoxScript != null)
+        {
+            giftBoxScript.OnPickedUp += HandleGiftBoxPickedUp;
+        }
+    }
+
+    // Callback to clear reference when box is picked up
+    private void HandleGiftBoxPickedUp()
+    {
+        activeGiftBox = null;
     }
 }

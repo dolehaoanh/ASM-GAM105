@@ -2942,8 +2942,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.011737227, y: 0.15472311}
-  m_Size: {x: 1.1833334, y: 1.5507764}
+  m_Offset: {x: 0.0036419034, y: -0.24217641}
+  m_Size: {x: 0.91888475, y: 1.6096895}
   m_Direction: 0
 --- !u!114 &505768302
 MonoBehaviour:
@@ -12665,7 +12665,6 @@ GameObject:
   - component: {fileID: 1276521860}
   - component: {fileID: 1276521862}
   - component: {fileID: 1276521863}
-  - component: {fileID: 1276521864}
   m_Layer: 0
   m_Name: DoiTuongXoayQuanhTam
   m_TagString: Enemy
@@ -12820,18 +12819,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &1276521864
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1276521858}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce1a65cbf4f874d7b9a9c49422c6a2e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1277242695
 GameObject:
   m_ObjectHideFlags: 0
@@ -436979,8 +436966,8 @@ GameObject:
   - component: {fileID: 1682809305}
   - component: {fileID: 1682809306}
   - component: {fileID: 1682809307}
-  - component: {fileID: 1682809308}
   - component: {fileID: 1682809309}
+  - component: {fileID: 1682809308}
   m_Layer: 0
   m_Name: SwordSprite
   m_TagString: PlayerBullet
@@ -438332,6 +438319,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1606060474}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1852064316
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1852064318}
+  - component: {fileID: 1852064317}
+  m_Layer: 0
+  m_Name: PETMANAGER
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1852064317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1852064316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c51b185c1fbc4086922dc1400eccd65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  petPrefab: {fileID: 3319556785381167055, guid: f48cc7c51554a417b99e945cd76de3c2, type: 3}
+  playerTransform: {fileID: 505768300}
+--- !u!4 &1852064318
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1852064316}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.084, y: 0.076, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1881141144
 GameObject:
   m_ObjectHideFlags: 0
@@ -438428,7 +438461,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1909365436
 Transform:
   m_ObjectHideFlags: 0
@@ -438454,10 +438487,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1909365435}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37e2bf395498145be9edf7083007cf34, type: 3}
+  m_Script: {fileID: 11500000, guid: d06363e5a5e1d401b99dd8c4b47ff2f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 333
+  rotateSpeed: 555
 --- !u!1 &1925342623
 GameObject:
   m_ObjectHideFlags: 0
@@ -439443,10 +439476,11 @@ SceneRoots:
   - {fileID: 324799641}
   - {fileID: 327439094}
   - {fileID: 521455601}
-  - {fileID: 1734362907}
   - {fileID: 1416930574}
   - {fileID: 1881141147}
   - {fileID: 1337649593}
+  - {fileID: 1734362907}
+  - {fileID: 1852064318}
   - {fileID: 378169849}
   - {fileID: 1925342626}
   - {fileID: 212985891}
