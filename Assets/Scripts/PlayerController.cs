@@ -56,6 +56,8 @@ public class PlayerController : MonoBehaviour
     private float currentEnergy;
     private bool isDashing = false;
     private bool isInvincible = false;
+    // --- BIEN THAM CHIEU SCRIPT CUA KIEM ---
+    private PlayerSword playerSword;
 
     private void Awake()
     {
@@ -66,6 +68,9 @@ public class PlayerController : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // --- Tim script PlayerSword tren object con ---
+        playerSword = GetComponentInChildren<PlayerSword>();
     }
 
     void Start()
@@ -214,15 +219,13 @@ public class PlayerController : MonoBehaviour
         UpdateSwordDamage(); // GOI MOI KHI ATK THAY DOI
     }
 
-    // --- HAM MOI DE DONG BO SAT THUONG CUA KIEM ---
     private void UpdateSwordDamage()
     {
-        // Tim component WeaponDamage tren object con (Sword)
-        WeaponDamage swordDamage = GetComponentInChildren<WeaponDamage>();
-        if (swordDamage != null)
+        // PlayerController khong can biet chi tiet ve WeaponDamage.
+        // No ra lenh cho PlayerSword tu cap nhat, truyen vao chi so ATK hien tai.
+        if (playerSword != null)
         {
-            // Cap nhat sat thuong cua kiem de khop voi sat thuong cua player
-            swordDamage.damage = this.atk;
+            playerSword.UpdateDamage(this.atk);
         }
     }
 
