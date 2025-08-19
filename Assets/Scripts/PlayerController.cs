@@ -5,7 +5,7 @@ using System.Collections;
 public class PlayerController : MonoBehaviour
 {
     #region Animator Hashes
-    // --- Toi uu hoa Animator bang cach luu tru ID cua cac parameter ---
+    // --- Toi uu hoa Animator bang cach luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
     private static readonly int AnimX = Animator.StringToHash("x");
     private static readonly int AnimY = Animator.StringToHash("y");
     private static readonly int AnimRun = Animator.StringToHash("run");
@@ -14,14 +14,14 @@ public class PlayerController : MonoBehaviour
     #region Events
     // --- Thong bao khi chi so cua Player thay doi ---
     public static event System.Action<float, float> OnHealthChanged;
-    public static event System.Action<float, float> OnEnergyChanged; // THEM EVENT MOI CHO ENERGY
+    public static event System.Action<float, float> OnEnergyChanged;
     public static event System.Action<float> OnAttackChanged;
     public static event System.Action<float> OnDefenseChanged;
     public static event System.Action<float> OnSpeedChanged;
     #endregion
 
     #region Singleton
-    // --- Mau Singleton cho PlayerController ---
+    // --- Singleton cho PlayerController ---
     public static PlayerController Instance { get; private set; }
     #endregion
 
@@ -33,6 +33,7 @@ public class PlayerController : MonoBehaviour
     private Animator _animator;
     private AudioSource audioSource;
     public Image hpBar; // Keo tha HP Bar Image vao day
+
     // --- BIEN MOI DE THAM CHIEU COLLIDER ---
     private Collider2D playerCollider;
 
@@ -42,7 +43,7 @@ public class PlayerController : MonoBehaviour
     public float dashSpeed = 20f;
     public float dashDuration = 1f;
     public float energyRegenRate = 10f;
-    public float energyDepletionRate = 5f; // THEM DONG NAY: Nang luong tieu hao moi giay khi di chuyen
+    public float energyDepletionRate = 5f; // Energy tieu hao moi giay khi di chuyen
 
     // MOVESPEED INCREASE MULTIPLIER
     float moveSpeedIncreaseMultiplier = 2f; // Tang toc do di chuyen khi giu Shift
@@ -56,6 +57,7 @@ public class PlayerController : MonoBehaviour
     private float currentEnergy;
     private bool isDashing = false;
     private bool isInvincible = false;
+    
     // --- BIEN THAM CHIEU SCRIPT CUA KIEM ---
     private PlayerSword playerSword;
 
@@ -248,6 +250,7 @@ public class PlayerController : MonoBehaviour
     public void SetPlayerScale(float multiplier)
     {
         transform.localScale = Vector3.one * multiplier;
+        Debug.Log($"Player .localscale set thanh: {multiplier}.");
     }
 
     // --- HAM MOI DE CAC SCRIPT KHAC CO THE SET TRANG THAI BAT TU ---
