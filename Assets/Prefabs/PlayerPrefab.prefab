@@ -408,6 +408,7 @@ MonoBehaviour:
   gunSpriteRenderer: {fileID: 0}
   bulletSpawnPoint: {fileID: 6621429981247015844}
   bulletPrefab: {fileID: 1677022463607694991, guid: eea6f0d8e185a447387d188a8c55ee21, type: 3}
+  ghostBulletPrefab: {fileID: 0}
   gunShotAudio: {fileID: 0}
   fireRate: 0.15
   maxAmmo: 30
@@ -1261,7 +1262,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8260858328349253255}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!1 &8355245552743724381
 GameObject:
   m_ObjectHideFlags: 0

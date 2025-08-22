@@ -67,12 +67,11 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         // --- Thuc thi Singleton ---
-        if (Instance != null && Instance != this)
+        if (Instance == null)
         {
-            Destroy(gameObject);
-            return;
+            Instance = this;
         }
-        Instance = this;
+        // Do NOT destroy this if another instance exists (allow multiple players)
 
         // --- Tim script PlayerSword tren object con ---
         playerSword = GetComponentInChildren<PlayerSword>();
@@ -187,7 +186,10 @@ public class PlayerController : MonoBehaviour
             // Instantiate a copy of the player prefab at current position + (1,0,0)
             if (playerPrefab != null)
             {
-                Instantiate(playerPrefab, transform.position + Vector3.right, transform.rotation);
+                Vector3 spawnPos = transform.position + Vector3.right; // Offset to avoid overlap
+                GameObject newPlayer = Instantiate(playerPrefab, spawnPos, transform.rotation);
+                newPlayer.SetActive(true); // Ensure the new player is active
+                Debug.Log("Player copy instantiated at: " + newPlayer.transform.position);
             }
             else
             {
