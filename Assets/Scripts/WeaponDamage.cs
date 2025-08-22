@@ -1,15 +1,15 @@
 using UnityEngine;
 /// <summary>
-/// Script de deal damage len tat ca EnemyLGD va ke thua
+/// Script don gian de deal damage len tat ca EnemyLGD va ke thua
 /// Dung chung duoc cho projectiles va melee weapons (swords,etc.)         
 /// </summary>
 public class WeaponDamage : MonoBehaviour
 {
-    [Tooltip("Damage value on hit. Set at runtime by PlayerController.")]
+    [Tooltip("Damage value on hit. Set at runtime by the weapon's (PlayerController).")]
     public float damage; // FIX: Khong gan gia tri mac dinh o day
 
     [Tooltip("Bat (true) cho projectile de destroy on Hit")]
-    public bool destroyOnHit;
+    public bool destroyOnHit = false;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
