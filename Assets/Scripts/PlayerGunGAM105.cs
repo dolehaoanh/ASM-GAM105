@@ -7,6 +7,7 @@ public class PlayerGunGAM105 : MonoBehaviour
     [SerializeField] private SpriteRenderer gunSpriteRenderer;
     [SerializeField] private Transform bulletSpawnPoint;
     [SerializeField] private GameObject bulletPrefab;
+    [SerializeField] private GameObject ghostBulletPrefab; // NEW: assign in Inspector
     [SerializeField] private AudioSource gunShotAudio;
 
     [Header("Gun Stats - Thong so sung")]
@@ -57,6 +58,12 @@ public class PlayerGunGAM105 : MonoBehaviour
         if (Input.GetMouseButton(0))
         {
             Fire(aimDirection);
+        }
+
+        // --- Shoot ghost bullet when F is pressed ---
+        if (Input.GetKeyDown(KeyCode.F))
+        {
+            FireGhost(aimDirection);
         }
 
         // Kiem tra input thay dan
@@ -142,6 +149,28 @@ public class PlayerGunGAM105 : MonoBehaviour
         }
 
         // Phat am thanh ban
+        if (gunShotAudio != null)
+        {
+            gunShotAudio.Play();
+        }
+    }
+
+    // --- Fire ghost bullet that passes through everything ---
+    private void FireGhost(Vector3 fireDirection)
+    {
+        if (Time.time < nextFireTime) return;
+        nextFireTime = Time.time + fireRate;
+
+        if (ghostBulletPrefab == null) return; // Safety check
+
+        GameObject bulletObject = Instantiate(ghostBulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
+
+        GhostBulletGAM105 ghostBullet = bulletObject.GetComponent<GhostBulletGAM105>();
+        if (ghostBullet != null)
+        {
+            ghostBullet.SetHuong(fireDirection);
+        }
+
         if (gunShotAudio != null)
         {
             gunShotAudio.Play();

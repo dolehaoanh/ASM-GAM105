@@ -123,20 +123,41 @@ public class GameManagerGAM105 : MonoBehaviour
         }
 
         // Logic tang kich thuoc
-        if (enemyKillCount > 0 && enemyKillCount % killsForSizeUp == 0 && !isPlayerDoubleSized)
+        // if (enemyKillCount > 0 && enemyKillCount % killsForSizeUp == 0 && !isPlayerDoubleSized)
+        // {
+        //     StartCoroutine(PlayerSizeUpCoroutine());
+        // }
+        if (Input.GetKeyDown(KeyCode.Z) && !isPlayerDoubleSized)
         {
-            StartCoroutine(PlayerSizeUpCoroutine());
+            //StartCoroutine(PlayerSizeUpCoroutine());
+            PlayerController.Instance?.SetPlayerScale(2f);
+            Debug.Log("Player size up!");
+        }
+        if (Input.GetKeyDown(KeyCode.Z) && isPlayerDoubleSized)
+        {
+            //StartCoroutine(PlayerSizeDownCoroutine());
+            PlayerController.Instance?.SetPlayerScale(1f);
+
         }
     }
 
-    private IEnumerator PlayerSizeUpCoroutine()
-    {
-        isPlayerDoubleSized = true;
-        PlayerController.Instance?.SetPlayerScale(2f);
-        yield return new WaitForSeconds(playerSizeUpDuration);
-        PlayerController.Instance?.SetPlayerScale(1f);
-        isPlayerDoubleSized = false;
-    }
+    // private IEnumerator PlayerSizeUpCoroutine()
+    // {
+    //     isPlayerDoubleSized = true;
+    //     PlayerController.Instance?.SetPlayerScale(2f);
+    //     // yield return new WaitForSeconds(playerSizeUpDuration);
+    //     // PlayerController.Instance?.SetPlayerScale(1f);
+    //     // isPlayerDoubleSized = false;
+    // }
+
+    // private IEnumerator PlayerSizeDownCoroutine()
+    // {
+    //     isPlayerDoubleSized = false;
+    //     PlayerController.Instance?.SetPlayerScale(1f);
+    //     // yield return new WaitForSeconds(playerSizeUpDuration);
+    //     // PlayerController.Instance?.SetPlayerScale(2f);
+    //     // isPlayerDoubleSized = true;
+    // }
 
     public void HandlePlayerDeath()
     {

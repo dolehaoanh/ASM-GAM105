@@ -6,6 +6,8 @@ public class PlayerController : MonoBehaviour
 {
     #region Animator Hashes
     // --- Toi uu hoa Animator bang cach luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
+    public GameObject explosionPrefab; // Prefab cho hieu ung no khi Player chet
+    public GameObject playerPrefab; // Prefab cua Player de spawn khi nhan Enter
     private static readonly int AnimX = Animator.StringToHash("x");
     private static readonly int AnimY = Animator.StringToHash("y");
     private static readonly int AnimRun = Animator.StringToHash("run");
@@ -57,7 +59,8 @@ public class PlayerController : MonoBehaviour
     private float currentEnergy;
     private bool isDashing = false;
     private bool isInvincible = false;
-    
+    private bool isDoubleSized = false;
+
     // --- BIEN THAM CHIEU SCRIPT CUA KIEM ---
     private PlayerSword playerSword;
 
@@ -128,7 +131,7 @@ public class PlayerController : MonoBehaviour
         float currentSpeed = isSprinting ? speed * moveSpeedIncreaseMultiplier : speed;
         
         // Ap dung toc do vao Rigidbody:
-        // Player chi di chuyen khi khong dash VA con energy
+        // Player chi di chuyen khi khong Dash & con Energy
         if (!isDashing && currentEnergy > 0)
         {
             // Dung 'currentSpeed' thay vi 'speed' de ap dung toc do sprint.
@@ -148,6 +151,49 @@ public class PlayerController : MonoBehaviour
 
         // --- Energy Regen/Depletion ---
         EnergyCalc(direction);
+
+        if (Input.GetKeyDown(KeyCode.Z))
+        {
+            if (!isDoubleSized)
+            {
+                transform.localScale = new Vector3(2f, 2f, 2f);
+                isDoubleSized = true;
+            }
+            else
+            {
+                transform.localScale = Vector3.one;
+                isDoubleSized = false;
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            foreach (GameObject obj in GameObject.FindObjectsOfType<GameObject>())
+            {
+                // Case-insensitive check for coin objects
+                if (obj.name.ToLower().StartsWith("coin"))
+                {
+                    if (explosionPrefab != null)
+                    {
+                        Instantiate(explosionPrefab, obj.transform.position, Quaternion.identity);
+                    }
+                    Destroy(obj);
+                }
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.Return))
+        {
+            // Instantiate a copy of the player prefab at current position + (1,0,0)
+            if (playerPrefab != null)
+            {
+                Instantiate(playerPrefab, transform.position + Vector3.right, transform.rotation);
+            }
+            else
+            {
+                Debug.LogWarning("Player prefab not assigned in Inspector!");
+            }
+        }
     }
 
     // --- Phuong thuc moi de xu ly rieng logic cho Animation ---

@@ -26,6 +26,7 @@ public class WeaponDamage : MonoBehaviour
             {
                 Destroy(gameObject);
             }
+            // else: do nothing, bullet passes through
         }
     }
 }
