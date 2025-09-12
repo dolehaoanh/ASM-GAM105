@@ -22,9 +22,9 @@ public class GiftBox : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             // Goi ham AddScore cua GameManager de cong diem
-            if (GameManagerGAM105.Instance != null)
+            if (GameManagerGam105.Instance != null)
             {
-                GameManagerGAM105.Instance.AddScore(scoreValue);
+                GameManagerGam105.Instance.AddScore(scoreValue);
             }
             if (animator != null)
             {

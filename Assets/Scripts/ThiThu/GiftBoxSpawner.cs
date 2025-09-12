@@ -26,7 +26,7 @@ public class GiftBoxSpawner : MonoBehaviour
             yield return new WaitForSeconds(waitTime);
 
             // Chi spawn neu ko co box nao va player dang alive
-            if (giftBoxPrefab != null && PlayerController.Instance != null && !PlayerController.Instance.dead && activeGiftBox == null)
+            if (giftBoxPrefab != null && PlayerController.Instance != null && !PlayerController.Instance.Dead && activeGiftBox == null)
             {
                 SpawnBoxInView();
             }

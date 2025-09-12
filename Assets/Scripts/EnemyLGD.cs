@@ -129,12 +129,12 @@ public abstract class EnemyLGD : MonoBehaviour
         }
 
         // --- Chi cong diem va kill count neu duoc phep ---
-        if (awardPoints && GameManagerGAM105.Instance != null)
+        if (awardPoints && GameManagerGam105.Instance != null)
         {
             // Them diem (gia su moi enemy cho 1 diem)
-            GameManagerGAM105.Instance.AddScore(1);
+            GameManagerGam105.Instance.AddScore(1);
             // Dang ky la da giet mot ke dich de kich hoat power-up
-            GameManagerGAM105.Instance.RegisterEnemyKill();
+            GameManagerGam105.Instance.RegisterEnemyKill();
         }
 
         // Logic roi vat pham

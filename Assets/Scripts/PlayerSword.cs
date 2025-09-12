@@ -3,15 +3,15 @@ using UnityEngine;
 public class PlayerSword : MonoBehaviour
 {
     [Header("Visuals")]
-    public float speed; // Toc do quay cua kiem
+    public float speed; // Toc do quay cua sword
 
     // --- BIEN MOI ---
-    private WeaponDamage weaponDamage; // Tham chieu den component sat thuong
+    private WeaponDamage _weaponDamage; // Tham chieu den component sat thuong
 
     private void Awake()
     {
         // Lay tham chieu den component WeaponDamage tren cung object nay
-        weaponDamage = GetComponent<WeaponDamage>();
+        _weaponDamage = GetComponent<WeaponDamage>();
     }
 
     void Update()
@@ -20,26 +20,27 @@ public class PlayerSword : MonoBehaviour
         transform.rotation *= Quaternion.AngleAxis(speed * Time.deltaTime, Vector3.back);
     }
 
-    // --- PHUONG THUC PUBLIC DE PLAYERCONTROLLER GOI ---
+    // --- PHUONG THUC PUBLIC DE PLAYER CONTROLLER GOI ---
     public void UpdateDamage(float playerAttackStat)
     {
-        if (weaponDamage == null)
+        if (!_weaponDamage)
         {
-            Debug.LogWarning("PlayerSword khong tim thay component WeaponDamage.");
+            Debug.Log("PlayerSword does not find the component WeaponDamage.");
             return;
         }
 
         // --- LOGIC KIEM TRA INSTANT KILL MODE ---
         // Kiem tra xem che do Instant Kill trong GameManager co dang bat ko
-        if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+        var gameManager = GameManagerGam105.Instance;
+        if (gameManager&& gameManager.instantKillMode)
         {
             // Neu co, gan sat thuong cuc lon de giet ke dich ngay lap tuc
-            weaponDamage.damage = 999999f;
+            _weaponDamage.damage = 999999f;
         }
         else
         {
             // Neu khong, su dung sat thuong binh thuong tu chi so ATK cua Player
-            weaponDamage.damage = playerAttackStat;
+            _weaponDamage.damage = playerAttackStat;
         }
     }
 }

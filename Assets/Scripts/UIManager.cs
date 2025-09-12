@@ -53,10 +53,10 @@ public class UIManager : MonoBehaviour
     private void OnEnable()
     {
         // Dang ky lang nghe cac event tu GameManager
-        GameManagerGAM105.OnScoreChanged += UpdateScoreUI;
-        GameManagerGAM105.OnHighScoreChanged += UpdateHighScoreUI;
-        GameManagerGAM105.OnPlayerDeath += ShowHighScoreBoard;
-        GameManagerGAM105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
+        GameManagerGam105.OnScoreChanged += UpdateScoreUI;
+        GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI;
+        GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
+        GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
 
         // --- Lang nghe PlayerController ---
@@ -75,10 +75,10 @@ public class UIManager : MonoBehaviour
     private void OnDisable()
     {
         // Huy dang ky de tranh loi
-        GameManagerGAM105.OnScoreChanged -= UpdateScoreUI;
-        GameManagerGAM105.OnHighScoreChanged -= UpdateHighScoreUI;
-        GameManagerGAM105.OnPlayerDeath -= ShowHighScoreBoard;
-        GameManagerGAM105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
+        GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
+        GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI;
+        GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
+        GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
 
         // --- Huy lang nghe PlayerController ---
@@ -176,7 +176,7 @@ public class UIManager : MonoBehaviour
     // Duoc goi khi slider thay doi gia tri
     private void OnMusicSliderChanged(float value)
     {
-        GameManagerGAM105.Instance?.SetMusicVolume(value);
+        GameManagerGam105.Instance?.SetMusicVolume(value);
     }
 
     // Duoc goi khi game manager phat tin hieu volume da thay doi (de dong bo UI)
@@ -218,8 +218,8 @@ public class UIManager : MonoBehaviour
             highScore_Board_Panel.SetActive(true);
         }
 
-        int finalScore = GameManagerGAM105.Instance.Score;
-        int highScore = GameManagerGAM105.Instance.HighScore;
+        int finalScore = GameManagerGam105.Instance.Score;
+        int highScore = GameManagerGam105.Instance.HighScore;
 
         if (highScore__Board_Score != null)
         {

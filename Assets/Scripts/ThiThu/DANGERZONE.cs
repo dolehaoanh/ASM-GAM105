@@ -17,9 +17,9 @@ public class DangerZone : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // Debug.Log("Player entered the danger zone!");
-            if (GameManagerGAM105.Instance != null)
+            if (GameManagerGam105.Instance != null)
             {
-                GameManagerGAM105.Instance.ShowDangerWarning();
+                GameManagerGam105.Instance.ShowDangerWarning();
             }
         }
     }

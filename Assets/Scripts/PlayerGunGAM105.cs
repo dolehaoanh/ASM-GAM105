@@ -136,13 +136,13 @@ public class PlayerGunGAM105 : MonoBehaviour
         if (bulletDamage != null)
         {
             float damageToDeal = 5f; // Sat thuong mac dinh
-            if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+            if (GameManagerGam105.Instance != null && GameManagerGam105.Instance.instantKillMode)
             {
                 damageToDeal = 999999f;
             }
             else if (playerController != null)
             {
-                damageToDeal = playerController.atk;
+                damageToDeal = playerController.Atk;
             }
             // Gan sat thuong vao bien public cua component WeaponDamage
             bulletDamage.damage = damageToDeal;

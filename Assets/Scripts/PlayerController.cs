@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+using UnityEngine.Serialization;
 
 public class PlayerController : MonoBehaviour
 {
     #region Animator Hashes
-    // --- Toi uu hoa Animator bang cach luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
+    // --- Toi uu hoa Animator through luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
     public GameObject explosionPrefab; // Prefab cho hieu ung no khi Player chet
     public GameObject playerPrefab; // Prefab cua Player de spawn khi nhan Enter
     private static readonly int AnimX = Animator.StringToHash("x");
@@ -14,7 +15,7 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region Events
-    // --- Thong bao khi chi so cua Player thay doi ---
+    // --- Thong bao khi chi so cua Player change ---
     public static event System.Action<float, float> OnHealthChanged;
     public static event System.Action<float, float> OnEnergyChanged;
     public static event System.Action<float> OnAttackChanged;
@@ -27,42 +28,41 @@ public class PlayerController : MonoBehaviour
     public static PlayerController Instance { get; private set; }
     #endregion
 
-    [Header("Player Stats (SO)")]
-    public PlayerStatsSO statsSO;
+    [FormerlySerializedAs("statsSO")] [Header("Player Stats (SO)")]
+    public PlayerStatsSO statsSo;
 
     [Header("Component References")]
     public Rigidbody2D rg;
     private Animator _animator;
-    private AudioSource audioSource;
     public Image hpBar; // Keo tha HP Bar Image vao day
 
-    // --- BIEN MOI DE THAM CHIEU COLLIDER ---
-    private Collider2D playerCollider;
+    // --- BIEN MOI DE REFER COLLIDER ---
+    private Collider2D _playerCollider;
 
     [Header("Energy & Dash")]
     public float maxEnergy = 100f;
-    public float dashCost = 0f;
+    public float dashCost;
     public float dashSpeed = 20f;
     public float dashDuration = 1f;
     public float energyRegenRate = 10f;
-    public float energyDepletionRate = 5f; // Energy tieu hao moi giay khi di chuyen
+    public float energyDepletionRate = 5f; // Energy lost moi second khi move
 
-    // MOVESPEED INCREASE MULTIPLIER
-    float moveSpeedIncreaseMultiplier = 2f; // Tang toc do di chuyen khi giu Shift
+    // MOVE SPEED INCREASE MULTIPLIER
+    readonly float _moveSpeedIncreaseMultiplier = 2f; // Tang toc do move khi giu Shift
     
     // --- State Variables ---
-    public bool dead { get; private set; }
-    public float health { get; private set; }
-    public float atk { get; private set; }
-    private float defense;
-    private float speed;
-    private float currentEnergy;
-    private bool isDashing = false;
-    private bool isInvincible = false;
-    private bool isDoubleSized = false;
+    public bool Dead { get; private set; }
+    private float Health { get; set; }
+    public float Atk { get; private set; }
+    private float _defense;
+    private float _speed;
+    private float _currentEnergy;
+    private bool _isDashing;
+    private bool _isInvincible;
+    private bool _isDoubleSized;
 
-    // --- BIEN THAM CHIEU SCRIPT CUA KIEM ---
-    private PlayerSword playerSword;
+    // --- BIEN REFER SCRIPT CUA SWORD ---
+    private PlayerSword _playerSword;
 
     private void Awake()
     {
@@ -73,45 +73,45 @@ public class PlayerController : MonoBehaviour
         }
         // Do NOT destroy this if another instance exists (allow multiple players)
 
-        // --- Tim script PlayerSword tren object con ---
-        playerSword = GetComponentInChildren<PlayerSword>();
+        // --- Tim script PlayerSword in object con ---
+        _playerSword = GetComponentInChildren<PlayerSword>();
     }
 
     void Start()
     {
         rg = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
-        audioSource = GetComponent<AudioSource>();
-        playerCollider = GetComponent<Collider2D>();
+        GetComponent<AudioSource>();
+        _playerCollider = GetComponent<Collider2D>();
 
-        if (statsSO != null)
+        if (statsSo != null)
         {
-            // Su dung dung ten bien duoc dinh nghia trong PlayerStatsSO.cs
-            health = statsSO.maxHealth;
-            atk = statsSO.attackPower;
-            defense = statsSO.defense;
-            speed = statsSO.speed;
+            // Su dung dung ten bien da dinh nghia trong PlayerStatsSO.cs
+            Health = statsSo.maxHealth;
+            Atk = statsSo.attackPower;
+            _defense = statsSo.defense;
+            _speed = statsSo.speed;
         }
         
-        currentEnergy = maxEnergy;
+        _currentEnergy = maxEnergy;
         
         // --- KHOI TAO CAC GIA TRI BAN DAU ---
         UpdateAllStatsUI();
-        UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO KIEM CO DAMAGE CHINH XAC
+        UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO SWORD CO DAMAGE CHINH XAC
     }
 
     void UpdateAllStatsUI()
     {
-        OnHealthChanged?.Invoke(health, statsSO.maxHealth);
-        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
-        OnAttackChanged?.Invoke(atk);
-        OnDefenseChanged?.Invoke(defense);
-        OnSpeedChanged?.Invoke(speed);
+        OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
+        OnEnergyChanged?.Invoke(_currentEnergy, maxEnergy);
+        OnAttackChanged?.Invoke(Atk);
+        OnDefenseChanged?.Invoke(_defense);
+        OnSpeedChanged?.Invoke(_speed);
     }
 
     void Update()
     {
-        if (dead) return;
+        if (Dead) return;
 
         // --- Input ---
         float inputH = Input.GetAxisRaw("Horizontal");
@@ -124,26 +124,26 @@ public class PlayerController : MonoBehaviour
         // --- Movement ---
 
         //Sprint Logic
-        bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && currentEnergy > 0;
+        bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && _currentEnergy > 0;
 
-        // Tinh toan toc do hien tai dua tren co dang sprint ko.
-        float currentSpeed = isSprinting ? speed * moveSpeedIncreaseMultiplier : speed;
+        // Tinh toan toc do hien tai based on co dang sprint ko.
+        float currentSpeed = isSprinting ? _speed * _moveSpeedIncreaseMultiplier : _speed;
         
         // Ap dung toc do vao Rigidbody:
-        // Player chi di chuyen khi khong Dash & con Energy
-        if (!isDashing && currentEnergy > 0)
+        // Player chi move khi not Dash & con Energy
+        if (!_isDashing && _currentEnergy > 0)
         {
-            // Dung 'currentSpeed' thay vi 'speed' de ap dung toc do sprint.
+            // Dung 'currentSpeed' in place of 'speed' de ap dung toc do sprint.
             rg.linearVelocity = direction * currentSpeed;
         }
-        else if (!isDashing)
+        else if (!_isDashing)
         {
             // Tu dong dung lai neu het energy.
             rg.linearVelocity = Vector2.zero;
         }
 
         // --- Dash Trigger on button Q down ---
-        if (Input.GetKeyDown(KeyCode.Q) && currentEnergy >= dashCost && !isDashing)
+        if (Input.GetKeyDown(KeyCode.Q) && _currentEnergy >= dashCost && !_isDashing)
         {
             StartCoroutine(DashCoroutine(direction));
         }
@@ -153,21 +153,21 @@ public class PlayerController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Z))
         {
-            if (!isDoubleSized)
+            if (!_isDoubleSized)
             {
                 transform.localScale = new Vector3(2f, 2f, 2f);
-                isDoubleSized = true;
+                _isDoubleSized = true;
             }
             else
             {
                 transform.localScale = Vector3.one;
-                isDoubleSized = false;
+                _isDoubleSized = false;
             }
         }
 
         if (Input.GetKeyDown(KeyCode.R))
         {
-            foreach (GameObject obj in GameObject.FindObjectsOfType<GameObject>())
+            foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
             {
                 // Case-insensitive check for coin objects
                 if (obj.name.ToLower().StartsWith("coin"))
@@ -193,24 +193,24 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning("Player prefab not assigned in Inspector!");
+                Debug.LogWarning("Player prefab is not assigned in Inspector!");
             }
         }
     }
 
-    // --- Phuong thuc moi de xu ly rieng logic cho Animation ---
+    // --- Phuong thuc moi de xu ly logic cho Animation separately ---
     private void UpdateAnimation(Vector2 direction, float inputH, float inputV)
     {
         if (_animator == null) return;
 
-        // FIX: Neu dang dash, khong cap nhat animation de giu nguyen trang thai huong dash.
-        if (isDashing) return;
+        // FIX: Neu dang dash, will not update animation de giu nguyen trang thai huong dash.
+        if (_isDashing) return;
 
-        // Neu player dang di chuyen (va khong dash)
+        // Neu player dang move (va not dash)
         if (direction.magnitude > 0)
         {
             _animator.SetBool(AnimRun, true);
-            // Truyen gia tri input vao blend tree de chon animation huong di dung
+            // Pass gia tri input vao blend tree de select animation huong di dung
             _animator.SetFloat(AnimX, inputH);
             _animator.SetFloat(AnimY, inputV);
         }
@@ -223,39 +223,39 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-        if (isInvincible || dead)
+        if (_isInvincible || Dead)
         {
-            Debug.Log("Dang invincible hoac da chet");
+            Debug.Log("Dang invincible or da chet");
             return;
         }
 
-        defense *= 1.01f; // Tang defense moi khi bi danh
-        float finalDamage = Mathf.Max(1f, damage - defense);
-        health -= finalDamage;
+        _defense *= 1.01f; // Tang defense moi khi bi hit
+        float finalDamage = Mathf.Max(1f, damage - _defense);
+        Health -= finalDamage;
 
         UpdateHpBar();
-        OnHealthChanged?.Invoke(health, statsSO.maxHealth); // THONG BAO HEALTH MOI
-        OnDefenseChanged?.Invoke(defense); // --- Thong bao chi so Def moi ---
+        OnHealthChanged?.Invoke(Health, statsSo.maxHealth); // THONG BAO HEALTH MOI
+        OnDefenseChanged?.Invoke(_defense); // --- Thong bao chi so Def moi ---
 
-        if (health <= 0f)
+        if (Health <= 0f)
         {
-            health = 0f;
+            Health = 0f;
             PlayerDie();
         }
     }
 
     private void PlayerDie()
     {
-        dead = true;
+        Dead = true;
         rg.linearVelocity = Vector2.zero;
         // --- Thong bao cho GameManager rang Player da chet ---
-        GameManagerGAM105.Instance.HandlePlayerDeath();
-        StartCoroutine(delayForDead());
+        GameManagerGam105.Instance.HandlePlayerDeath();
+        StartCoroutine(DelayForDead());
     }
 
-    IEnumerator delayForDead()
+    IEnumerator DelayForDead()
     {
-        // Coroutine nay chi con nhiem vu huy Player sau 1 giay
+        // Coroutine nay chi con task huy Player sau 1 sec
         yield return new WaitForSeconds(1f);
         Destroy(gameObject);
         Time.timeScale = 0f;
@@ -264,18 +264,18 @@ public class PlayerController : MonoBehaviour
     // --- Cac phuong thuc Public de GameManager goi ---
     public void IncreaseAttackByPercent(float percent)
     {
-        atk *= 1f + percent / 100f;
-        OnAttackChanged?.Invoke(atk);
-        UpdateSwordDamage(); // GOI MOI KHI ATK THAY DOI
+        Atk *= 1f + percent / 100f;
+        OnAttackChanged?.Invoke(Atk);
+        UpdateSwordDamage(); // GOI MOI KHI ATK CHANGE
     }
 
     private void UpdateSwordDamage()
     {
         // PlayerController khong can biet chi tiet ve WeaponDamage.
         // No ra lenh cho PlayerSword tu cap nhat, truyen vao chi so ATK hien tai.
-        if (playerSword != null)
+        if (_playerSword)
         {
-            playerSword.UpdateDamage(this.atk);
+            _playerSword.UpdateDamage(this.Atk);
         }
     }
 
@@ -283,12 +283,12 @@ public class PlayerController : MonoBehaviour
 #if UNITY_EDITOR
     public void Debug_SetHealth(float value)
     {
-        if (dead) return; // Khong lam gi neu da chet
+        if (Dead) return; // Khong lam gi neu da chet
 
-        health = value;
+        Health = value;
         
         // Thong bao cho UI va cac he thong khac rang mau da thay doi
-        OnHealthChanged?.Invoke(health, statsSO.maxHealth);
+        OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
         UpdateHpBar(); // Cap nhat truc tiep thanh mau
 
         Debug.Log($"DEBUG: Player health set to {value}.");
@@ -304,67 +304,67 @@ public class PlayerController : MonoBehaviour
     // --- HAM MOI DE CAC SCRIPT KHAC CO THE SET TRANG THAI BAT TU ---
     public void SetInvincibility(bool state)
     {
-        isInvincible = state;
+        _isInvincible = state;
         Debug.Log("Player invincibility duoc set thanh: " + state);
     }
 
     // --- Phuong thuc public moi de NPC co the goi ---
     public void HealToFull()
     {
-        if (dead) return; // Khong the hoi mau neu da chet
+        if (Dead) return; // Khong the hoi mau neu da chet
         
-        if (statsSO != null)
+        if (statsSo != null)
         {
-            health = statsSO.maxHealth;
+            Health = statsSo.maxHealth;
         }
         
         UpdateHpBar(); // Cap nhat lai thanh mau tren UI
-        OnHealthChanged?.Invoke(health, statsSO.maxHealth); // THONG BAO HEALTH MOI SAU KHI HOI MAU
+        OnHealthChanged?.Invoke(Health, statsSo.maxHealth); // THONG BAO HEALTH MOI SAU KHI HOI MAU
     }
 
     // --- HAM HEAL DAN DAN - GOI TU SCRIPT KHAC DUOC ---
     public void Heal(float amount)
     {
-        if (dead) return; // Khong the hoi mau neu da chet
+        if (Dead) return; // Khong the hoi mau neu da chet
 
-        health += amount;
+        Health += amount;
         // Dam bao mau khong vuot qua gia tri toi da
-        health = Mathf.Clamp(health, 0f, statsSO.maxHealth);
+        Health = Mathf.Clamp(Health, 0f, statsSo.maxHealth);
 
         // Cap nhat lai UI de hien thi so mau moi
         UpdateHpBar();
-        OnHealthChanged?.Invoke(health, statsSO.maxHealth);
+        OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
     }
 
     private void UpdateHpBar()
     {
-        if (hpBar != null && statsSO != null)
+        if (hpBar != null && statsSo != null)
         {
-            hpBar.fillAmount = health / statsSO.maxHealth;
+            hpBar.fillAmount = Health / statsSo.maxHealth;
         }
     }
 
     // FIX: Ham EnergyCalc duoc viet lai hoan toan de xu ly ca viec tieu hao va hoi phuc
     private void EnergyCalc(Vector2 moveDirection)
     {
-        if (isDashing) return; // Neu dang dash thi khong lam gi ca
+        if (_isDashing) return; // Neu dang dash thi khong lam gi ca
 
         if (moveDirection.magnitude > 0)
         {
             // Player dang di chuyen -> Giam energy
-            currentEnergy -= energyDepletionRate * Time.deltaTime;
+            _currentEnergy -= energyDepletionRate * Time.deltaTime;
         }
         else
         {
             // Player dung yen -> Hoi energy
-            currentEnergy += energyRegenRate * Time.deltaTime;
+            _currentEnergy += energyRegenRate * Time.deltaTime;
         }
 
         // Gioi han energy luon trong khoang 0 -> maxEnergy
-        currentEnergy = Mathf.Clamp(currentEnergy, 0, maxEnergy);
+        _currentEnergy = Mathf.Clamp(_currentEnergy, 0, maxEnergy);
         
         // Thong bao su thay doi cho UI
-        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
+        OnEnergyChanged?.Invoke(_currentEnergy, maxEnergy);
     }
 
     IEnumerator DashCoroutine(Vector2 dashDirection)
@@ -381,23 +381,23 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        isDashing = true;
-        isInvincible = true;
-        playerCollider.isTrigger = true; // FIX: Chuyen collider thanh Trigger
+        _isDashing = true;
+        _isInvincible = true;
+        _playerCollider.isTrigger = true; // FIX: Chuyen collider thanh Trigger
 
         // --- FIX: Freeze the animation to create a "sliding" effect ---
         if (_animator != null) _animator.speed = 0;
 
-        currentEnergy -= dashCost;
-        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy); // THONG BAO ENERGY MOI SAU KHI DASH
+        _currentEnergy -= dashCost;
+        OnEnergyChanged?.Invoke(_currentEnergy, maxEnergy); // THONG BAO ENERGY MOI SAU KHI DASH
 
         rg.linearVelocity = dashDirection * dashSpeed;
         yield return new WaitForSeconds(dashDuration);
         rg.linearVelocity = Vector2.zero;
 
-        isDashing = false;
-        isInvincible = false;
-        playerCollider.isTrigger = false; // FIX: Tra collider ve trang thai binh thuong
+        _isDashing = false;
+        _isInvincible = false;
+        _playerCollider.isTrigger = false; // FIX: Tra collider ve trang thai binh thuong
 
         // --- FIX: Unfreeze the animation to resume normal playback ---
         if (_animator != null) _animator.speed = 1;

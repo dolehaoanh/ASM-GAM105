@@ -1,16 +1,16 @@
 using System.Collections;
 using UnityEngine;
 
-public class GameManagerGAM105 : MonoBehaviour
+public class GameManagerGam105 : MonoBehaviour
 {
     #region Singleton
     // --- Mau Singleton ben vung ---
-    private static GameManagerGAM105 _instance; // DOI TEN TU _gm THANH _instance
-    public static GameManagerGAM105 Instance    // DOI TEN TU gm THANH Instance
+    private static GameManagerGam105 _instance; // DOI TEN TU _gm THANH _instance
+    public static GameManagerGam105 Instance    // DOI TEN TU gm THANH Instance
     {
         get
         {
-            if (_instance == null) _instance = FindAnyObjectByType<GameManagerGAM105>();
+            if (_instance == null) _instance = FindAnyObjectByType<GameManagerGam105>();
             return _instance;
         }
     }
@@ -47,7 +47,7 @@ public class GameManagerGAM105 : MonoBehaviour
 
     [Header("Debug & Cheats")]
     [Tooltip("If true, player bullets will instantly kill any enemy.")]
-    public bool instantKillMode = false;
+    public bool instantKillMode;
     #endregion
 
     #region Properties
@@ -59,12 +59,12 @@ public class GameManagerGAM105 : MonoBehaviour
 
     #region Private State
     // --- Cac bien trang thai noi bo ---
-    private const string HIGH_SCORE_KEY = "HighScore";
+    private const string HighScoreKey = "HighScore";
     // --- ADD THIS CONSTANT ---
-    private const string MUSIC_VOLUME_KEY = "MusicVolume";
-    private int enemyKillCount = 0;
-    private bool isPlayerDoubleSized = false;
-    private Coroutine warningRoutine;
+    private const string MusicVolumeKey = "MusicVolume";
+    private int _enemyKillCount;
+    private bool _isPlayerDoubleSized;
+    private Coroutine _warningRoutine;
     #endregion
 
     private void Awake()
@@ -110,59 +110,59 @@ public class GameManagerGAM105 : MonoBehaviour
     public void RegisterEnemyKill()
     {
         // Chi tang kill count va kiem tra power-up o day
-        enemyKillCount++;
+        _enemyKillCount++;
         HandlePlayerPowerUps();
     }
 
     private void HandlePlayerPowerUps()
     {
         // Logic tang tan cong
-        if (enemyKillCount > 0 && enemyKillCount % killsForAtkUp == 0)
+        if (_enemyKillCount > 0 && _enemyKillCount % killsForAtkUp == 0)
         {
             PlayerController.Instance?.IncreaseAttackByPercent(playerAtkIncreasePercent);
         }
 
         // Logic tang kich thuoc
-        // if (enemyKillCount > 0 && enemyKillCount % killsForSizeUp == 0 && !isPlayerDoubleSized)
-        // {
-        //     StartCoroutine(PlayerSizeUpCoroutine());
-        // }
-        if (Input.GetKeyDown(KeyCode.Z) && !isPlayerDoubleSized)
+        if (_enemyKillCount > 0 && _enemyKillCount % killsForSizeUp == 0 && !_isPlayerDoubleSized)
+        {
+             StartCoroutine(PlayerSizeUpCoroutine());
+        }
+        if (Input.GetKeyDown(KeyCode.Z) && !_isPlayerDoubleSized)
         {
             //StartCoroutine(PlayerSizeUpCoroutine());
             PlayerController.Instance?.SetPlayerScale(2f);
             Debug.Log("Player size up!");
         }
-        if (Input.GetKeyDown(KeyCode.Z) && isPlayerDoubleSized)
+        if (Input.GetKeyDown(KeyCode.Z) && _isPlayerDoubleSized)
         {
-            //StartCoroutine(PlayerSizeDownCoroutine());
+            StartCoroutine(PlayerSizeDownCoroutine());
             PlayerController.Instance?.SetPlayerScale(1f);
 
         }
     }
 
-    // private IEnumerator PlayerSizeUpCoroutine()
-    // {
-    //     isPlayerDoubleSized = true;
-    //     PlayerController.Instance?.SetPlayerScale(2f);
-    //     // yield return new WaitForSeconds(playerSizeUpDuration);
-    //     // PlayerController.Instance?.SetPlayerScale(1f);
-    //     // isPlayerDoubleSized = false;
-    // }
+    private IEnumerator PlayerSizeUpCoroutine()
+    {
+        _isPlayerDoubleSized = true;
+        PlayerController.Instance?.SetPlayerScale(2f);
+        yield return new WaitForSeconds(playerSizeUpDuration);
+        PlayerController.Instance?.SetPlayerScale(1f);
+        _isPlayerDoubleSized = false;
+    }
 
-    // private IEnumerator PlayerSizeDownCoroutine()
-    // {
-    //     isPlayerDoubleSized = false;
-    //     PlayerController.Instance?.SetPlayerScale(1f);
-    //     // yield return new WaitForSeconds(playerSizeUpDuration);
-    //     // PlayerController.Instance?.SetPlayerScale(2f);
-    //     // isPlayerDoubleSized = true;
-    // }
+    private IEnumerator PlayerSizeDownCoroutine()
+    {
+        _isPlayerDoubleSized = false;
+        PlayerController.Instance?.SetPlayerScale(1f);
+        yield return new WaitForSeconds(playerSizeUpDuration);
+        PlayerController.Instance?.SetPlayerScale(2f);
+        _isPlayerDoubleSized = true;
+    }
 
     public void HandlePlayerDeath()
     {
-        if (backgroundMusicSource != null) backgroundMusicSource.Stop();
-        if (sfxAudioSource != null && sadClip != null) sfxAudioSource.PlayOneShot(sadClip);
+        if (backgroundMusicSource) backgroundMusicSource.Stop();
+        if (sfxAudioSource && sadClip) sfxAudioSource.PlayOneShot(sadClip);
 
         OnPlayerDeath?.Invoke();
     }
@@ -175,7 +175,7 @@ public class GameManagerGAM105 : MonoBehaviour
             // Dam bao gia tri volume luon nam trong khoang 0 va 1
             float clampedVolume = Mathf.Clamp(volume, 0f, 1f);
             backgroundMusicSource.volume = clampedVolume;
-            PlayerPrefs.SetFloat(MUSIC_VOLUME_KEY, clampedVolume);
+            PlayerPrefs.SetFloat(MusicVolumeKey, clampedVolume);
             PlayerPrefs.Save();
         }
     }
@@ -183,16 +183,16 @@ public class GameManagerGAM105 : MonoBehaviour
     #region Danger Zone
     public void ShowDangerWarning()
     {
-        if (warningRoutine != null) StopCoroutine(warningRoutine);
-        warningRoutine = StartCoroutine(DangerWarningCoroutine());
+        if (_warningRoutine != null) StopCoroutine(_warningRoutine);
+        _warningRoutine = StartCoroutine(DangerWarningCoroutine());
     }
 
-    public void HideDangerWarning()
+    private void HideDangerWarning()
     {
-        if (warningRoutine != null)
+        if (_warningRoutine != null)
         {
-            StopCoroutine(warningRoutine);
-            warningRoutine = null;
+            StopCoroutine(_warningRoutine);
+            _warningRoutine = null;
         }
         if (dangerWarningUIGameObject != null) dangerWarningUIGameObject.SetActive(false);
         if (sfxAudioSource != null && sfxAudioSource.clip == dangerWarningClip) sfxAudioSource.Stop();
@@ -202,7 +202,7 @@ public class GameManagerGAM105 : MonoBehaviour
     private IEnumerator DangerWarningCoroutine()
     {
         OnDangerZoneStatusChanged?.Invoke(true);
-        if (sfxAudioSource != null && dangerWarningClip != null)
+        if (sfxAudioSource && dangerWarningClip)
         {
             sfxAudioSource.clip = dangerWarningClip;
             sfxAudioSource.loop = true;
@@ -223,14 +223,14 @@ public class GameManagerGAM105 : MonoBehaviour
     #region Data Persistence
     private void SaveHighScore()
     {
-        PlayerPrefs.SetInt(HIGH_SCORE_KEY, HighScore);
+        PlayerPrefs.SetInt(HighScoreKey, HighScore);
         PlayerPrefs.Save();
     }
 
     private void LoadSavedData()
     {
         // Load High Score
-        HighScore = PlayerPrefs.GetInt(HIGH_SCORE_KEY, 0);
+        HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
         OnHighScoreChanged?.Invoke(HighScore);
 
         // --- ADD THIS LOGIC ---
@@ -238,7 +238,7 @@ public class GameManagerGAM105 : MonoBehaviour
         if (backgroundMusicSource != null)
         {
             // Load gia tri da luu, neu khong co thi mac dinh la 1 (max volume)
-            backgroundMusicSource.volume = PlayerPrefs.GetFloat(MUSIC_VOLUME_KEY, 1f);
+            backgroundMusicSource.volume = PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
         }
     }
 

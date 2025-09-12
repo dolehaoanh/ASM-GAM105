@@ -52,7 +52,7 @@ public class PlayerBow : MonoBehaviour
         if (arrowDamage != null)
         {
             // --- LOGIC MOI: Kiem tra che do Instant Kill ---
-            if (GameManagerGAM105.Instance != null && GameManagerGAM105.Instance.instantKillMode)
+            if (GameManagerGam105.Instance != null && GameManagerGam105.Instance.instantKillMode)
             {
                 // Neu che do kich hoat, gan sat thuong cuc lon
                 arrowDamage.damage = 999999f;
@@ -60,7 +60,7 @@ public class PlayerBow : MonoBehaviour
             else
             {
                 // Neu khong, tinh sat thuong binh thuong
-                arrowDamage.damage = playerController.atk * 1.5f; // Vi du: Cung gay them sat thuong
+                arrowDamage.damage = playerController.Atk * 1.5f; // Vi du: Cung gay them sat thuong
             }
         }
 
