@@ -123,7 +123,7 @@ public class PlayerGunGAM105 : MonoBehaviour
         // Tao vien dan va thiet lap thong so
         GameObject bulletObject = Instantiate(bulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
         
-        BulletGAM105 bulletMovement = bulletObject.GetComponent<BulletGAM105>();
+        BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
         WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
 
         // Thiet lap huong di chuyen cho dan (su dung huong da duoc truyen vao)
