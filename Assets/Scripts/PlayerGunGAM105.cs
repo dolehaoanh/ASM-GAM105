@@ -165,7 +165,7 @@ public class PlayerGunGAM105 : MonoBehaviour
 
         GameObject bulletObject = Instantiate(ghostBulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
 
-        GhostBulletGAM105 ghostBullet = bulletObject.GetComponent<GhostBulletGAM105>();
+        GhostBulletGam105 ghostBullet = bulletObject.GetComponent<GhostBulletGam105>();
         if (ghostBullet != null)
         {
             ghostBullet.SetHuong(fireDirection);

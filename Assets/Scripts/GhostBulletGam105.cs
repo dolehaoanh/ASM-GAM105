@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GhostBulletGAM105 : MonoBehaviour
+public class GhostBulletGam105 : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 20f;
     private Vector3 moveDirection;
@@ -13,6 +13,6 @@ public class GhostBulletGAM105 : MonoBehaviour
     private void Update()
     {
         // Move the bullet in the assigned direction
-        transform.position += moveDirection * moveSpeed * Time.deltaTime;
+        transform.position += moveDirection * (moveSpeed * Time.deltaTime);
     }
 }
