@@ -1,0 +1,11 @@
+{
+    "asset": "2df9b05da38bd41f1b4778927a42323b",
+    "fileName": "019a0c29-1b4e-7c32-bb5c-76019994398c_Preview.png",
+    "prompt": "A tilemap with rectangular borders and empty interior, designed for use as map boundaries in a scene.",
+    "negativePrompt": "",
+    "model": "575ecf67-4425-4939-97b9-5e138b8ee234",
+    "modelName": "Unity Texture2D",
+    "customSeed": 44762615,
+    "w3CTraceId": "9b1c5f1581880b0fe32d2047ec03c529",
+    "refinementMode": "Generation"
+}

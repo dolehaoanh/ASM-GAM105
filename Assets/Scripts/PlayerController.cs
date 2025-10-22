@@ -7,7 +7,7 @@ public class PlayerController : MonoBehaviour
 {
     #region Animator Hashes
     // --- Toi uu hoa Animator through luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
-    public GameObject explosionPrefab; // Prefab cho hieu ung no khi Player chet
+    public GameObject explosionPrefab; // Prefab de hien thi hieu ung no khi xoa coin
     public GameObject playerPrefab; // Prefab cua Player de spawn khi nhan Enter
     private static readonly int AnimX = Animator.StringToHash("x");
     private static readonly int AnimY = Animator.StringToHash("y");
@@ -61,8 +61,7 @@ public class PlayerController : MonoBehaviour
     private bool _isInvincible;
     private bool _isDoubleSized;
 
-    // --- BIEN REFER SCRIPT CUA SWORD ---
-    private PlayerSword _playerSword;
+    private PlayerSword _playerSword; // Refer den script PlayerSword
 
     private void Awake()
     {
@@ -73,7 +72,7 @@ public class PlayerController : MonoBehaviour
         }
         // Do NOT destroy this if another instance exists (allow multiple players)
 
-        // --- Tim script PlayerSword in object con ---
+        // --- Tim script PlayerSword trong object con ---
         _playerSword = GetComponentInChildren<PlayerSword>();
     }
 
@@ -292,6 +291,13 @@ public class PlayerController : MonoBehaviour
         UpdateHpBar(); // Cap nhat truc tiep thanh mau
 
         Debug.Log($"DEBUG: Player health set to {value}.");
+    }
+
+    // --- NEW: Debug function to instantly kill the player ---
+    [ContextMenu("Debug: Kill Player")]
+    public void Debug_KillPlayer()
+    {
+        TakeDamage(Health); // Deal damage equal to current health
     }
 #endif
 

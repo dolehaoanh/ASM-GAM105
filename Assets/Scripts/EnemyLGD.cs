@@ -81,7 +81,7 @@ public abstract class EnemyLGD : MonoBehaviour
         // Tu dong tim transform de quay neu chua co     
         var sr = GetComponentInChildren<SpriteRenderer>();
         enemyTransform = sr.transform;
-        StartCoroutine(RotateEnemy180());
+        // StartCoroutine(RotateEnemy180());
 
         //CODE XOAY 180 NGAY LAP TUC:
         // Vector3 currentEuler = enemyTransform.localEulerAngles;
@@ -89,23 +89,23 @@ public abstract class EnemyLGD : MonoBehaviour
         // enemyTransform.localEulerAngles = currentEuler;
     }
 
-    IEnumerator RotateEnemy180()
-    {
-        isRotatingOnHit = true;
-        float duration = 0.2f;
-        float elapsed = 0f;
-        Quaternion startRotation = enemyTransform.localRotation;
-        Quaternion endRotation = startRotation * Quaternion.Euler(0, 0, 180);
+    // IEnumerator RotateEnemy180()
+    // {
+    //     isRotatingOnHit = true;
+    //     float duration = 0.2f;
+    //     float elapsed = 0f;
+    //     Quaternion startRotation = enemyTransform.localRotation;
+    //     Quaternion endRotation = startRotation * Quaternion.Euler(0, 0, 180);
 
-        while (elapsed < duration)
-        {
-            enemyTransform.localRotation = Quaternion.Slerp(startRotation, endRotation, elapsed / duration);
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-        enemyTransform.localRotation = endRotation;
-        isRotatingOnHit = false;
-    }
+    //     while (elapsed < duration)
+    //     {
+    //         enemyTransform.localRotation = Quaternion.Slerp(startRotation, endRotation, elapsed / duration);
+    //         elapsed += Time.deltaTime;
+    //         yield return null;
+    //     }
+    //     enemyTransform.localRotation = endRotation;
+    //     isRotatingOnHit = false;
+    // }
 
     protected void UpdateHpBar()
     {
@@ -117,6 +117,25 @@ public abstract class EnemyLGD : MonoBehaviour
     public virtual void TakeDamage(float damage)
     {
         // Method rong, moi loai enemy co cach xu ly khac nhau
+    }
+    public virtual void TakeDamage(float damage, float knockbackForce = 0f, Vector2 knockbackDirection = default)
+    {
+        currentHP -= damage;
+        UpdateHpBar();
+
+        if (currentHP <= 0)
+        {
+            Die();
+        }
+        else
+        {
+            // Apply knockback if knockbackForce is greater than 0
+            if (knockbackForce > 0 && GetComponent<Rigidbody2D>() != null)
+            {
+                Rigidbody2D rb = GetComponent<Rigidbody2D>();
+                rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse);
+            }
+        }
     }
     // Ham xu ly khi enemy chet
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!

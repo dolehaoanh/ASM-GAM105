@@ -40,7 +40,7 @@ public class GameManagerGam105 : MonoBehaviour
     [Header("Game Balance & Settings")]
     [SerializeField] private int killsForAtkUp = 2;
     [SerializeField] private float playerAtkIncreasePercent = 1f;
-    [SerializeField] private int killsForSizeUp = 3;
+    [SerializeField] private int killsForSizeUp = 33;
     [SerializeField] private float playerSizeUpDuration = 5f;
     [SerializeField] private float dangerWarningDuration = 3f;
     [SerializeField] private float dangerFlashInterval = 0.2f;
