@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.AI; // Add this for NavMeshAgent access
 
 public abstract class EnemyLGD : MonoBehaviour
 {
@@ -25,6 +26,7 @@ public abstract class EnemyLGD : MonoBehaviour
     protected Transform enemyVisuals;
     protected Transform enemyTransform;
     private Vector3 originalVisualsScale; // BIEN MOI DE LUU TRU SCALE GOC
+    private Coroutine knockbackCoroutine; // To keep track of the knockback routine
 
     protected virtual void Start()
     {
@@ -132,11 +134,48 @@ public abstract class EnemyLGD : MonoBehaviour
             // Apply knockback if knockbackForce is greater than 0
             if (knockbackForce > 0 && GetComponent<Rigidbody2D>() != null)
             {
-                Rigidbody2D rb = GetComponent<Rigidbody2D>();
-                rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse);
+                // Stop any existing knockback to handle multiple hits
+                if (knockbackCoroutine != null)
+                {
+                    StopCoroutine(knockbackCoroutine);
+                }
+                knockbackCoroutine = StartCoroutine(KnockbackCoroutine(knockbackDirection, knockbackForce, 0.22f));
             }
         }
     }
+
+    private IEnumerator KnockbackCoroutine(Vector2 knockbackDirection, float knockbackForce, float duration)
+    {
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+
+        // Disable AI movement during knockback
+        // if (agent != null)
+        // {
+        //     agent.isStopped = true;
+        // }
+
+        // Apply an instant force
+        rb.linearVelocity = Vector2.zero; // Reset velocity before applying new force
+        rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse);
+
+        // Wait for the knockback duration
+        yield return new WaitForSeconds(duration);
+
+        // Stop the knockback movement
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        // // Re-enable AI movement
+        // if (agent != null)
+        // {
+        //     agent.isStopped = false;
+        // }
+        // knockbackCoroutine = null;
+    }
+
     // Ham xu ly khi enemy chet
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
     public virtual void Die(bool awardPoints = true)

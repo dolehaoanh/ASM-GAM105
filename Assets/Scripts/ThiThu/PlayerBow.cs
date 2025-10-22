@@ -9,6 +9,7 @@ public class PlayerBow : MonoBehaviour
 
     [Header("Weapon Stats")]
     [SerializeField] private float fireRate = 0.8f; // Cung ban cham hon sung
+    [SerializeField] private float knockbackForce = 10f; // Luc day lui cua mui ten
 
     private float nextFireTime = 0f;
     private PlayerController playerController;
@@ -47,6 +48,7 @@ public class PlayerBow : MonoBehaviour
         if (arrowMovement != null)
         {
             arrowMovement.SetHuong(transform.up); // Ban theo huong cua cung
+            arrowMovement.SetKnockback(knockbackForce, transform.up); // GAN LUC DAY LUI
         }
 
         if (arrowDamage != null)

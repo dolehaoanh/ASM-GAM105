@@ -18,6 +18,8 @@ public class ProjectileMover : MonoBehaviour
 
 
     private Vector3 moveDirection;
+    private float knockbackForce;
+    private Vector2 knockbackDirection;
 
     private void Start()
     {
@@ -28,7 +30,25 @@ public class ProjectileMover : MonoBehaviour
     private void Update()
     {
         // Di chuyen dan theo huong da duoc gan
-        transform.Translate(moveDirection * speed * Time.deltaTime, Space.World);
+        transform.Translate(moveDirection * (speed * Time.deltaTime), Space.World);
+    }
+
+    // --- LOGIC MOI DE XU LY VA CHAM ---
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        // Tim component EnemyLGD tren doi tuong va cham
+        EnemyLGD enemy = other.GetComponent<EnemyLGD>();
+        if (enemy != null)
+        {
+            // Lay sat thuong tu component WeaponDamage cua mui ten
+            float damage = GetComponent<WeaponDamage>()?.damage ?? 0;
+            
+            // Gay sat thuong va ap dung knockback
+            enemy.TakeDamage(damage, knockbackForce, knockbackDirection);
+            
+            // Huy mui ten sau khi trung
+            Destroy(gameObject);
+        }
     }
 
     // Ham nay duoc goi tu bat ky script ban nao de gan huong
@@ -45,5 +65,12 @@ public class ProjectileMover : MonoBehaviour
             // Ap dung goc xoay, cung voi do lech da thiet lap
             transform.rotation = Quaternion.Euler(0f, 0f, angle + rotationOffset);
         }
+    }
+
+    // --- HAM MOI DE NHAN GIA TRI KNOCKBACK ---
+    public void SetKnockback(float force, Vector2 direction)
+    {
+        knockbackForce = force;
+        knockbackDirection = direction.normalized;
     }
 }
