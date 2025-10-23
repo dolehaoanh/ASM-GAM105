@@ -22,6 +22,7 @@ public class GameManagerGam105 : MonoBehaviour
     public static event System.Action<int> OnHighScoreChanged;
     public static event System.Action OnPlayerDeath;
     public static event System.Action<bool> OnDangerZoneStatusChanged;
+    public static event System.Action<int> OnSessionCoinsChanged; // NEW: Event for coin UI
     // --- ADD THIS EVENT ---
     public static event System.Action<float> OnMusicVolumeChanged;
     #endregion
@@ -54,12 +55,15 @@ public class GameManagerGam105 : MonoBehaviour
     // --- Cac property public de kiem soat truy cap chi doc ---
     public int Score { get; private set; }
     public int HighScore { get; private set; }
+    public int SessionCoins { get; private set; } // NEW: Coins collected in this run
+    public int TotalCoins { get; private set; }   // NEW: Total coins saved across all runs
     public int GameLevel { get; private set; } = 1;
     #endregion
 
     #region Private State
     // --- Cac bien trang thai noi bo ---
     private const string HighScoreKey = "HighScore";
+    private const string TotalCoinsKey = "TotalCoins"; // NEW: Key for saving coins
     // --- ADD THIS CONSTANT ---
     private const string MusicVolumeKey = "MusicVolume";
     private int _enemyKillCount;
@@ -85,11 +89,17 @@ public class GameManagerGam105 : MonoBehaviour
 
     private void Start()
     {
-        // --- Kich hoat event ban dau de dong bo UI ---
+        LoadSavedData();
+        // Reset session-specific stats
+        Score = 0;
+        SessionCoins = 0;
+        _enemyKillCount = 0;
+
+        // Update UI for the start of the game
         OnScoreChanged?.Invoke(Score);
+        OnSessionCoinsChanged?.Invoke(SessionCoins); // NEW: Update coin UI at start
         OnHighScoreChanged?.Invoke(HighScore);
-        // --- ADD THIS LINE ---
-        // Phat tin hieu de slider cap nhat gia tri volume khi moi mo game
+
         if (backgroundMusicSource != null) OnMusicVolumeChanged?.Invoke(backgroundMusicSource.volume);
     }
 
@@ -104,6 +114,13 @@ public class GameManagerGam105 : MonoBehaviour
             OnHighScoreChanged?.Invoke(HighScore);
             SaveHighScore();
         }
+    }
+
+    // --- NEW: Method to handle collecting a coin ---
+    public void AddCoin(int amount = 1)
+    {
+        SessionCoins += amount;
+        OnSessionCoinsChanged?.Invoke(SessionCoins);
     }
 
     // --- PHUONG THUC DE XU LY KHI ENEMY BI GIET ---
@@ -161,8 +178,12 @@ public class GameManagerGam105 : MonoBehaviour
 
     public void HandlePlayerDeath()
     {
-        if (backgroundMusicSource) backgroundMusicSource.Stop();
-        if (sfxAudioSource && sadClip) sfxAudioSource.PlayOneShot(sadClip);
+        // --- NEW: Add session coins to total and save ---
+        TotalCoins += SessionCoins;
+        SaveData();
+
+        if (backgroundMusicSource != null) backgroundMusicSource.Stop();
+        if (sfxAudioSource != null && sadClip != null) sfxAudioSource.PlayOneShot(sadClip);
 
         OnPlayerDeath?.Invoke();
     }
@@ -227,11 +248,24 @@ public class GameManagerGam105 : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    // --- NEW: Centralized save method ---
+    private void SaveData()
+    {
+        PlayerPrefs.SetInt(HighScoreKey, HighScore);
+        PlayerPrefs.SetInt(TotalCoinsKey, TotalCoins);
+        PlayerPrefs.Save();
+        Debug.Log($"Data Saved! Total Coins: {TotalCoins}");
+    }
+
     private void LoadSavedData()
     {
         // Load High Score
         HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
         OnHighScoreChanged?.Invoke(HighScore);
+
+        // Load Total Coins
+        TotalCoins = PlayerPrefs.GetInt(TotalCoinsKey, 0);
+        Debug.Log($"Data Loaded! Total Coins: {TotalCoins}");
 
         // --- ADD THIS LOGIC ---
         // Load Music Volume
@@ -244,7 +278,9 @@ public class GameManagerGam105 : MonoBehaviour
 
     private void OnApplicationQuit()
     {
-        SaveHighScore();
+        // Save on quit as a fallback
+        TotalCoins += SessionCoins;
+        SaveData();
     }
     #endregion
 }

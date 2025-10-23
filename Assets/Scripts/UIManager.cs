@@ -14,6 +14,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI def_Text;
     [SerializeField] private TextMeshProUGUI score_Text;
     [SerializeField] private TextMeshProUGUI speed_Text;
+    [SerializeField] private TextMeshProUGUI sessionCoinsText; // NEW: Text for coins
     [SerializeField] private Image energyBar;
 
     [Header("Settings Panel")]
@@ -56,6 +57,7 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnScoreChanged += UpdateScoreUI;
         GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI;
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
+        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // NEW: Subscribe to coin event
         GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
 
@@ -78,6 +80,7 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
         GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI;
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
+        GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // NEW: Unsubscribe from coin event
         GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
 
@@ -105,6 +108,15 @@ public class UIManager : MonoBehaviour
     }
 
     #region Event Handlers
+    // --- NEW: Method to update the coin counter UI ---
+    private void UpdateSessionCoinsUI(int count)
+    {
+        if (sessionCoinsText != null)
+        {
+            sessionCoinsText.text = count.ToString();
+        }
+    }
+
     // --- Phuong thuc moi de cap nhat UI Energy ---
     private void UpdateEnergyUI(float currentEnergy, float maxEnergy)
     {
