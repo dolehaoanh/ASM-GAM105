@@ -39,6 +39,18 @@ public class PlayerController : MonoBehaviour
     // --- BIEN MOI DE REFER COLLIDER ---
     private Collider2D _playerCollider;
 
+    [Header("Jump To Cursor")]
+    [SerializeField] private float jumpCooldown = 0f;
+    [SerializeField] private float jumpDuration = 0.5f;
+    [SerializeField] private float jumpDistance = 7f; // NEW: Fixed distance for the jump
+    [SerializeField] private float jumpAoeRadius = 5f;
+    [SerializeField] private float jumpKnockbackForce = 15f;
+    [SerializeField] private float jumpStunDuration = 0.66f;
+    [SerializeField] private float jumpMaxScale = 2.5f;
+    [SerializeField] private AnimationCurve jumpScaleCurve;
+    private float _lastJumpTime = -99f;
+
+
     [Header("Energy & Dash")]
     public float maxEnergy = 100f;
     public float dashCost;
@@ -111,6 +123,12 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (Dead) return;
+
+        // --- NEW: Jump To Cursor ---
+        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
+        {
+            StartCoroutine(JumpToMouseCoroutine());
+        }
 
         // --- Input ---
         float inputH = Input.GetAxisRaw("Horizontal");
@@ -407,5 +425,66 @@ public class PlayerController : MonoBehaviour
 
         // --- FIX: Unfreeze the animation to resume normal playback ---
         if (_animator != null) _animator.speed = 1;
+    }
+
+    // --- NEW: Coroutine for the jump feature ---
+    private IEnumerator JumpToMouseCoroutine()
+    {
+        _lastJumpTime = Time.time;
+        _isInvincible = true;
+
+        Vector3 startPos = transform.position;
+
+        // --- MODIFIED: Calculate target position based on direction and fixed distance ---
+        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        mousePos.z = 0; // Ensure we are on the 2D plane
+        Vector3 direction = (mousePos - startPos).normalized;
+        Vector3 targetPos = startPos + direction * jumpDistance;
+        // --- END MODIFICATION ---
+
+        Vector3 originalScale = Vector3.one; // Assuming original scale is 1,1,1
+
+        float elapsedTime = 0f;
+        while (elapsedTime < jumpDuration)
+        {
+            elapsedTime += Time.deltaTime;
+            float progress = elapsedTime / jumpDuration;
+
+            // Move player towards target
+            transform.position = Vector3.Lerp(startPos, targetPos, progress);
+
+            // Scale player using the animation curve
+            float scaleMultiplier = jumpScaleCurve.Evaluate(progress) * (jumpMaxScale - 1f) + 1f;
+            transform.localScale = originalScale * scaleMultiplier;
+
+            yield return null;
+        }
+
+        // Ensure final position and scale are correct
+        transform.position = targetPos;
+        transform.localScale = originalScale;
+        _isInvincible = false;
+
+        // Apply landing effects
+        ApplyLandingAoE();
+    }
+
+    // --- NEW: Method to apply AoE effects on landing ---
+    private void ApplyLandingAoE()
+    {
+        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(transform.position, jumpAoeRadius);
+        foreach (var hitCollider in hitColliders)
+        {
+            EnemyLGD enemy = hitCollider.GetComponent<EnemyLGD>();
+            if (enemy != null)
+            {
+                // Apply Stun
+                enemy.ApplyStun(jumpStunDuration);
+
+                // Apply Knockback
+                Vector2 knockbackDir = (enemy.transform.position - transform.position).normalized;
+                enemy.TakeDamage(0, jumpKnockbackForce, knockbackDir);
+            }
+        }
     }
 }

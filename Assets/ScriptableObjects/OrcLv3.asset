@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   health: 120
   maxHealth: 120
-  speed: 0.2
-  atkDmg: 1
+  speed: 0.44
+  atkDmg: 10000
   def: 6
   atkRange: 1.5
   atkCd: 1

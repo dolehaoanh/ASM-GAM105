@@ -27,6 +27,7 @@ public abstract class EnemyLGD : MonoBehaviour
     protected Transform enemyTransform;
     private Vector3 originalVisualsScale; // BIEN MOI DE LUU TRU SCALE GOC
     private Coroutine knockbackCoroutine; // To keep track of the knockback routine
+    private Coroutine stunCoroutine; // To keep track of the stun routine
 
     protected virtual void Start()
     {
@@ -139,9 +140,41 @@ public abstract class EnemyLGD : MonoBehaviour
                 {
                     StopCoroutine(knockbackCoroutine);
                 }
-                knockbackCoroutine = StartCoroutine(KnockbackCoroutine(knockbackDirection, knockbackForce, 0.22f));
+                knockbackCoroutine = StartCoroutine(KnockbackCoroutine(knockbackDirection, knockbackForce, 0.15f));
             }
         }
+    }
+
+    // --- NEW: Public method to apply stun ---
+    public void ApplyStun(float duration)
+    {
+        if (stunCoroutine != null)
+        {
+            StopCoroutine(stunCoroutine);
+        }
+        stunCoroutine = StartCoroutine(StunCoroutine(duration));
+    }
+
+    private IEnumerator StunCoroutine(float duration)
+    {
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        bool wasAgentStopped = agent != null && agent.isStopped;
+
+        // Disable AI movement
+        if (agent != null)
+        {
+            agent.isStopped = true;
+        }
+
+        // Wait for the stun duration
+        yield return new WaitForSeconds(duration);
+
+        // Re-enable AI movement only if it wasn't already stopped
+        if (agent != null && !wasAgentStopped)
+        {
+            agent.isStopped = false;
+        }
+        stunCoroutine = null;
     }
 
     private IEnumerator KnockbackCoroutine(Vector2 knockbackDirection, float knockbackForce, float duration)
