@@ -19,7 +19,7 @@ public class GameManagerGam105 : MonoBehaviour
     #region Events
     // --- He thong dieu khien bang event de giam su phu thuoc ---
     public static event System.Action<int> OnScoreChanged;
-    public static event System.Action<int> OnHighScoreChanged;
+    // public static event System.Action<int> OnHighScoreChanged; // REMOVED: No longer needed
     public static event System.Action OnPlayerDeath;
     public static event System.Action<bool> OnDangerZoneStatusChanged;
     public static event System.Action<int> OnSessionCoinsChanged; // NEW: Event for coin UI
@@ -51,10 +51,10 @@ public class GameManagerGam105 : MonoBehaviour
     public bool instantKillMode;
     #endregion
 
-    #region Properties
+    #region Public Properties
     // --- Cac property public de kiem soat truy cap chi doc ---
     public int Score { get; private set; }
-    public int HighScore { get; private set; }
+    public HighScores HighScores { get; private set; } // MODIFIED: Was int HighScore
     public int SessionCoins { get; private set; } // NEW: Coins collected in this run
     public int TotalCoins { get; private set; }   // NEW: Total coins saved across all runs
     public int GameLevel { get; private set; } = 1;
@@ -62,7 +62,7 @@ public class GameManagerGam105 : MonoBehaviour
 
     #region Private State
     // --- Cac bien trang thai noi bo ---
-    private const string HighScoreKey = "HighScore";
+    private const string HighScoreKey = "HighScores_JSON"; // MODIFIED: Key name for JSON data
     private const string TotalCoinsKey = "TotalCoins"; // NEW: Key for saving coins
     // --- ADD THIS CONSTANT ---
     private const string MusicVolumeKey = "MusicVolume";
@@ -97,8 +97,7 @@ public class GameManagerGam105 : MonoBehaviour
 
         // Update UI for the start of the game
         OnScoreChanged?.Invoke(Score);
-        OnSessionCoinsChanged?.Invoke(SessionCoins); // NEW: Update coin UI at start
-        OnHighScoreChanged?.Invoke(HighScore);
+        OnSessionCoinsChanged?.Invoke(SessionCoins);
 
         if (backgroundMusicSource != null) OnMusicVolumeChanged?.Invoke(backgroundMusicSource.volume);
     }
@@ -107,13 +106,22 @@ public class GameManagerGam105 : MonoBehaviour
     {
         Score += amount;
         OnScoreChanged?.Invoke(Score);
+    }
 
-        if (Score > HighScore)
+    // --- NEW: Method to add a new high score entry ---
+    public void AddHighScore(string playerName)
+    {
+        HighScores.entries.Add(new HighScoreEntry { name = playerName, score = Score });
+        // Sort the list so the highest scores are first
+        HighScores.entries.Sort((a, b) => b.score.CompareTo(a.score));
+
+        // Optional: Keep only the top 10 scores
+        if (HighScores.entries.Count > 10)
         {
-            HighScore = Score;
-            OnHighScoreChanged?.Invoke(HighScore);
-            SaveHighScore();
+            HighScores.entries.RemoveRange(10, HighScores.entries.Count - 10);
         }
+
+        SaveData(); // Save after adding the new score
     }
 
     // --- NEW: Method to handle collecting a coin ---
@@ -178,7 +186,7 @@ public class GameManagerGam105 : MonoBehaviour
 
     public void HandlePlayerDeath()
     {
-        // --- NEW: Add session coins to total and save ---
+        // Add session coins to total and save
         TotalCoins += SessionCoins;
         SaveData();
 
@@ -242,26 +250,31 @@ public class GameManagerGam105 : MonoBehaviour
     #endregion
 
     #region Data Persistence
-    private void SaveHighScore()
-    {
-        PlayerPrefs.SetInt(HighScoreKey, HighScore);
-        PlayerPrefs.Save();
-    }
+    // REMOVED SaveHighScore()
 
-    // --- NEW: Centralized save method ---
+    // --- MODIFIED: Centralized save method ---
     private void SaveData()
     {
-        PlayerPrefs.SetInt(HighScoreKey, HighScore);
+        // Save High Scores as a JSON string
+        string highScoreJson = JsonUtility.ToJson(HighScores);
+        PlayerPrefs.SetString(HighScoreKey, highScoreJson);
+
+        // Save Coins
         PlayerPrefs.SetInt(TotalCoinsKey, TotalCoins);
         PlayerPrefs.Save();
-        Debug.Log($"Data Saved! Total Coins: {TotalCoins}");
+        Debug.Log($"Data Saved! High Scores and Coins updated.");
     }
 
     private void LoadSavedData()
     {
-        // Load High Score
-        HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
-        OnHighScoreChanged?.Invoke(HighScore);
+        // Load High Scores from JSON
+        string highScoreJson = PlayerPrefs.GetString(HighScoreKey, "{}");
+        HighScores = JsonUtility.FromJson<HighScores>(highScoreJson);
+        // If loading fails or it's the first time, create a new empty list
+        if (HighScores == null || HighScores.entries == null)
+        {
+            HighScores = new HighScores();
+        }
 
         // Load Total Coins
         TotalCoins = PlayerPrefs.GetInt(TotalCoinsKey, 0);

@@ -28,6 +28,13 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject highScore_Board_Panel;
     [SerializeField] private TextMeshProUGUI highScore__Board_Title;
     [SerializeField] private TextMeshProUGUI highScore__Board_Score;
+    [SerializeField] private GameObject nameEntryPanel; // NEW: Panel for name input
+    [SerializeField] private TMP_InputField nameInputField; // NEW: Input field for name
+    [SerializeField] private Button submitNameButton; // NEW: Button to submit name
+    [SerializeField] private GameObject scoreListPanel; // NEW: Panel that shows the list
+    [SerializeField] private Transform scoreListContainer; // NEW: Parent for score entries
+    [SerializeField] private GameObject scoreEntryPrefab; // NEW: Prefab for a single score line
+
 
     [Header("Stat Icons")]
     [SerializeField] private Image healthIcon;
@@ -55,7 +62,7 @@ public class UIManager : MonoBehaviour
     {
         // Dang ky lang nghe cac event tu GameManager
         GameManagerGam105.OnScoreChanged += UpdateScoreUI;
-        GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI;
+        // GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI; // REMOVED
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
         GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // NEW: Subscribe to coin event
         GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
@@ -78,7 +85,7 @@ public class UIManager : MonoBehaviour
     {
         // Huy dang ky de tranh loi
         GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
-        GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI;
+        // GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI; // REMOVED
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
         GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // NEW: Unsubscribe from coin event
         GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
@@ -105,6 +112,9 @@ public class UIManager : MonoBehaviour
         // --- FIX: Thiet lap trang thai ban dau cho icon vu khi ---
         // Dam bao icon cua Cung duoc an khi game bat dau
         UpdateWeaponIcon(false);
+
+        // NEW: Add listener for submit button
+        if (submitNameButton != null) submitNameButton.onClick.AddListener(OnSubmitName);
     }
 
     #region Event Handlers
@@ -176,6 +186,7 @@ public class UIManager : MonoBehaviour
     }
 
     // --- Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh ---
+    // THIS METHOD IS NO LONGER USED FOR THE HIGH SCORE BOARD, BUT CAN BE KEPT FOR OTHER UI
     private void UpdateHighScoreUI(int newHighScore)
     {
         //Cap nhat text high score trong settings panel
@@ -225,29 +236,58 @@ public class UIManager : MonoBehaviour
     // --- Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat ---
     private void ShowHighScoreBoard()
     {
-        if (highScore_Board_Panel != null)
+        if (highScore_Board_Panel == null) return;
+        
+        highScore_Board_Panel.SetActive(true);
+        
+        // Always show the name input panel first
+        nameEntryPanel.SetActive(true);
+        scoreListPanel.SetActive(false); // Hide the list for now
+
+        // Update the title and score display
+        highScore__Board_Title.text = "Game Over";
+        highScore__Board_Score.text = GameManagerGam105.Instance.Score.ToString("n0");
+    }
+
+    // --- NEW: Called by the submit button's OnClick event ---
+    private void OnSubmitName()
+    {
+        string playerName = nameInputField.text;
+        // Use a default name if the input is empty
+        if (string.IsNullOrWhiteSpace(playerName))
         {
-            highScore_Board_Panel.SetActive(true);
+            playerName = "Player";
         }
 
-        int finalScore = GameManagerGam105.Instance.Score;
-        int highScore = GameManagerGam105.Instance.HighScore;
+        // Add the score to the manager
+        GameManagerGam105.Instance.AddHighScore(playerName);
+        
+        // Hide the name input and show the populated score list
+        nameEntryPanel.SetActive(false);
+        PopulateHighScoreList();
+    }
 
-        if (highScore__Board_Score != null)
+    // --- NEW: Populates the UI list with scores from the GameManager ---
+    private void PopulateHighScoreList()
+    {
+        scoreListPanel.SetActive(true);
+
+        // Clear any previous entries to prevent duplicates
+        foreach (Transform child in scoreListContainer)
         {
-            highScore__Board_Score.text = finalScore.ToString("n0");
+            Destroy(child.gameObject);
         }
 
-        if (highScore__Board_Title != null)
+        var highScores = GameManagerGam105.Instance.HighScores;
+        for (int i = 0; i < highScores.entries.Count; i++)
         {
-            if (finalScore >= highScore && finalScore > 0)
-            {
-                highScore__Board_Title.text = "New High Score!";
-            }
-            else
-            {
-                highScore__Board_Title.text = "Your Score";
-            }
+            GameObject entryGO = Instantiate(scoreEntryPrefab, scoreListContainer);
+            // Find the Text components in the prefab instance
+            TMP_Text[] texts = entryGO.GetComponentsInChildren<TMP_Text>();
+            // Assuming order in prefab: 0=Rank, 1=Name, 2=Score
+            texts[0].text = $"{i + 1}.";
+            texts[1].text = highScores.entries[i].name;
+            texts[2].text = highScores.entries[i].score.ToString("n0");
         }
     }
     #endregion
