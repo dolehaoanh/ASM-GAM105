@@ -14,7 +14,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI def_Text;
     [SerializeField] private TextMeshProUGUI score_Text;
     [SerializeField] private TextMeshProUGUI speed_Text;
-    [SerializeField] private TextMeshProUGUI sessionCoinsText; // NEW: Text for coins
+    [SerializeField] private TextMeshProUGUI sessionCoinsText; // Text để hiển thị số coin trong phiên chơi hiện tại
     [SerializeField] private Image energyBar;
 
     [Header("Settings Panel")]
@@ -28,12 +28,12 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject highScore_Board_Panel;
     [SerializeField] private TextMeshProUGUI highScore__Board_Title;
     [SerializeField] private TextMeshProUGUI highScore__Board_Score;
-    [SerializeField] private GameObject nameEntryPanel; // NEW: Panel for name input
-    [SerializeField] private TMP_InputField nameInputField; // NEW: Input field for name
-    [SerializeField] private Button submitNameButton; // NEW: Button to submit name
-    [SerializeField] private GameObject scoreListPanel; // NEW: Panel that shows the list
-    [SerializeField] private Transform scoreListContainer; // NEW: Parent for score entries
-    [SerializeField] private GameObject scoreEntryPrefab; // NEW: Prefab for a single score line
+    [SerializeField] private GameObject nameEntryPanel; // Panel để nhập tên
+    [SerializeField] private TMP_InputField nameInputField; // Input field để nhập tên
+    [SerializeField] private Button submitNameButton; // Button để nhập tên
+    [SerializeField] private GameObject scoreListPanel; // Panel hiển thị danh sách điểm
+    [SerializeField] private Transform scoreListContainer; // Parent cho các mục điểm
+    [SerializeField] private GameObject scoreEntryPrefab; // Prefab cho một dòng điểm
 
 
     [Header("Stat Icons")]
@@ -57,68 +57,66 @@ public class UIManager : MonoBehaviour
     #endregion
 
     #region Event Subscriptions
-    // --- Dang ky lang nghe Events khi UIManager duoc kich hoat ---
+    // Dang ky lang nghe Events khi UIManager duoc kich hoat
     private void OnEnable()
     {
-        // Dang ky lang nghe cac event tu GameManager
+        // Dang ky de listen to cac event tu GameManager
         GameManagerGam105.OnScoreChanged += UpdateScoreUI;
-        // GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI; // REMOVED
+        // GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI; // TẠM BỎ
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
-        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // NEW: Subscribe to coin event
+        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // 'Subscribe' to coin event
         GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
 
-        // --- Lang nghe PlayerController ---
+        // Listen to PlayerController
         PlayerController.OnHealthChanged += UpdateHealthUI;
         PlayerController.OnEnergyChanged += UpdateEnergyUI; // THEM DANG KY LANG NGHE ENERGY
         PlayerController.OnAttackChanged += UpdateAttackUI;
         PlayerController.OnDefenseChanged += UpdateDefenseUI;
         PlayerController.OnSpeedChanged += UpdateSpeedUI;
 
-        // --- THEM DONG MOI ---
         // Lang nghe su kien doi vu khi
         WeaponSwitcher.OnWeaponSwitched += UpdateWeaponIcon;
     }
 
-    // --- Huy dang ky de tranh memory leak khi UIManager bi huy ---
+    // Huy dang ky de tranh memory leak khi UIManager bi huy
     private void OnDisable()
     {
         // Huy dang ky de tranh loi
         GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
-        // GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI; // REMOVED
+        // GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI; // TẠM BỎ
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
-        GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // NEW: Unsubscribe from coin event
+        GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // 'Unsubscribe' khỏi coin event
         GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
 
-        // --- Huy lang nghe PlayerController ---
+        // Huy lang nghe PlayerController
         PlayerController.OnHealthChanged -= UpdateHealthUI;
         PlayerController.OnEnergyChanged -= UpdateEnergyUI; // THEM HUY DANG KY
         PlayerController.OnAttackChanged -= UpdateAttackUI;
         PlayerController.OnDefenseChanged -= UpdateDefenseUI;
         PlayerController.OnSpeedChanged -= UpdateSpeedUI;
 
-        // --- THEM DONG MOI ---
         // Huy lang nghe su kien doi vu khi
         WeaponSwitcher.OnWeaponSwitched -= UpdateWeaponIcon;
     }
 
     private void Start()
     {
-        // --- An cac panel khi bat dau game ---
+        //An cac panel khi bat dau game
         if (highScore_Board_Panel != null) highScore_Board_Panel.SetActive(false);
         if (settingsPanel != null) settingsPanel.SetActive(false);
 
-        // --- FIX: Thiet lap trang thai ban dau cho icon vu khi ---
-        // Dam bao icon cua Cung duoc an khi game bat dau
+        // FIX: Thiet lap trang thai ban dau cho icon vu khi
+        // Dam bao icon cua Cung (Bow) duoc an khi game bat dau
         UpdateWeaponIcon(false);
 
-        // NEW: Add listener for submit button
+        // Thêm listener cho nút submit
         if (submitNameButton != null) submitNameButton.onClick.AddListener(OnSubmitName);
     }
 
     #region Event Handlers
-    // --- NEW: Method to update the coin counter UI ---
+    // Method để update coin counter UI
     private void UpdateSessionCoinsUI(int count)
     {
         if (sessionCoinsText != null)
@@ -127,7 +125,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc moi de cap nhat UI Energy ---
+    // Phuong thuc de cap nhat UI Energy
     private void UpdateEnergyUI(float currentEnergy, float maxEnergy)
     {
         if (energyBar != null && maxEnergy > 0)
@@ -136,7 +134,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc moi de cap nhat UI Health ---
+    // Phuong thuc de cap nhat UI Health
     private void UpdateHealthUI(float currentHealth, float maxHealth)
     {
         if (health_Text != null)
@@ -147,7 +145,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc duoc goi tu dong khi event OnScoreChanged duoc kich hoat ---
+    // Phuong thuc duoc goi tu dong khi event OnScoreChanged duoc kich hoat
     private void UpdateScoreUI(int newScore)
     {
         if (score_Text != null)
@@ -157,12 +155,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Cac phuong thuc moi de cap nhat UI cua Player ---
+    // Cac phuong thuc moi de cap nhat UI cua Player
     private void UpdateAttackUI(float newAttack)
     {
         if (atk_Text != null)
         {
-            atk_Text.text = newAttack.ToString("F2"); // "F1" de hien thi 1 chu so thap phan
+            atk_Text.text = newAttack.ToString("F2"); // "F2" de hien thi 2 chu so thap phan
             FlashIcon(attackIcon, ref attackFlashRoutine);
         }
     }
@@ -185,8 +183,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh ---
-    // THIS METHOD IS NO LONGER USED FOR THE HIGH SCORE BOARD, BUT CAN BE KEPT FOR OTHER UI
+    // Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh
+    // PHƯƠNG THỨC NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO BẢNG HIGH-SCORES, NHƯNG GIỮ LẠI CHO CÁC MỤC ĐÍCH UI KHÁC KHI CẦN
+
     private void UpdateHighScoreUI(int newHighScore)
     {
         //Cap nhat text high score trong settings panel
@@ -221,7 +220,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- PHUONG THUC MOI CHO BOW ICON TREN UI ---
+    // PHUONG THUC MOI CHO BOW ICON TREN UI
     private void UpdateWeaponIcon(bool isBowActive)
     {
 
@@ -233,46 +232,46 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat ---
+    // Phuong thuc duoc goi tu dong khi event OnPlayerDeath duoc kich hoat
     private void ShowHighScoreBoard()
     {
         if (highScore_Board_Panel == null) return;
         
         highScore_Board_Panel.SetActive(true);
-        
-        // Always show the name input panel first
-        nameEntryPanel.SetActive(true);
-        scoreListPanel.SetActive(false); // Hide the list for now
 
-        // Update the title and score display
+        // Luôn hiển thị bảng nhập tên trước
+        nameEntryPanel.SetActive(true);
+        scoreListPanel.SetActive(false); // Tạm ẩn danh sách điểm ban đầu
+
+        // Cập nhật tiêu đề và hiển thị điểm số
         highScore__Board_Title.text = "Game Over";
         highScore__Board_Score.text = GameManagerGam105.Instance.Score.ToString("n0");
     }
 
-    // --- NEW: Called by the submit button's OnClick event ---
+    // Được gọi bởi nút "Submit" trong bảng nhập tên
     private void OnSubmitName()
     {
         string playerName = nameInputField.text;
-        // Use a default name if the input is empty
+        // Sử dụng tên mặc định nếu trường nhập liệu trống
         if (string.IsNullOrWhiteSpace(playerName))
         {
             playerName = "Player";
         }
 
-        // Add the score to the manager
+        // Thêm điểm số vào phần quản lý điểm
         GameManagerGam105.Instance.AddHighScore(playerName);
-        
-        // Hide the name input and show the populated score list
+
+        // Ẩn bảng nhập tên và hiển thị danh sách điểm đã được điền
         nameEntryPanel.SetActive(false);
         PopulateHighScoreList();
     }
 
-    // --- NEW: Populates the UI list with scores from the GameManager ---
+    // Điền nội dung cho danh sách điểm từ GameManager
     private void PopulateHighScoreList()
     {
         scoreListPanel.SetActive(true);
 
-        // Clear any previous entries to prevent duplicates
+        // Dọn dẹp mục nhập nào trước đó (nếu có) để tránh trùng lặp
         foreach (Transform child in scoreListContainer)
         {
             Destroy(child.gameObject);
@@ -282,9 +281,9 @@ public class UIManager : MonoBehaviour
         for (int i = 0; i < highScores.entries.Count; i++)
         {
             GameObject entryGO = Instantiate(scoreEntryPrefab, scoreListContainer);
-            // Find the Text components in the prefab instance
+            // Tìm thành phần Text trong prefab
             TMP_Text[] texts = entryGO.GetComponentsInChildren<TMP_Text>();
-            // Assuming order in prefab: 0=Rank, 1=Name, 2=Score
+            // Thứ tự mặc nhiên của prefab: 0=Rank, 1=Name, 2=Score
             texts[0].text = $"{i + 1}.";
             texts[1].text = highScores.entries[i].name;
             texts[2].text = highScores.entries[i].score.ToString("n0");
@@ -303,6 +302,13 @@ public class UIManager : MonoBehaviour
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
+    public void HideScoreListPanel() // Ham de an panel danh sach diem khi ấn nút 'OK'
+{
+    if (scoreListPanel != null)
+    {
+        scoreListPanel.SetActive(false);
+    }
+}
 
     public void OpenSettingsPanel()
     {
@@ -317,15 +323,7 @@ public class UIManager : MonoBehaviour
     #endregion
 
     #region Icon Flashing Logic
-    // --- Logic de lam nhap nhay icon khi chi so thay doi ---
-    // (Luu y: Cac ham SetUI... ben duoi da khong con can thiet va co the xoa di)
-    /*
-    public void SetUIHealthText(string health) ...
-    public void SetUIAtkDmgText(string atk) ...
-    public void SetUIDefText(string def) ...
-    public void SetUISpeedText(string speed) ...
-    */
-
+    // Logic de lam nhap nhay icon khi chi so thay doi
     private void FlashIcon(Image icon, ref Coroutine routine)
     {
         if (icon == null) return;
@@ -348,6 +346,6 @@ public class UIManager : MonoBehaviour
     }
     #endregion
     
-    // --- PHAI CO DONG NAY DE DONG REGION "EVENT SUBSCRIPTIONS" ---
+    // PHAI CO DONG NAY DE DONG REGION "EVENT SUBSCRIPTIONS"
     #endregion
 }
