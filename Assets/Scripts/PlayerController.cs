@@ -80,9 +80,8 @@ public class PlayerController : MonoBehaviour
     // Để dùng cho hiệu ứng nhấp nháy khi nhận sát thương
     private Color originalColor;
     public Color flashColor = Color.red; // Màu nhấp nháy
-    public float flashDuration = 0.1f;   // Thời gian nhấp nháy
+    public float flashDuration = 0.3f;   // Thời gian nhấp nháy
     public int flashCount = 3;           // Số lần nhấp nháy
-
 
     private void Awake()
     {
@@ -274,7 +273,17 @@ public class PlayerController : MonoBehaviour
             PlayerDie();
         }
     }
-
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Hazard"))
+        {
+            // Giết luôn bằng cách trừ toàn bộ health
+            if (!Dead) // Chống gọi death calls lặp lại
+            {
+                PlayerDie();
+            }
+        }
+    }
     private void PlayerDie()
     {
         Dead = true;
@@ -329,7 +338,7 @@ public class PlayerController : MonoBehaviour
     [ContextMenu("Debug: Kill Player")]
     public void Debug_KillPlayer()
     {
-        TakeDamage(Health); // Deal damage equal to current health
+        PlayerDie(); // Gọi hàm PlayerDie để xử lý chết ngay lập tức
     }
 #endif
 

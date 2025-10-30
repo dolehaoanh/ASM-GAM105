@@ -13,9 +13,9 @@ GameObject:
   - component: {fileID: 8569964179639444621}
   - component: {fileID: 2093765143690398413}
   - component: {fileID: -8973043681397235486}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: coin
-  m_TagString: Untagged
+  m_TagString: Collectible
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -79,8 +79,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -413025355
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_Sprite: {fileID: 4840735777579599281, guid: 7a64830c581c748eaab7b42e0c746b48, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   coinValue: 1
-  pickupSound: {fileID: 0}
+  pickupSound: {fileID: 8300000, guid: a3ccdef7d16484eb4a05cf0a00ca15c8, type: 3}
 --- !u!58 &-8973043681397235486
 CircleCollider2D:
   m_ObjectHideFlags: 0
