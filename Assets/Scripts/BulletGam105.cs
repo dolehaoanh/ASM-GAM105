@@ -11,7 +11,7 @@ public class BulletGam105 : MonoBehaviour
 
     //Piecring support
     [SerializeField] private bool canPierce;
-    public bool CanPierce => canPierce; // Accessor (public property) to read pierce status
+    public bool CanPierce => canPierce; // Accessor (property dạng public) để đọc status của khả năng xuyên táo
     
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color piercingColor = Color.deepSkyBlue;
@@ -22,22 +22,22 @@ public class BulletGam105 : MonoBehaviour
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
-        weaponDamage = GetComponent<WeaponDamage>(); // Get the WeaponDamage component
+        weaponDamage = GetComponent<WeaponDamage>(); // Get component WeaponDamage đã gắn trong Inspector của đạn
     }
     private void Start()
     {
-        // Tu huy sau mot khoang thoi gian de toi uu
+        // Tự hủy sau một khoảng thời gian để tối ưu
         Destroy(gameObject, lifetime);
         sr = GetComponent<SpriteRenderer>();
-        
-        //Enable piercing if that power is active at bullet spawn time
+
+        // Bật khả năng xuyên táo nếu power-up này đang active khi đạn sinh ra
         if (PiercingPowerManager.Instance != null && PiercingPowerManager.Instance.IsActive)
         {
-            // --- PIERCING BULLET SETUP ---
+            // PIERCING BULLET SETUP
             canPierce = true;
             if (sr != null) sr.color = piercingColor;
             
-            // Tell WeaponDamage NOT to destroy this bullet on hit
+            // Báo WeaponDamage KHÔNG xoá đạn on hit
             if (weaponDamage != null)
             {
                 weaponDamage.destroyOnHit = false;
@@ -45,10 +45,10 @@ public class BulletGam105 : MonoBehaviour
         }
         else
         {
-            // --- NORMAL BULLET SETUP ---
+            // --- SETUP CỦA BULLET THƯỜNG ---
             canPierce = false;
             if (sr != null) sr.color = normalColor;
-            // DEFAULT BEHAVIOUR (Destroy bullet on hit)
+            // BEHAVIOUR THƯỜNG (Destroy bullet on hit)
             if (weaponDamage != null)
             {
                 weaponDamage.destroyOnHit = true;
@@ -70,7 +70,7 @@ public class BulletGam105 : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other) // Xoá đạn khi gặp vật cản
     {
-        if (other.CompareTag("Obstacle"))
+        if (other.CompareTag("Obstacle")) // Bỏ && !canPierce vì quá OP !!
         {
             Destroy(gameObject);
         }
