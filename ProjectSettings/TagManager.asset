@@ -23,6 +23,7 @@ TagManager:
   - tu
   - Obstacle
   - Hazard
+  - Collectible
   layers:
   - Default
   - TransparentFX
@@ -33,7 +34,7 @@ TagManager:
   - Circle
   - Enemy
   - Player
-  - 
+  - Collectible
   - 
   - 
   - 
@@ -74,6 +75,9 @@ TagManager:
     locked: 0
   - name: Player
     uniqueID: 285998567
+    locked: 0
+  - name: Collectible
+    uniqueID: 3881941941
     locked: 0
   m_RenderingLayers:
   - Default
