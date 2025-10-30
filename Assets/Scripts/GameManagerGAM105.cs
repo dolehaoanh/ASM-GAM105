@@ -1,19 +1,11 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManagerGam105 : MonoBehaviour
 {
     #region Singleton
-    // Mau Singleton ben vung
-    private static GameManagerGam105 _instance; // DOI TEN TU _gm THANH _instance
-    public static GameManagerGam105 Instance    // DOI TEN TU gm THANH Instance
-    {
-        get
-        {
-            if (_instance == null) _instance = FindAnyObjectByType<GameManagerGam105>();
-            return _instance;
-        }
-    }
+    public static GameManagerGam105 Instance { get; private set; }
     #endregion
 
     #region Events
@@ -53,31 +45,32 @@ public class GameManagerGam105 : MonoBehaviour
     #region Public Properties
     // Các property chỉ đọc từ bên ngoài 
     public int Score { get; private set; }
-    public HighScores HighScores { get; private set; } // Trước đây là: int HighScore
-    public int SessionCoins { get; private set; } // Thêm: Coins trong phiên chơi hiện tại
-    public int TotalCoins { get; private set; }   // Thêm: Tổng số coins đã nhặt
+    public HighScores HighScores { get; private set; }
+    public int SessionCoins { get; private set; }
+    public int TotalCoins { get; private set; }
     public int GameLevel { get; private set; } = 1;
     #endregion
 
     #region Private State
-    // Các hằng số và biến private
-    private const string HighScoreKey = "HighScores_JSON"; // Key name dùng cho JSON data
-    private const string TotalCoinsKey = "TotalCoins"; // Key để lưu tổng số coins
-    private const string MusicVolumeKey = "MusicVolume";
+    // --- Cac bien trang thai noi bo ---
+    // --- CÁC KEY NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO DỮ LIỆU GAME ---
+    // private const string HighScoreKey = "HighScores_JSON";
+    // private const string TotalCoinsKey = "TotalCoins";
+    private const string MusicVolumeKey = "MusicVolume"; // Giữ lại cho cài đặt âm lượng
     private int _enemyKillCount;
     private bool _isPlayerDoubleSized;
     private Coroutine _warningRoutine;
     #endregion
 
+    #region Unity Lifecycle
     private void Awake()
     {
-        // Thuc thi Singleton
-        if (_instance != null && _instance != this)
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
-        _instance = this;
+        Instance = this;
 
         Time.timeScale = 1f;
         if (sfxAudioSource == null) sfxAudioSource = GetComponent<AudioSource>();
@@ -86,19 +79,28 @@ public class GameManagerGam105 : MonoBehaviour
 
     private void Start()
     {
-        LoadSavedData();
-        // Reset session-specific stats
+        LoadSavedData(); // Tải dữ liệu khi game bắt đầu
+        // Reset các chỉ số của màn chơi hiện tại
         Score = 0;
         SessionCoins = 0;
         _enemyKillCount = 0;
 
-        // Update UI for the start of the game
+        // Cập nhật UI cho đầu game
         OnScoreChanged?.Invoke(Score);
         OnSessionCoinsChanged?.Invoke(SessionCoins);
 
         if (backgroundMusicSource != null) OnMusicVolumeChanged?.Invoke(backgroundMusicSource.volume);
     }
 
+    private void OnApplicationQuit()
+    {
+        // Lưu game khi thoát
+        TotalCoins += SessionCoins; // Cộng nốt số xu của màn chơi hiện tại
+        SaveData();
+    }
+    #endregion
+
+    #region Game Logic
     public void AddScore(int amount = 1)
     {
         Score += amount;
@@ -183,7 +185,7 @@ public class GameManagerGam105 : MonoBehaviour
 
     public void HandlePlayerDeath()
     {
-        // Add session coins to total and save
+        // Cộng xu của màn chơi vào tổng và lưu game
         TotalCoins += SessionCoins;
         SaveData();
 
@@ -246,51 +248,51 @@ public class GameManagerGam105 : MonoBehaviour
     }
     #endregion
 
-    #region Data Persistence
-    // REMOVED SaveHighScore()
+    #region Data Persistence (MODIFIED)
 
-    // --- MODIFIED: Centralized save method ---
+    // --- HÀM LƯU DỮ LIỆU ĐÃ ĐƯỢC SỬA ĐỔI ---
     private void SaveData()
     {
-        // Save High Scores as a JSON string
-        string highScoreJson = JsonUtility.ToJson(HighScores);
-        PlayerPrefs.SetString(HighScoreKey, highScoreJson);
-
-        // Save Coins
-        PlayerPrefs.SetInt(TotalCoinsKey, TotalCoins);
-        PlayerPrefs.Save();
-        Debug.Log($"Đã lưu dữ liệu! High scores và số coins đã được cập nhật.");
+        if (StoreManager.Instance != null)
+        {
+            // Yêu cầu StoreManager lưu trạng thái game hiện tại vào file
+            StoreManager.Instance.SaveToFile();
+        }
+        else
+        {
+            Debug.LogError("Không tìm thấy StoreManager để lưu game!");
+        }
     }
 
+    // --- HÀM TẢI DỮ LIỆU ĐÃ ĐƯỢC SỬA ĐỔI ---
     private void LoadSavedData()
     {
-        // Load High Scores from JSON
-        string highScoreJson = PlayerPrefs.GetString(HighScoreKey, "{}");
-        HighScores = JsonUtility.FromJson<HighScores>(highScoreJson);
-        // If loading fails or it's the first time, create a new empty list
-        if (HighScores == null || HighScores.entries == null)
+        if (StoreManager.Instance != null)
         {
+            // Lấy dữ liệu đã được StoreManager tải sẵn
+            GameData data = StoreManager.Instance.gameData;
+            TotalCoins = data.totalCoins;
+            HighScores = data.highScores;
+
+            Debug.Log($"Dữ liệu được tải từ StoreManager. Tổng xu: {TotalCoins}");
+        }
+        else
+        {
+            Debug.LogError("Không tìm thấy StoreManager để tải game! Dữ liệu sẽ không được tải.");
+            // Khởi tạo giá trị mặc định nếu không có StoreManager
+            TotalCoins = 0;
             HighScores = new HighScores();
         }
 
-        // Load Total Coins
-        TotalCoins = PlayerPrefs.GetInt(TotalCoinsKey, 0);
-        Debug.Log($"Tải dữ liệu xong, tổng xu: {TotalCoins}");
-
-        // --- ADD THIS LOGIC ---
-        // Load Music Volume
+        // --- Logic tải âm lượng vẫn giữ nguyên vì nó là cài đặt của người dùng, không phải dữ liệu game ---
         if (backgroundMusicSource != null)
         {
-            // Load gia tri da luu, neu khong co thi mac dinh la 1 (max volume)
-            backgroundMusicSource.volume = PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
+            if (PlayerPrefs.HasKey(MusicVolumeKey))
+            {
+                backgroundMusicSource.volume = PlayerPrefs.GetFloat(MusicVolumeKey);
+            }
         }
     }
-
-    private void OnApplicationQuit()
-    {
-        // Save on quit as a fallback
-        TotalCoins += SessionCoins;
-        SaveData();
-    }
+    #endregion
     #endregion
 }
