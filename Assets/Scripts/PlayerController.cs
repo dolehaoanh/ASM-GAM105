@@ -28,7 +28,8 @@ public class PlayerController : MonoBehaviour
     public static PlayerController Instance { get; private set; }
     #endregion
 
-    [FormerlySerializedAs("statsSO")] [Header("Player Stats (SO)")]
+    [FormerlySerializedAs("statsSO")]
+    [Header("Player Stats (SO)")]
     public PlayerStatsSO statsSo;
 
     [Header("Component References")]
@@ -62,7 +63,7 @@ public class PlayerController : MonoBehaviour
 
     // MOVE SPEED INCREASE MULTIPLIER
     readonly float _moveSpeedIncreaseMultiplier = 2f; // Tang toc do move khi giu Shift
-    
+
     // --- State Variables ---
     public bool Dead { get; private set; }
     private float Health { get; set; }
@@ -79,7 +80,9 @@ public class PlayerController : MonoBehaviour
     // Để dùng cho hiệu ứng nhấp nháy khi nhận sát thương
     private Color originalColor;
     public Color flashColor = Color.red; // Màu nhấp nháy
-    public float flashDuration = 0.2f;   // Thời gian nhấp nháy
+    public float flashDuration = 0.1f;   // Thời gian nhấp nháy
+    public int flashCount = 3;           // Số lần nhấp nháy
+
 
     private void Awake()
     {
@@ -112,9 +115,9 @@ public class PlayerController : MonoBehaviour
             _defense = statsSo.defense;
             _speed = statsSo.speed;
         }
-        
+
         _currentEnergy = maxEnergy;
-        
+
         // --- KHOI TAO CAC GIA TRI BAN DAU ---
         UpdateAllStatsUI();
         UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO SWORD CO DAMAGE CHINH XAC
@@ -154,7 +157,7 @@ public class PlayerController : MonoBehaviour
 
         // Tinh toan toc do hien tai based on co dang sprint ko.
         float currentSpeed = isSprinting ? _speed * _moveSpeedIncreaseMultiplier : _speed;
-        
+
         // Ap dung toc do vao Rigidbody:
         // Player chi move khi not Dash & con Energy
         if (!_isDashing && _currentEnergy > 0)
@@ -255,7 +258,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(FlashEffect());
+        StartCoroutine(RapidFlashEffect());
 
         _defense *= 1.01f; // Tang defense moi khi bi hit
         float finalDamage = Mathf.Max(1f, damage - _defense);
@@ -314,7 +317,7 @@ public class PlayerController : MonoBehaviour
         if (Dead) return; // Khong lam gi neu da chet
 
         Health = value;
-        
+
         // Thong bao cho UI va cac he thong khac rang mau da thay doi
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
         UpdateHpBar(); // Cap nhat truc tiep thanh mau
@@ -347,12 +350,12 @@ public class PlayerController : MonoBehaviour
     public void HealToFull()
     {
         if (Dead) return; // Khong the hoi mau neu da chet
-        
+
         if (statsSo != null)
         {
             Health = statsSo.maxHealth;
         }
-        
+
         UpdateHpBar(); // Cap nhat lai thanh mau tren UI
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth); // THONG BAO HEALTH MOI SAU KHI HOI MAU
     }
@@ -397,7 +400,7 @@ public class PlayerController : MonoBehaviour
 
         // Gioi han energy luon trong khoang 0 -> maxEnergy
         _currentEnergy = Mathf.Clamp(_currentEnergy, 0, maxEnergy);
-        
+
         // Thong bao su thay doi cho UI
         OnEnergyChanged?.Invoke(_currentEnergy, maxEnergy);
     }
@@ -499,18 +502,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-        private IEnumerator FlashEffect()
+
+    private IEnumerator RapidFlashEffect()
     {
         if (spriteRenderer != null)
         {
-            // Change to flash color
-            spriteRenderer.color = flashColor;
+            float interval = flashDuration / (flashCount * 2); // Tinh thoi gian giua cac lan nhap nhay
 
-            // Wait for the flash duration
-            yield return new WaitForSeconds(flashDuration);
+            for (int i = 0; i < flashCount; i++)
+            {
+                // Đổi sang màu flash
+                spriteRenderer.color = flashColor;
+                yield return new WaitForSeconds(interval);
 
-            // Revert to original color
-            spriteRenderer.color = originalColor;
+                // Đổi về màu gốc
+                spriteRenderer.color = originalColor;
+                yield return new WaitForSeconds(interval);
+            }
         }
     }
 }
