@@ -131,7 +131,6 @@ GameObject:
   - component: {fileID: 39632225}
   - component: {fileID: 39632224}
   - component: {fileID: 39632223}
-  - component: {fileID: 39632222}
   m_Layer: 5
   m_Name: PlayBubblePopsButton
   m_TagString: Untagged
@@ -159,21 +158,6 @@ RectTransform:
   m_AnchoredPosition: {x: -380, y: -211}
   m_SizeDelta: {x: 444, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &39632222
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 39632220}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e741851cba3ad425c91ecf922cc6b379, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _data:
-    _json: '{"declarations":{"Kind":"Object","collection":{"$content":[],"$version":"A"},"$version":"A"}}'
-    _objectReferences: []
 --- !u!114 &39632223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,7 +204,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1479325212}
         m_TargetAssemblyTypeName: HomeMenu, Assembly-CSharp
-        m_MethodName: OnSuMitClick
+        m_MethodName: OnBubbleClick
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -280,7 +264,6 @@ GameObject:
   - component: {fileID: 63902732}
   - component: {fileID: 63902731}
   - component: {fileID: 63902730}
-  - component: {fileID: 63902729}
   m_Layer: 5
   m_Name: PlayButton
   m_TagString: Untagged
@@ -308,21 +291,6 @@ RectTransform:
   m_AnchoredPosition: {x: -380, y: -118}
   m_SizeDelta: {x: 444, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &63902729
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 63902727}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e741851cba3ad425c91ecf922cc6b379, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _data:
-    _json: '{"declarations":{"Kind":"Object","collection":{"$content":[],"$version":"A"},"$version":"A"}}'
-    _objectReferences: []
 --- !u!114 &63902730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -369,7 +337,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1479325212}
         m_TargetAssemblyTypeName: HomeMenu, Assembly-CSharp
-        m_MethodName: OnBeoBeoClick
+        m_MethodName: OnGunnerClick
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -508,8 +476,6 @@ GameObject:
   - component: {fileID: 598709508}
   - component: {fileID: 598709507}
   - component: {fileID: 598709506}
-  - component: {fileID: 598709505}
-  - component: {fileID: 598709504}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -537,33 +503,6 @@ RectTransform:
   m_AnchoredPosition: {x: -380, y: -383.83}
   m_SizeDelta: {x: 444, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &598709504
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598709502}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e50a02b516504dc1a77fa603cd3bfb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
---- !u!114 &598709505
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598709502}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e741851cba3ad425c91ecf922cc6b379, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _data:
-    _json: '{"declarations":{"Kind":"Object","collection":{"$content":[],"$version":"A"},"$version":"A"}}'
-    _objectReferences: []
 --- !u!114 &598709506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -608,9 +547,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 598709504}
-        m_TargetAssemblyTypeName: QuitGameButton, Assembly-CSharp
-        m_MethodName: QuitGame
+      - m_Target: {fileID: 1479325212}
+        m_TargetAssemblyTypeName: HomeMenu, Assembly-CSharp
+        m_MethodName: OnQuitClick
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1006,56 +945,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1217863176}
   m_CullTransparentMesh: 1
---- !u!1 &1272001097
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1272001099}
-  - component: {fileID: 1272001098}
-  m_Layer: 0
-  m_Name: ButtonSoundManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1272001098
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1272001097}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c4b22ad0f2024384bcb199cf68cfe51, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  buttons:
-  - {fileID: 63902730}
-  - {fileID: 39632223}
-  - {fileID: 1710795442}
-  - {fileID: 598709506}
-  soundEffect: {fileID: 8300000, guid: d68fbed3471504df3801d45194a13979, type: 3}
---- !u!4 &1272001099
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1272001097}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.95236, y: -2.06339, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1392764441
 GameObject:
   m_ObjectHideFlags: 0
@@ -1251,6 +1140,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8fe5075c7941463890f5b5b991b96f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  buttonClickSound: {fileID: 8300000, guid: d68fbed3471504df3801d45194a13979, type: 3}
 --- !u!1 &1492465947
 GameObject:
   m_ObjectHideFlags: 0
@@ -1535,7 +1425,6 @@ GameObject:
   - component: {fileID: 1710795444}
   - component: {fileID: 1710795443}
   - component: {fileID: 1710795442}
-  - component: {fileID: 1710795441}
   m_Layer: 5
   m_Name: PlayTheHardestGameButton
   m_TagString: Untagged
@@ -1563,21 +1452,6 @@ RectTransform:
   m_AnchoredPosition: {x: -380, y: -301}
   m_SizeDelta: {x: 444, y: 55}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1710795441
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1710795439}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e741851cba3ad425c91ecf922cc6b379, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _data:
-    _json: '{"declarations":{"Kind":"Object","collection":{"$content":[],"$version":"A"},"$version":"A"}}'
-    _objectReferences: []
 --- !u!114 &1710795442
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1624,7 +1498,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1479325212}
         m_TargetAssemblyTypeName: HomeMenu, Assembly-CSharp
-        m_MethodName: OnMitBeoClick
+        m_MethodName: OnHardestClick
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1945,4 +1819,3 @@ SceneRoots:
   - {fileID: 1479325211}
   - {fileID: 184359413}
   - {fileID: 1816743472}
-  - {fileID: 1272001099}

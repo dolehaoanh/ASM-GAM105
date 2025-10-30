@@ -1,18 +1,18 @@
 using UnityEngine;
-using System.Collections; // Required for using Coroutines
+using System.Collections; // Cần cho Coroutines
 
 public class HomeMenu : MonoBehaviour
 {
-    [Header("Sound Effect")]
-    [Tooltip("The sound to play when a button is clicked.")]
+    [Header("SFX")]
+    [Tooltip("Âm thanh khi ấn nút ở menu")]
     [SerializeField] private AudioClip buttonClickSound;
 
     private AudioSource audioSource;
-    private bool isTransitioning = false; // Prevents spam-clicking
+    private bool isTransitioning = false; // Chống spam click
 
     private void Awake()
     {
-        // Get or add an AudioSource component to this GameObject
+        // Lấy hoặc thêm AudioSource component vào đối tượng này
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
         {
@@ -20,56 +20,90 @@ public class HomeMenu : MonoBehaviour
         }
     }
 
-    // This method will be called by the "Gunner" button
+    // Chạy Galaxy Gunner
     public void OnGunnerClick()
     {
         StartSceneTransition("Map1");
     }
 
-    // This method will be called by the "Bubble" button
+    // Chạy Bubble Pops
     public void OnBubbleClick()
     {
         StartSceneTransition("Lab7");
     }
 
-    // This method will be called by the "Hardest" button
+    // Chạy World's Hardest Game
     public void OnHardestClick()
     {
         StartSceneTransition("Lab5Menu");
     }
 
-    // A helper method to start the transition process
-    private void StartSceneTransition(string sceneName)
+    // Click QUIT
+    public void OnQuitClick()
     {
-        // If a transition is already in progress, do nothing.
-        if (isTransitioning)
+        if (isTransitioning) // Nếu đang transition --> không làm gì cả
+
         {
             return;
         }
         isTransitioning = true;
 
-        // Start the coroutine to play sound and then load the scene
+        StartCoroutine(QuitAfterSound());
+    }
+
+    // helper method để bắt đầu Scene transition
+    private void StartSceneTransition(string sceneName)
+    {
+        if (isTransitioning) // Nếu đang transition --> không làm gì
+        {
+            return;
+        }
+        isTransitioning = true;
+
+        // Chạy Coroutine để load scene sau sfx
         StartCoroutine(LoadSceneAfterSound(sceneName));
     }
 
     private IEnumerator LoadSceneAfterSound(string sceneName)
     {
-        // Check if a sound clip is assigned
+        // Kiểm tra sound clip xem đã assign sound clip chưa
         if (buttonClickSound != null && audioSource != null)
         {
-            // Play the sound effect
+            // Play sfx
             audioSource.PlayOneShot(buttonClickSound);
 
-            // Wait for the duration of the sound clip before proceeding
+            // Đợi sfx chạy hết 
             yield return new WaitForSeconds(buttonClickSound.length);
         }
         else
         {
-            // If no sound, just wait a very short moment as a fallback
+            // Nếu không có sfx, trả về null để tiếp tục
             yield return null;
         }
 
-        // Load the new scene
+        // Load scene
         UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+    }
+
+    private IEnumerator QuitAfterSound()
+    {
+        if (buttonClickSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(buttonClickSound);
+
+            yield return new WaitForSecondsRealtime(buttonClickSound.length);
+        }
+        else
+        {
+            yield return null;
+        }
+
+        Debug.Log("Đang thoát game...");
+        Application.Quit();
+
+        // Nếu đang chạy trong Unity Editor --> dừng Play
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }
