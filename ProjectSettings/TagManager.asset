@@ -21,6 +21,7 @@ TagManager:
   - su
   - lu
   - tu
+  - Obstacle
   layers:
   - Default
   - TransparentFX

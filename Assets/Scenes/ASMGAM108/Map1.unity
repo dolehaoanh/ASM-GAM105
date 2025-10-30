@@ -1741,7 +1741,6 @@ Transform:
   - {fileID: 1130272560}
   - {fileID: 1564103629}
   - {fileID: 1573778970}
-  - {fileID: 1337649593}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &308405235
@@ -2194,7 +2193,7 @@ GameObject:
   - component: {fileID: 368062515}
   m_Layer: 0
   m_Name: BlockVariantA (2)
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5782,7 +5781,7 @@ GameObject:
   - component: {fileID: 1035610897}
   m_Layer: 0
   m_Name: BlockVariantA (4)
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6176,7 +6175,7 @@ GameObject:
   - component: {fileID: 1115826513}
   m_Layer: 0
   m_Name: BlockVariantA
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13660,7 +13659,7 @@ GameObject:
   - component: {fileID: 1337649593}
   m_Layer: 0
   m_Name: Obstacles
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -13683,7 +13682,7 @@ Transform:
   - {fileID: 368062514}
   - {fileID: 1570255347}
   - {fileID: 1035610896}
-  m_Father: {fileID: 273565416}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1365933236
 GameObject:
@@ -14310,7 +14309,7 @@ GameObject:
   - component: {fileID: 1492284617}
   m_Layer: 0
   m_Name: BlockVariantA (1)
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16493,7 +16492,7 @@ GameObject:
   - component: {fileID: 1570255348}
   m_Layer: 0
   m_Name: BlockVariantA (3)
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16675,7 +16674,7 @@ GameObject:
   - component: {fileID: 1573778976}
   m_Layer: 3
   m_Name: Walls
-  m_TagString: Untagged
+  m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -445130,6 +445129,7 @@ MonoBehaviour:
   energyDepletionRate: 2.55
   flashColor: {r: 1, g: 0, b: 0, a: 1}
   flashDuration: 0.2
+  flashCount: 3
 --- !u!1 &4653559835198973918
 GameObject:
   m_ObjectHideFlags: 0
@@ -445841,6 +445841,7 @@ SceneRoots:
   - {fileID: 1101907804}
   - {fileID: 619394802}
   - {fileID: 273565416}
+  - {fileID: 1337649593}
   - {fileID: 3391603062228718891}
   - {fileID: 324799641}
   - {fileID: 327439094}

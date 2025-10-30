@@ -12,6 +12,8 @@ public class HomeMenu : MonoBehaviour
 
     private void Awake()
     {
+        Time.timeScale = 1f; // QUAN TRỌNG: Đảm bảo thời gian game trôi bình thường khi vào menu - nếu không các nút sẽ mất tác dụng do chết trong game set timeScale về 0 và ngừng các Coroutine vô tận
+
         // Lấy hoặc thêm AudioSource component vào đối tượng này
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)

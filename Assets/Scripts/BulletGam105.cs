@@ -67,23 +67,14 @@ public class BulletGam105 : MonoBehaviour
     {
         moveDirection = direction.normalized;
     }
-    // COMMENTED OUT FOR PIERCING POWER-UP TO WORK:
-    // private void OnTriggerEnter2D(Collider2D collision)
-    // {
-    //     if (collision.CompareTag("Enemy"))
-    //     {
-    //         // Damage logic goes here
-    //         if (!canPierce)
-    //         {
-    //             Destroy(gameObject);
-    //         }
-    //     }
-    //
-    //     else if (!collision.isTrigger && !collision.CompareTag("Player"))
-    //     {
-    //         Destroy(gameObject);
-    //     }
-    // }
+
+    private void OnTriggerEnter2D(Collider2D other) // Xoá đạn khi gặp vật cản
+    {
+        if (other.CompareTag("Obstacle"))
+        {
+            Destroy(gameObject);
+        }
+    }
 
     public void SetPiercing(bool piercingEnabled)
     {
