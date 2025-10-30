@@ -4,7 +4,7 @@ public class HomeMenu : MonoBehaviour
 {
     public void OnBeoBeoClick()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("ASMGAM105");
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Map1");
     }
     public void OnSuMitClick()
     {

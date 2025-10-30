@@ -4,7 +4,7 @@ using UnityEngine;
 public class GameManagerGam105 : MonoBehaviour
 {
     #region Singleton
-    // --- Mau Singleton ben vung ---
+    // Mau Singleton ben vung
     private static GameManagerGam105 _instance; // DOI TEN TU _gm THANH _instance
     public static GameManagerGam105 Instance    // DOI TEN TU gm THANH Instance
     {
@@ -17,18 +17,17 @@ public class GameManagerGam105 : MonoBehaviour
     #endregion
 
     #region Events
-    // --- He thong dieu khien bang event de giam su phu thuoc ---
+    // --- He thong dieu khien bang event de giam phu thuoc ---
     public static event System.Action<int> OnScoreChanged;
-    // public static event System.Action<int> OnHighScoreChanged; // REMOVED: No longer needed
+    // public static event System.Action<int> OnHighScoreChanged; // BỎ, tạm thời ko cần
     public static event System.Action OnPlayerDeath;
     public static event System.Action<bool> OnDangerZoneStatusChanged;
-    public static event System.Action<int> OnSessionCoinsChanged; // NEW: Event for coin UI
-    // --- ADD THIS EVENT ---
+    public static event System.Action<int> OnSessionCoinsChanged; // Event cho coin UI
     public static event System.Action<float> OnMusicVolumeChanged;
     #endregion
 
     #region Inspector Fields
-    // --- Cac truong private duoc serialize de dong goi tot hon ---
+    // Serialize các trường private de dong goi tot hon
     [Header("Audio Clips")]
     [SerializeField] private AudioClip sadClip;
     [SerializeField] private AudioClip dangerWarningClip;
@@ -47,24 +46,23 @@ public class GameManagerGam105 : MonoBehaviour
     [SerializeField] private float dangerFlashInterval = 0.2f;
 
     [Header("Debug & Cheats")]
-    [Tooltip("If true, player bullets will instantly kill any enemy.")]
+    [Tooltip("If true, player bullets sẽ kill enemy ngay lập tức")]
     public bool instantKillMode;
     #endregion
 
     #region Public Properties
-    // --- Cac property public de kiem soat truy cap chi doc ---
+    // Các property chỉ đọc từ bên ngoài 
     public int Score { get; private set; }
-    public HighScores HighScores { get; private set; } // MODIFIED: Was int HighScore
-    public int SessionCoins { get; private set; } // NEW: Coins collected in this run
-    public int TotalCoins { get; private set; }   // NEW: Total coins saved across all runs
+    public HighScores HighScores { get; private set; } // Trước đây là: int HighScore
+    public int SessionCoins { get; private set; } // Thêm: Coins trong phiên chơi hiện tại
+    public int TotalCoins { get; private set; }   // Thêm: Tổng số coins đã nhặt
     public int GameLevel { get; private set; } = 1;
     #endregion
 
     #region Private State
-    // --- Cac bien trang thai noi bo ---
-    private const string HighScoreKey = "HighScores_JSON"; // MODIFIED: Key name for JSON data
-    private const string TotalCoinsKey = "TotalCoins"; // NEW: Key for saving coins
-    // --- ADD THIS CONSTANT ---
+    // Các hằng số và biến private
+    private const string HighScoreKey = "HighScores_JSON"; // Key name dùng cho JSON data
+    private const string TotalCoinsKey = "TotalCoins"; // Key để lưu tổng số coins
     private const string MusicVolumeKey = "MusicVolume";
     private int _enemyKillCount;
     private bool _isPlayerDoubleSized;
@@ -73,15 +71,14 @@ public class GameManagerGam105 : MonoBehaviour
 
     private void Awake()
     {
-        // --- Thuc thi Singleton ---
-        if (_instance != null && _instance != this) // Su dung _instance
+        // Thuc thi Singleton
+        if (_instance != null && _instance != this)
         {
             Destroy(gameObject);
             return;
         }
-        _instance = this; // Su dung _instance
+        _instance = this;
 
-        // --- Khoi tao ---
         Time.timeScale = 1f;
         if (sfxAudioSource == null) sfxAudioSource = GetComponent<AudioSource>();
         LoadSavedData();
@@ -262,7 +259,7 @@ public class GameManagerGam105 : MonoBehaviour
         // Save Coins
         PlayerPrefs.SetInt(TotalCoinsKey, TotalCoins);
         PlayerPrefs.Save();
-        Debug.Log($"Data Saved! High Scores and Coins updated.");
+        Debug.Log($"Đã lưu dữ liệu! High scores và số coins đã được cập nhật.");
     }
 
     private void LoadSavedData()
@@ -278,7 +275,7 @@ public class GameManagerGam105 : MonoBehaviour
 
         // Load Total Coins
         TotalCoins = PlayerPrefs.GetInt(TotalCoinsKey, 0);
-        Debug.Log($"Data Loaded! Total Coins: {TotalCoins}");
+        Debug.Log($"Tải dữ liệu xong, tổng xu: {TotalCoins}");
 
         // --- ADD THIS LOGIC ---
         // Load Music Volume

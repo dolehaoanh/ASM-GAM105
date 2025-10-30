@@ -183,10 +183,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh
-    // PHƯƠNG THỨC NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO BẢNG HIGH-SCORES, NHƯNG GIỮ LẠI CHO CÁC MỤC ĐÍCH UI KHÁC KHI CẦN
-
-    private void UpdateHighScoreUI(int newHighScore)
+    private void UpdateHighScoreUI(int newHighScore)     // Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh. PHƯƠNG THỨC NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO BẢNG HIGH-SCORES, NHƯNG GIỮ LẠI CHO CÁC MỤC ĐÍCH UI KHÁC KHI CẦN
     {
         //Cap nhat text high score trong settings panel
         if (settingsHighScoreText != null)
@@ -211,7 +208,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    private void UpdateSfxToggleUI(bool isMuted)
+    private void UpdateSfxToggleUI(bool isMuted) // Tạm thời chưa dùng vì khi kích hoạt thì Unity sập (crash)
     {
         if (sfxToggle != null)
         {

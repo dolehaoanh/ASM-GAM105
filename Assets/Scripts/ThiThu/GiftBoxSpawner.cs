@@ -5,8 +5,8 @@ public class GiftBoxSpawner : MonoBehaviour
 {
     [Header("Thiet lap Spawner")]
     [SerializeField] private GameObject giftBoxPrefab;
-    [SerializeField] private float minSpawnTime = 0f;
-    [SerializeField] private float maxSpawnTime = 10f;
+    [SerializeField] private float minSpawnTime = 33f;
+    [SerializeField] private float maxSpawnTime = 177f;
 
     private GameObject activeGiftBox; // Track gift box da duoc spawn
 

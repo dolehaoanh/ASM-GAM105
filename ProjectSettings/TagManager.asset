@@ -30,7 +30,7 @@ TagManager:
   - UI
   - Circle
   - Enemy
-  - 
+  - Player
   - 
   - 
   - 
@@ -55,11 +55,11 @@ TagManager:
   - 
   - 
   m_SortingLayers:
-  - name: PlayerBullet
-    uniqueID: 3182696485
-    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: PlayerBullet
+    uniqueID: 3182696485
     locked: 0
   - name: Gun
     uniqueID: 925648273
@@ -69,6 +69,9 @@ TagManager:
     locked: 0
   - name: HpBar
     uniqueID: 2599743691
+    locked: 0
+  - name: Player
+    uniqueID: 285998567
     locked: 0
   m_RenderingLayers:
   - Default

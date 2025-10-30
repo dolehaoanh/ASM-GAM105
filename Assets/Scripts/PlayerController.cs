@@ -33,6 +33,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("Component References")]
     public Rigidbody2D rg;
+    public SpriteRenderer spriteRenderer;
     private Animator _animator;
     public Image hpBar; // Keo tha HP Bar Image vao day
 
@@ -75,6 +76,11 @@ public class PlayerController : MonoBehaviour
 
     private PlayerSword _playerSword; // Refer den script PlayerSword
 
+    // Để dùng cho hiệu ứng nhấp nháy khi nhận sát thương
+    private Color originalColor;
+    public Color flashColor = Color.red; // Màu nhấp nháy
+    public float flashDuration = 0.2f;   // Thời gian nhấp nháy
+
     private void Awake()
     {
         // --- Thuc thi Singleton ---
@@ -91,9 +97,12 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         rg = GetComponent<Rigidbody2D>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
         _animator = GetComponent<Animator>();
         GetComponent<AudioSource>();
         _playerCollider = GetComponent<Collider2D>();
+
+        originalColor = spriteRenderer.color; // Luu mau goc de revert lai sau khi nhap nhay
 
         if (statsSo != null)
         {
@@ -245,6 +254,8 @@ public class PlayerController : MonoBehaviour
             Debug.Log("Dang invincible or da chet");
             return;
         }
+
+        StartCoroutine(FlashEffect());
 
         _defense *= 1.01f; // Tang defense moi khi bi hit
         float finalDamage = Mathf.Max(1f, damage - _defense);
@@ -409,7 +420,7 @@ public class PlayerController : MonoBehaviour
         _isInvincible = true;
         _playerCollider.isTrigger = true; // FIX: Chuyen collider thanh Trigger
 
-        // --- FIX: Freeze the animation to create a "sliding" effect ---
+        // Freeze animation để tạo "sliding" effect ---
         if (_animator != null) _animator.speed = 0;
 
         _currentEnergy -= dashCost;
@@ -421,13 +432,13 @@ public class PlayerController : MonoBehaviour
 
         _isDashing = false;
         _isInvincible = false;
-        _playerCollider.isTrigger = false; // FIX: Tra collider ve trang thai binh thuong
+        _playerCollider.isTrigger = false; // Tra collider ve trang thai binh thuong
 
-        // --- FIX: Unfreeze the animation to resume normal playback ---
+        // Unfreeze animation về playback bình thường ---
         if (_animator != null) _animator.speed = 1;
     }
 
-    // --- NEW: Coroutine for the jump feature ---
+    // Coroutine để jump
     private IEnumerator JumpToMouseCoroutine()
     {
         _lastJumpTime = Time.time;
@@ -485,6 +496,21 @@ public class PlayerController : MonoBehaviour
                 Vector2 knockbackDir = (enemy.transform.position - transform.position).normalized;
                 enemy.TakeDamage(0, jumpKnockbackForce, knockbackDir);
             }
+        }
+    }
+
+        private IEnumerator FlashEffect()
+    {
+        if (spriteRenderer != null)
+        {
+            // Change to flash color
+            spriteRenderer.color = flashColor;
+
+            // Wait for the flash duration
+            yield return new WaitForSeconds(flashDuration);
+
+            // Revert to original color
+            spriteRenderer.color = originalColor;
         }
     }
 }
