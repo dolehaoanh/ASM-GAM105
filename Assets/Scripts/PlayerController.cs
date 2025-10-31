@@ -73,6 +73,13 @@ public class PlayerController : MonoBehaviour
     private float _currentEnergy;
     private bool _isDashing;
     private bool _isInvincible;
+
+    // --- NEW: Ladder Climbing Variables ---
+    private bool isClimbing = false;
+    private float climbSpeed;
+    private float originalGravityScale;
+    private bool isInLadderZone = false;
+
     private bool _isDoubleSized;
 
     private PlayerSword _playerSword; // Refer den script PlayerSword
@@ -94,6 +101,9 @@ public class PlayerController : MonoBehaviour
 
         // --- Tim script PlayerSword trong object con ---
         _playerSword = GetComponentInChildren<PlayerSword>();
+
+        // --- NEW: Lưu lại gravity scale ban đầu ---
+        originalGravityScale = GetComponent<Rigidbody2D>().gravityScale;
     }
 
     void Start()
@@ -135,50 +145,30 @@ public class PlayerController : MonoBehaviour
     {
         if (Dead) return;
 
-        // --- NEW: Jump To Cursor ---
-        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
+        // --- NEW: Logic để bắt đầu leo thang ---
+        // Nếu người chơi ở trong vùng thang và chưa leo, kiểm tra input để bắt đầu leo
+        if (isInLadderZone && !isClimbing)
         {
-            StartCoroutine(JumpToMouseCoroutine());
+            if (Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f)
+            {
+                isClimbing = true;
+                rg.gravityScale = 0f; // Tắt trọng lực
+                rg.linearVelocity = Vector2.zero; // Dừng chuyển động hiện tại
+            }
         }
 
-        // --- Input ---
-        float inputH = Input.GetAxisRaw("Horizontal");
-        float inputV = Input.GetAxisRaw("Vertical");
-        Vector2 direction = new Vector2(inputH, inputV).normalized;
-
-        // --- Animation ---
-        UpdateAnimation(direction, inputH, inputV);
-
-        // --- Movement ---
-
-        //Sprint Logic
-        bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && _currentEnergy > 0;
-
-        // Tinh toan toc do hien tai based on co dang sprint ko.
-        float currentSpeed = isSprinting ? _speed * _moveSpeedIncreaseMultiplier : _speed;
-
-        // Ap dung toc do vao Rigidbody:
-        // Player chi move khi not Dash & con Energy
-        if (!_isDashing && _currentEnergy > 0)
+        // --- MODIFIED: Tách biệt logic di chuyển ---
+        if (isClimbing)
         {
-            // Dung 'currentSpeed' in place of 'speed' de ap dung toc do sprint.
-            rg.linearVelocity = direction * currentSpeed;
+            HandleClimbing();
+            // Khi đang leo, không thực hiện các hành động khác như di chuyển ngang, nhảy, dash
+            return; 
         }
-        else if (!_isDashing)
-        {
-            // Tu dong dung lai neu het energy.
-            rg.linearVelocity = Vector2.zero;
-        }
+        
+        // --- Logic di chuyển và hành động bình thường ---
+        HandleNormalMovementAndActions();
 
-        // --- Dash Trigger on button Q down ---
-        if (Input.GetKeyDown(KeyCode.Q) && _currentEnergy >= dashCost && !_isDashing)
-        {
-            StartCoroutine(DashCoroutine(direction));
-        }
-
-        // --- Energy Regen/Depletion ---
-        EnergyCalc(direction);
-
+        // --- Các logic debug hoặc chức năng đặc biệt khác ---
         if (Input.GetKeyDown(KeyCode.Z))
         {
             if (!_isDoubleSized)
@@ -224,6 +214,76 @@ public class PlayerController : MonoBehaviour
                 Debug.LogWarning("Player prefab is not assigned in Inspector!");
             }
         }
+    }
+
+    // --- NEW: Gộp logic di chuyển và hành động bình thường vào một hàm ---
+    private void HandleNormalMovementAndActions()
+    {
+        // --- NEW: Jump To Cursor ---
+        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
+        {
+            StartCoroutine(JumpToMouseCoroutine());
+        }
+
+        // --- Input ---
+        float inputH = Input.GetAxisRaw("Horizontal");
+        float inputV = Input.GetAxisRaw("Vertical");
+        Vector2 direction = new Vector2(inputH, inputV).normalized;
+
+        // --- Animation ---
+        UpdateAnimation(direction, inputH, inputV);
+
+        // --- Movement ---
+        bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && _currentEnergy > 0;
+        float currentSpeed = isSprinting ? _speed * _moveSpeedIncreaseMultiplier : _speed;
+
+        if (!_isDashing && _currentEnergy > 0)
+        {
+            rg.linearVelocity = direction * currentSpeed;
+        }
+        else if (!_isDashing)
+        {
+            rg.linearVelocity = Vector2.zero;
+        }
+
+        // --- Dash Trigger on button Q down ---
+        if (Input.GetKeyDown(KeyCode.Q) && _currentEnergy >= dashCost && !_isDashing)
+        {
+            StartCoroutine(DashCoroutine(direction));
+        }
+
+        // --- Energy Regen/Depletion ---
+        EnergyCalc(direction);
+    }
+
+    // --- NEW: Phương thức xử lý khi đang leo thang ---
+    private void HandleClimbing()
+    {
+        // Chỉ cho phép di chuyển lên/xuống
+        float inputV = Input.GetAxisRaw("Vertical");
+        rg.linearVelocity = new Vector2(0, inputV * climbSpeed);
+
+        // Cập nhật animation
+        if (_animator != null)
+        {
+            _animator.SetBool(AnimRun, Mathf.Abs(inputV) > 0);
+            _animator.SetFloat(AnimX, 0);
+            _animator.SetFloat(AnimY, inputV);
+        }
+
+        // Nếu người chơi không còn trong vùng thang, thoát chế độ leo
+        if (!isInLadderZone)
+        {
+            ExitClimbingState();
+        }
+    }
+
+    // --- NEW: Phương thức để thoát khỏi trạng thái leo ---
+    private void ExitClimbingState()
+    {
+        if (!isClimbing) return; // Chỉ thoát nếu đang leo
+        isClimbing = false;
+        rg.gravityScale = originalGravityScale; // Khôi phục trọng lực
     }
 
     // --- Phuong thuc moi de xu ly logic cho Animation separately ---
@@ -275,15 +335,33 @@ public class PlayerController : MonoBehaviour
     }
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Hazard"))
+        // --- NEW: Xử lý khi vào vùng Ladder ---
+        if (other.TryGetComponent<Ladder>(out Ladder ladder))
         {
-            // Giết luôn bằng cách trừ toàn bộ health
-            if (!Dead) // Chống gọi death calls lặp lại
+            isInLadderZone = true;
+            climbSpeed = ladder.climbSpeed;
+        }
+        // --- MODIFIED: Thêm điều kiện !isClimbing cho Hazard ---
+        else if (other.CompareTag("Hazard"))
+        {
+            // CHỈ chết nếu KHÔNG đang leo thang
+            if (!isClimbing && !Dead)
             {
                 PlayerDie();
             }
         }
     }
+
+    // --- NEW: Thêm phương thức OnTriggerExit2D ---
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.GetComponent<Ladder>() != null)
+        {
+            isInLadderZone = false;
+            ExitClimbingState();
+        }
+    }
+
     private void PlayerDie()
     {
         Dead = true;
