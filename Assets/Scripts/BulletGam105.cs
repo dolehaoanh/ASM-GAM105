@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class BulletGam105 : MonoBehaviour
 {
@@ -11,69 +12,55 @@ public class BulletGam105 : MonoBehaviour
 
     //Piecring support
     [SerializeField] private bool canPierce;
-    public bool CanPierce => canPierce; // Accessor (property dạng public) để đọc status của khả năng xuyên táo
-    
+    public bool CanPierce => canPierce;
+
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color piercingColor = Color.deepSkyBlue;
 
     private SpriteRenderer sr;
     private WeaponDamage weaponDamage;
+    private Camera mainCamera; // NEW: Cache the camera reference
 
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
-        weaponDamage = GetComponent<WeaponDamage>(); // Get component WeaponDamage đã gắn trong Inspector của đạn
+        weaponDamage = GetComponent<WeaponDamage>();
+        mainCamera = Camera.main; // NEW: Find the camera once
     }
-    private void Start()
-    {
-        // Tự hủy sau một khoảng thời gian để tối ưu
-        Destroy(gameObject, lifetime);
-        sr = GetComponent<SpriteRenderer>();
 
-        // Bật khả năng xuyên táo nếu power-up này đang active khi đạn sinh ra
-        if (PiercingPowerManager.Instance != null && PiercingPowerManager.Instance.IsActive)
+    // OnEnable is called when the object becomes active (including from the pool)
+    private void OnEnable()
+    {
+        // --- FIX: The bullet now calculates its own direction ---
+        if (mainCamera != null)
         {
-            // PIERCING BULLET SETUP
-            canPierce = true;
-            if (sr != null) sr.color = piercingColor;
-            
-            // Báo WeaponDamage KHÔNG xoá đạn on hit
-            if (weaponDamage != null)
-            {
-                weaponDamage.destroyOnHit = false;
-            }
+            Vector3 mousePosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            mousePosition.z = 0; // Ensure we are working in 2D
+            moveDirection = (mousePosition - transform.position).normalized;
         }
-        else
-        {
-            // --- SETUP CỦA BULLET THƯỜNG ---
-            canPierce = false;
-            if (sr != null) sr.color = normalColor;
-            // BEHAVIOUR THƯỜNG (Destroy bullet on hit)
-            if (weaponDamage != null)
-            {
-                weaponDamage.destroyOnHit = true;
-            }
-        }
+
+        // Start the deactivation timer
+        StartCoroutine(DeactivateAfterTime(lifetime));
     }
 
     private void Update()
     {
-        // Di chuyen dan theo huong da duoc gan
-        transform.Translate(moveDirection * (speed * Time.deltaTime));
+        // The movement logic remains the same
+        transform.Translate(moveDirection * speed * Time.deltaTime);
     }
 
-    // Ham nay duoc goi tu PlayerGun de gan huong
-    public void SetHuong(Vector3 direction)
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        moveDirection = direction.normalized;
-    }
-
-    private void OnTriggerEnter2D(Collider2D other) // Xoá đạn khi gặp vật cản
-    {
-        if (other.CompareTag("Obstacle")) // Bỏ && !canPierce vì quá OP !!
+        if (other.CompareTag("Obstacle") && !canPierce)
         {
-            Destroy(gameObject);
+            ObjectPooler.Instance.ReturnToPool("PlayerBullet", gameObject);
         }
+    }
+
+    private IEnumerator DeactivateAfterTime(float time)
+    {
+        yield return new WaitForSeconds(time);
+        ObjectPooler.Instance.ReturnToPool("PlayerBullet", gameObject);
     }
 
     public void SetPiercing(bool piercingEnabled)

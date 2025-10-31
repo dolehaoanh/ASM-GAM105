@@ -21,6 +21,7 @@ public class PlayerGunGAM105 : MonoBehaviour
     private float nextFireTime = 0f;
     private int currentAmmo;
     private PlayerController playerController;
+    private Camera mainCamera;
     #endregion
 
     #region Unity Lifecycle - Vong doi Unity
@@ -34,6 +35,9 @@ public class PlayerGunGAM105 : MonoBehaviour
         }
 
         currentAmmo = maxAmmo;
+
+        // Find the main camera in the scene
+        mainCamera = Camera.main;
     }
 
     private void Update()
@@ -46,24 +50,26 @@ public class PlayerGunGAM105 : MonoBehaviour
     #region Input & Logic Handlers - Xu ly Logic va Input
     private void HandleAllInputs()
     {
-        // --- FIX: Tinh toan huong nham mot lan duy nhat o day ---
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        // --- Tinh toan huong nham mot lan duy nhat o day ---
+        Vector3 mousePosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         mousePosition.z = 0;
-        Vector3 aimDirection = (mousePosition - transform.position);
+        Vector3 aimDirection = (mousePosition - transform.position).normalized;
 
         // Viec nham ban luon duoc thuc hien, truyen huong da tinh toan vao
         HandleAiming(aimDirection);
 
-        // Kiem tra input ban, truyen huong da tinh toan vao
+        // Kiem tra input ban
         if (Input.GetMouseButton(0))
         {
-            Fire(aimDirection);
+            // --- FIX: Pass the mouse position to the Fire method ---
+            Fire(mousePosition);
         }
 
         // --- Shoot ghost bullet when F is pressed ---
         if (Input.GetKeyDown(KeyCode.F))
         {
-            FireGhost(aimDirection);
+            // --- FIX: Pass the mouse position to the FireGhost method ---
+            FireGhost(mousePosition);
         }
 
         // Kiem tra input thay dan
@@ -113,29 +119,29 @@ public class PlayerGunGAM105 : MonoBehaviour
     #endregion
 
     #region Gun Actions - Hanh dong cua sung
-    private void Fire(Vector3 fireDirection)
+    private void Fire(Vector3 mousePosition) // The mousePosition parameter is now ignored, but we can leave it for now
     {
-        // Kiem tra xem da den luc ban phat tiep theo chua
         if (Time.time < nextFireTime) return;
-
         nextFireTime = Time.time + fireRate;
 
-        // Tao vien dan va thiet lap thong so
-        GameObject bulletObject = Instantiate(bulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
-        
-        BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
+        // --- FIX: Spawn the bullet with no rotation, just like the original code ---
+        GameObject bulletObject = ObjectPooler.Instance.SpawnFromPool("PlayerBullet", bulletSpawnPoint.position, Quaternion.identity);
+    
+        if (bulletObject == null) return;
+
+        // --- NO LONGER NEEDED: The bullet now handles its own direction ---
+        // BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
+        // if (bulletMovement != null)
+        // {
+        //     Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
+        //     bulletMovement.SetHuong(fireDirection);
+        // }
+
+        // --- The rest of the code remains the same ---
         WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
-
-        // Thiet lap huong di chuyen cho dan (su dung huong da duoc truyen vao)
-        if (bulletMovement != null)
-        {
-            bulletMovement.SetHuong(fireDirection);
-        }
-
-        // Thiet lap sat thuong cho dan
         if (bulletDamage != null)
         {
-            float damageToDeal = 5f; // Sat thuong mac dinh
+            float damageToDeal = 5f;
             if (GameManagerGam105.Instance != null && GameManagerGam105.Instance.instantKillMode)
             {
                 damageToDeal = 999999f;
@@ -144,19 +150,17 @@ public class PlayerGunGAM105 : MonoBehaviour
             {
                 damageToDeal = playerController.Atk;
             }
-            // Gan sat thuong vao bien public cua component WeaponDamage
             bulletDamage.damage = damageToDeal;
         }
 
-        // Phat am thanh ban
         if (gunShotAudio != null)
         {
             gunShotAudio.Play();
         }
     }
 
-    // --- Fire ghost bullet that passes through everything ---
-    private void FireGhost(Vector3 fireDirection)
+    // --- You should apply a similar simplification to FireGhost if needed ---
+    private void FireGhost(Vector3 mousePosition)
     {
         if (Time.time < nextFireTime) return;
         nextFireTime = Time.time + fireRate;
@@ -168,6 +172,8 @@ public class PlayerGunGAM105 : MonoBehaviour
         GhostBulletGam105 ghostBullet = bulletObject.GetComponent<GhostBulletGam105>();
         if (ghostBullet != null)
         {
+            // --- FIX: Calculate direction from the bullet's actual spawn point to the mouse ---
+            Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
             ghostBullet.SetHuong(fireDirection);
         }
 
