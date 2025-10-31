@@ -115,6 +115,20 @@ public class UIManager : MonoBehaviour
         if (submitNameButton != null) submitNameButton.onClick.AddListener(OnSubmitName);
     }
 
+    private void Update()
+    {
+        // Kiểm tra nếu phím Escape được nhấn
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            // Nếu settings panel tồn tại, đảo ngược trạng thái active của nó
+            if (settingsPanel != null)
+            {
+                settingsPanel.SetActive(!settingsPanel.activeSelf);
+            }
+        }
+    }
+    #endregion
+
     #region Event Handlers
     // Method để update coin counter UI
     private void UpdateSessionCoinsUI(int count)
@@ -341,8 +355,5 @@ public class UIManager : MonoBehaviour
             yield return new WaitForSeconds(flashDuration);
         }
     }
-    #endregion
-    
-    // PHAI CO DONG NAY DE DONG REGION "EVENT SUBSCRIPTIONS"
     #endregion
 }
