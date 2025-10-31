@@ -10,7 +10,7 @@ public class BulletGam105 : MonoBehaviour
 
     private Vector3 moveDirection;
 
-    //Piecring support
+    //Chức năng xuyên táo (piercing)
     [SerializeField] private bool canPierce;
     public bool CanPierce => canPierce;
 
@@ -19,34 +19,30 @@ public class BulletGam105 : MonoBehaviour
 
     private SpriteRenderer sr;
     private WeaponDamage weaponDamage;
-    private Camera mainCamera; // NEW: Cache the camera reference
 
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         weaponDamage = GetComponent<WeaponDamage>();
-        mainCamera = Camera.main; // NEW: Find the camera once
     }
 
-    // OnEnable is called when the object becomes active (including from the pool)
+    // OnEnable được gọi khi đối tượng active (bao gồm cả từ pool)
     private void OnEnable()
     {
-        // --- FIX: The bullet now calculates its own direction ---
-        if (mainCamera != null)
-        {
-            Vector3 mousePosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
-            mousePosition.z = 0; // Ensure we are working in 2D
-            moveDirection = (mousePosition - transform.position).normalized;
-        }
-
-        // Start the deactivation timer
+        // Bắt đầu timer để deactive
         StartCoroutine(DeactivateAfterTime(lifetime));
     }
 
     private void Update()
     {
-        // The movement logic remains the same
+        // Logic di chuyển
         transform.Translate(moveDirection * speed * Time.deltaTime);
+    }
+
+    // --- NEW: Restore this method so the gun can tell the bullet where to go ---
+    public void SetHuong(Vector3 direction)
+    {
+        moveDirection = direction.normalized;
     }
 
     private void OnTriggerEnter2D(Collider2D other)

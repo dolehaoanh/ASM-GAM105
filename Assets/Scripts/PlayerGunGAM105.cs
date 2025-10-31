@@ -7,7 +7,7 @@ public class PlayerGunGAM105 : MonoBehaviour
     [SerializeField] private SpriteRenderer gunSpriteRenderer;
     [SerializeField] private Transform bulletSpawnPoint;
     [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private GameObject ghostBulletPrefab; // NEW: assign in Inspector
+    [SerializeField] private GameObject ghostBulletPrefab; //assign qua Inspector
     [SerializeField] private AudioSource gunShotAudio;
 
     [Header("Gun Stats - Thong so sung")]
@@ -36,7 +36,7 @@ public class PlayerGunGAM105 : MonoBehaviour
 
         currentAmmo = maxAmmo;
 
-        // Find the main camera in the scene
+        // Tìm camera chính trong scene
         mainCamera = Camera.main;
     }
 
@@ -61,14 +61,13 @@ public class PlayerGunGAM105 : MonoBehaviour
         // Kiem tra input ban
         if (Input.GetMouseButton(0))
         {
-            // --- FIX: Pass the mouse position to the Fire method ---
+            // Truyền vị trí chuột vào phương thức Fire
             Fire(mousePosition);
         }
 
-        // --- Shoot ghost bullet when F is pressed ---
+        // Bắn đạn GhostBullet khi nhấn F
         if (Input.GetKeyDown(KeyCode.F))
         {
-            // --- FIX: Pass the mouse position to the FireGhost method ---
             FireGhost(mousePosition);
         }
 
@@ -119,25 +118,26 @@ public class PlayerGunGAM105 : MonoBehaviour
     #endregion
 
     #region Gun Actions - Hanh dong cua sung
-    private void Fire(Vector3 mousePosition) // The mousePosition parameter is now ignored, but we can leave it for now
+    private void Fire(Vector3 mousePosition)
     {
         if (Time.time < nextFireTime) return;
         nextFireTime = Time.time + fireRate;
 
-        // --- FIX: Spawn the bullet with no rotation, just like the original code ---
+        // Spawn bullet ko quan tâm đến rotation
         GameObject bulletObject = ObjectPooler.Instance.SpawnFromPool("PlayerBullet", bulletSpawnPoint.position, Quaternion.identity);
     
         if (bulletObject == null) return;
 
-        // --- NO LONGER NEEDED: The bullet now handles its own direction ---
-        // BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
-        // if (bulletMovement != null)
-        // {
-        //     Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
-        //     bulletMovement.SetHuong(fireDirection);
-        // }
+        // --- FIX: Apply the same logic as FireGhost() ---
+        BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
+        if (bulletMovement != null)
+        {
+            // Calculate the direction from the bullet's spawn point to the mouse
+            Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
+            bulletMovement.SetHuong(fireDirection);
+        }
+        // --- END FIX ---
 
-        // --- The rest of the code remains the same ---
         WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
         if (bulletDamage != null)
         {
@@ -159,20 +159,20 @@ public class PlayerGunGAM105 : MonoBehaviour
         }
     }
 
-    // --- You should apply a similar simplification to FireGhost if needed ---
+    // This method's logic is correct, so we leave it as is.
     private void FireGhost(Vector3 mousePosition)
     {
         if (Time.time < nextFireTime) return;
         nextFireTime = Time.time + fireRate;
 
-        if (ghostBulletPrefab == null) return; // Safety check
+        if (ghostBulletPrefab == null) return; // Kiểm tra null để tránh lỗi
 
         GameObject bulletObject = Instantiate(ghostBulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
 
         GhostBulletGam105 ghostBullet = bulletObject.GetComponent<GhostBulletGam105>();
         if (ghostBullet != null)
         {
-            // --- FIX: Calculate direction from the bullet's actual spawn point to the mouse ---
+            // Tính hướng bắn từ điểm spawn của đạn đến vị trí chuột
             Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
             ghostBullet.SetHuong(fireDirection);
         }
@@ -188,7 +188,7 @@ public class PlayerGunGAM105 : MonoBehaviour
         if (currentAmmo < maxAmmo)
         {
             currentAmmo = maxAmmo;
-            // Co the them am thanh hoac hieu ung UI o day
+            // GĐ2: Thêm âm thanh / hiệu ứng UI ở đây
         }
     }
 
