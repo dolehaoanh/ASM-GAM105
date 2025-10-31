@@ -38,6 +38,11 @@ public class PlayerController : MonoBehaviour
     private Animator _animator;
     public Image hpBar; // Keo tha HP Bar Image vao day
 
+    // --- MODIFIED: Chỉ cần một tham chiếu đến container vũ khí ---
+    [Header("Weapon Visuals")]
+    [Tooltip("Kéo GameObject 'WeaponsContainer' vào đây")]
+    public GameObject weaponsContainer;
+
     // --- BIEN MOI DE REFER COLLIDER ---
     private Collider2D _playerCollider;
 
@@ -145,15 +150,17 @@ public class PlayerController : MonoBehaviour
     {
         if (Dead) return;
 
-        // --- NEW: Logic để bắt đầu leo thang ---
-        // Nếu người chơi ở trong vùng thang và chưa leo, kiểm tra input để bắt đầu leo
+        // --- Logic để bắt đầu leo thang ---
         if (isInLadderZone && !isClimbing)
         {
             if (Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f)
             {
                 isClimbing = true;
-                rg.gravityScale = 0f; // Tắt trọng lực
-                rg.linearVelocity = Vector2.zero; // Dừng chuyển động hiện tại
+                rg.gravityScale = 0f; 
+                rg.linearVelocity = Vector2.zero;
+
+                // --- MODIFIED: Ẩn container vũ khí ---
+                SetWeaponsActive(false);
             }
         }
 
@@ -281,9 +288,21 @@ public class PlayerController : MonoBehaviour
     // --- NEW: Phương thức để thoát khỏi trạng thái leo ---
     private void ExitClimbingState()
     {
-        if (!isClimbing) return; // Chỉ thoát nếu đang leo
+        if (!isClimbing) return; 
         isClimbing = false;
-        rg.gravityScale = originalGravityScale; // Khôi phục trọng lực
+        rg.gravityScale = originalGravityScale; 
+
+        // --- MODIFIED: Hiện lại container vũ khí ---
+        SetWeaponsActive(true);
+    }
+
+    // --- MODIFIED: Hàm helper để bật/tắt container vũ khí ---
+    private void SetWeaponsActive(bool isActive)
+    {
+        if (weaponsContainer != null)
+        {
+            weaponsContainer.SetActive(isActive);
+        }
     }
 
     // --- Phuong thuc moi de xu ly logic cho Animation separately ---
