@@ -9,7 +9,7 @@ public class GameManagerGam105 : MonoBehaviour
     #endregion
 
     #region Events
-    // --- He thong dieu khien bang event de giam phu thuoc ---
+    // HỆ THỐNG EVENTS ĐỂ GIẢM SỰ PHỤ THUỘC GIỮA CÁC CLASS
     public static event System.Action<int> OnScoreChanged;
     // public static event System.Action<int> OnHighScoreChanged; // BỎ, tạm thời ko cần
     public static event System.Action OnPlayerDeath;
@@ -52,10 +52,6 @@ public class GameManagerGam105 : MonoBehaviour
     #endregion
 
     #region Private State
-    // --- Cac bien trang thai noi bo ---
-    // --- CÁC KEY NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO DỮ LIỆU GAME ---
-    // private const string HighScoreKey = "HighScores_JSON";
-    // private const string TotalCoinsKey = "TotalCoins";
     private const string MusicVolumeKey = "MusicVolume"; // Giữ lại cho cài đặt âm lượng
     private int _enemyKillCount;
     private bool _isPlayerDoubleSized;
@@ -120,18 +116,16 @@ public class GameManagerGam105 : MonoBehaviour
             HighScores.entries.RemoveRange(10, HighScores.entries.Count - 10);
         }
 
-        SaveData(); // Save after adding the new score
+        SaveData(); // Save data sau khi thêm high score mới
     }
 
-    // --- NEW: Method to handle collecting a coin ---
     public void AddCoin(int amount = 1)
     {
         SessionCoins += amount;
         OnSessionCoinsChanged?.Invoke(SessionCoins);
     }
 
-    // --- PHUONG THUC DE XU LY KHI ENEMY BI GIET ---
-    public void RegisterEnemyKill()
+    public void RegisterEnemyKill() // Gọi khi kẻ thù bị tiêu diệt
     {
         // Chi tang kill count va kiem tra power-up o day
         _enemyKillCount++;
@@ -195,7 +189,6 @@ public class GameManagerGam105 : MonoBehaviour
         OnPlayerDeath?.Invoke();
     }
 
-    // --- ADD THIS NEW METHOD ---
     public void SetMusicVolume(float volume)
     {
         if (backgroundMusicSource != null)
@@ -250,7 +243,6 @@ public class GameManagerGam105 : MonoBehaviour
 
     #region Data Persistence (MODIFIED)
 
-    // --- HÀM LƯU DỮ LIỆU ĐÃ ĐƯỢC SỬA ĐỔI ---
     private void SaveData()
     {
         if (StoreManager.Instance != null)
@@ -264,7 +256,6 @@ public class GameManagerGam105 : MonoBehaviour
         }
     }
 
-    // --- HÀM TẢI DỮ LIỆU ĐÃ ĐƯỢC SỬA ĐỔI ---
     private void LoadSavedData()
     {
         if (StoreManager.Instance != null)
@@ -284,7 +275,7 @@ public class GameManagerGam105 : MonoBehaviour
             HighScores = new HighScores();
         }
 
-        // --- Logic tải âm lượng vẫn giữ nguyên vì nó là cài đặt của người dùng, không phải dữ liệu game ---
+        // Logic tải âm lượng vẫn lưu vào PlayerPrefs vì là cài đặt của người dùng, không phải dữ liệu game
         if (backgroundMusicSource != null)
         {
             if (PlayerPrefs.HasKey(MusicVolumeKey))

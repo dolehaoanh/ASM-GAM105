@@ -197,15 +197,6 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    private void UpdateHighScoreUI(int newHighScore)     // Phuong thuc nay co the dung de hien thi high score tren man hinh choi chinh. PHƯƠNG THỨC NÀY KHÔNG CÒN ĐƯỢC SỬ DỤNG CHO BẢNG HIGH-SCORES, NHƯNG GIỮ LẠI CHO CÁC MỤC ĐÍCH UI KHÁC KHI CẦN
-    {
-        //Cap nhat text high score trong settings panel
-        if (settingsHighScoreText != null)
-        {
-            settingsHighScoreText.text = "Current High Score: " + newHighScore.ToString("n0");
-        }
-    }
-
     // Duoc goi khi slider thay doi gia tri
     private void OnMusicSliderChanged(float value)
     {
@@ -324,12 +315,40 @@ public class UIManager : MonoBehaviour
     public void OpenSettingsPanel()
     {
         if (settingsPanel != null)
+        {
             settingsPanel.SetActive(true);
+            
+            // --- NEW: Cập nhật high score khi mở panel ---
+            UpdateSettingsHighScore();
+        }
     }
+    
     public void CloseSettingsPanel()
     {
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
+    }
+
+    // --- NEW: Phương thức riêng để cập nhật high score trong Settings ---
+    private void UpdateSettingsHighScore()
+    {
+        if (settingsHighScoreText != null && GameManagerGam105.Instance != null)
+        {
+            // Lấy điểm cao nhất từ danh sách high scores
+            var highScores = GameManagerGam105.Instance.HighScores;
+            
+            if (highScores != null && highScores.entries.Count > 0)
+            {
+                // Điểm cao nhất sẽ là entry đầu tiên (vì đã được sắp xếp)
+                int highestScore = highScores.entries[0].score;
+                settingsHighScoreText.text = $"{highestScore:n0}";
+            }
+            else
+            {
+                // Nếu chưa có điểm nào
+                settingsHighScoreText.text = "0";
+            }
+        }
     }
     #endregion
 
