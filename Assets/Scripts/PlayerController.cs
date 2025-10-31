@@ -85,6 +85,10 @@ public class PlayerController : MonoBehaviour
     private float originalGravityScale;
     private bool isInLadderZone = false;
 
+    // --- NEW: Animator parameter hashes for performance ---
+    private static readonly int AnimIsClimbing = Animator.StringToHash("isClimbing");
+    private static readonly int AnimClimbDirection = Animator.StringToHash("climbDirection");
+
     private bool _isDoubleSized;
 
     private PlayerSword _playerSword; // Refer den script PlayerSword
@@ -159,8 +163,10 @@ public class PlayerController : MonoBehaviour
                 rg.gravityScale = 0f; 
                 rg.linearVelocity = Vector2.zero;
 
-                // --- MODIFIED: Ẩn container vũ khí ---
                 SetWeaponsActive(false);
+
+                // --- NEW: Tell the Animator to start climbing ---
+                if (_animator != null) _animator.SetBool(AnimIsClimbing, true);
             }
         }
 
@@ -273,9 +279,12 @@ public class PlayerController : MonoBehaviour
         // Cập nhật animation
         if (_animator != null)
         {
-            _animator.SetBool(AnimRun, Mathf.Abs(inputV) > 0);
-            _animator.SetFloat(AnimX, 0);
-            _animator.SetFloat(AnimY, inputV);
+            // --- MODIFIED: Control animation speed and direction ---
+            // Đặt hướng animation dựa trên input
+            // 1 = đi lên (tốc độ bình thường)
+            // -1 = đi xuống (đảo ngược animation)
+            // 0 = đứng yên (dừng animation)
+            _animator.SetFloat(AnimClimbDirection, inputV);
         }
 
         // Nếu người chơi không còn trong vùng thang, thoát chế độ leo
@@ -292,8 +301,15 @@ public class PlayerController : MonoBehaviour
         isClimbing = false;
         rg.gravityScale = originalGravityScale; 
 
-        // --- MODIFIED: Hiện lại container vũ khí ---
         SetWeaponsActive(true);
+
+        // --- NEW: Tell the Animator to stop climbing ---
+        if (_animator != null)
+        {
+            _animator.SetBool(AnimIsClimbing, false);
+            // Reset climb direction to avoid issues
+            _animator.SetFloat(AnimClimbDirection, 0);
+        }
     }
 
     // --- MODIFIED: Hàm helper để bật/tắt container vũ khí ---
