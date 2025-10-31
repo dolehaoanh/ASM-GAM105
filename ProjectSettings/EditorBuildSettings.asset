@@ -38,6 +38,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ASMGAM108/Map1.unity
     guid: de72a3ab8c6834c61a3c61adc498ae98
+  - enabled: 1
+    path: Assets/Scenes/ASMGAM108/Map2.unity
+    guid: bc964dfd85d0a4cf59b26b7a0b6707ea
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

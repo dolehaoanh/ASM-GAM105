@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class DOOR : MonoBehaviour
 {
@@ -10,6 +11,12 @@ public class DOOR : MonoBehaviour
     [SerializeField] private string openTriggerName = "Open";
     [Tooltip("Ten Trigger trong Animator de dong cua")]
     [SerializeField] private string closeTriggerName = "Close";
+
+    [Header("Scene Loading")]
+    [Tooltip("Ten cua scene se duoc load khi mo cua")]
+    [SerializeField] private string sceneToLoad = "Map2";
+    [Tooltip("Thoi gian cho truoc khi load scene moi (de animation kip chay)")]
+    [SerializeField] private float sceneLoadDelay = 1f;
 
     [Header("SFX")]
     [Tooltip("Am thanh phat khi cua mo")]
@@ -87,6 +94,8 @@ public class DOOR : MonoBehaviour
         {
             audioSource.PlayOneShot(doorOpenSFX);
         }
+        // Bat dau coroutine de load scene sau mot khoang thoi gian
+        StartCoroutine(LoadSceneAfterDelay(sceneLoadDelay));
     }
     private IEnumerator CloseDoorAfterDelay(float delay)
     {
@@ -99,5 +108,11 @@ public class DOOR : MonoBehaviour
         //Reset trang thai de co the mo lai
         isOpened = false;
         closeCoroutine = null;
+    }
+
+    private IEnumerator LoadSceneAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SceneManager.LoadScene(sceneToLoad);
     }
 }

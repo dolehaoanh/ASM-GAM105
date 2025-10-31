@@ -35,7 +35,7 @@ TagManager:
   - Enemy
   - Player
   - Collectible
-  - 
+  - Interactable
   - 
   - 
   - 
@@ -60,6 +60,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Interactable
+    uniqueID: 1625164415
     locked: 0
   - name: PlayerBullet
     uniqueID: 3182696485
