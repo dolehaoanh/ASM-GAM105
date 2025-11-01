@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.AI; // Add this for NavMeshAgent access
+using UnityEngine.AI; // Them de access NavMeshAgent
 
 public abstract class EnemyLGD : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public abstract class EnemyLGD : MonoBehaviour
     public GameObject itemDropPrefab;
     [Range(0, 1)]
     [Tooltip("Ti le roi vat pham (0-1)")]
-    public float itemDropChance = 0.22f;
+    public float itemDropChance = 0.44f;
 
     protected PlayerController player;
     

@@ -6,7 +6,7 @@ using UnityEngine.Serialization;
 public class PlayerController : MonoBehaviour
 {
     #region Animator Hashes
-    // --- Toi uu hoa Animator through luu tru ID cua cac parameter (Hoc theo JetBrain Rider ---
+    // Toi uu hoa Animator through luu tru ID cua cac parameter (Hoc theo JetBrain Rider
     public GameObject explosionPrefab; // Prefab de hien thi hieu ung no khi xoa coin
     public GameObject playerPrefab; // Prefab cua Player de spawn khi nhan Enter
     private static readonly int AnimX = Animator.StringToHash("x");
@@ -15,7 +15,7 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region Events
-    // --- Thong bao khi chi so cua Player change ---
+    // Thong bao khi chi so cua Player change (de dung cho UI va he thong khac)
     public static event System.Action<float, float> OnHealthChanged;
     public static event System.Action<float, float> OnEnergyChanged;
     public static event System.Action<float> OnAttackChanged;
@@ -24,7 +24,7 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region Singleton
-    // --- Singleton cho PlayerController ---
+    // !!! Singleton cho PlayerController !!!
     public static PlayerController Instance { get; private set; }
     #endregion
 
@@ -38,18 +38,17 @@ public class PlayerController : MonoBehaviour
     private Animator _animator;
     public Image hpBar; // Keo tha HP Bar Image vao day
 
-    // --- MODIFIED: Chỉ cần một tham chiếu đến container vũ khí ---
+    // Sửa: Chỉ cần một tham chiếu đến container chứa toàn bộ vũ khí
     [Header("Weapon Visuals")]
     [Tooltip("Kéo GameObject 'WeaponsContainer' vào đây")]
     public GameObject weaponsContainer;
 
-    // --- BIEN MOI DE REFER COLLIDER ---
     private Collider2D _playerCollider;
 
     [Header("Jump To Cursor")]
     [SerializeField] private float jumpCooldown = 0f;
     [SerializeField] private float jumpDuration = 0.5f;
-    [SerializeField] private float jumpDistance = 7f; // NEW: Fixed distance for the jump
+    [SerializeField] private float jumpDistance = 7f; // Khoang cach nhay toi diem con tro (khong doi)
     [SerializeField] private float jumpAoeRadius = 5f;
     [SerializeField] private float jumpKnockbackForce = 15f;
     [SerializeField] private float jumpStunDuration = 0.66f;
@@ -64,12 +63,11 @@ public class PlayerController : MonoBehaviour
     public float dashSpeed = 20f;
     public float dashDuration = 1f;
     public float energyRegenRate = 10f;
-    public float energyDepletionRate = 5f; // Energy lost moi second khi move
+    public float energyDepletionRate = 5f; // Energy lost mỗi dây khi di chuyển
 
-    // MOVE SPEED INCREASE MULTIPLIER
     readonly float _moveSpeedIncreaseMultiplier = 2f; // Tang toc do move khi giu Shift
 
-    // --- State Variables ---
+    // --- Các biến trạng thái ---
     public bool Dead { get; private set; }
     private float Health { get; set; }
     public float Atk { get; private set; }
@@ -79,13 +77,13 @@ public class PlayerController : MonoBehaviour
     private bool _isDashing;
     private bool _isInvincible;
 
-    // --- NEW: Ladder Climbing Variables ---
+    // --- Các biến để leo thang ---
     private bool isClimbing = false;
     private float climbSpeed;
     private float originalGravityScale;
     private bool isInLadderZone = false;
 
-    // --- NEW: Animator parameter hashes for performance ---
+    // --- Parameter hash cho animator để cải thiện hiệu năng ---
     private static readonly int AnimIsClimbing = Animator.StringToHash("isClimbing");
     private static readonly int AnimClimbDirection = Animator.StringToHash("climbDirection");
 
@@ -106,12 +104,12 @@ public class PlayerController : MonoBehaviour
         {
             Instance = this;
         }
-        // Do NOT destroy this if another instance exists (allow multiple players)
+        // Không destroy nếu đã có instance khác (để cho phép nhân bản)
 
-        // --- Tim script PlayerSword trong object con ---
+        // Tim script PlayerSword trong object con
         _playerSword = GetComponentInChildren<PlayerSword>();
 
-        // --- NEW: Lưu lại gravity scale ban đầu ---
+        // Lưu lại gravity scale ban đầu
         originalGravityScale = GetComponent<Rigidbody2D>().gravityScale;
     }
 
@@ -136,7 +134,7 @@ public class PlayerController : MonoBehaviour
 
         _currentEnergy = maxEnergy;
 
-        // --- KHOI TAO CAC GIA TRI BAN DAU ---
+        // KHOI TAO CAC GIA TRI BAN DAU
         UpdateAllStatsUI();
         UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO SWORD CO DAMAGE CHINH XAC
     }
@@ -154,7 +152,7 @@ public class PlayerController : MonoBehaviour
     {
         if (Dead) return;
 
-        // --- Logic để bắt đầu leo thang ---
+        // Logic để bắt đầu leo thang
         if (isInLadderZone && !isClimbing)
         {
             if (Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f)
@@ -165,23 +163,22 @@ public class PlayerController : MonoBehaviour
 
                 SetWeaponsActive(false);
 
-                // --- NEW: Tell the Animator to start climbing ---
                 if (_animator != null) _animator.SetBool(AnimIsClimbing, true);
             }
         }
 
-        // --- MODIFIED: Tách biệt logic di chuyển ---
+        // Tách biệt logic di chuyển khi leo thang và bình thường
         if (isClimbing)
         {
             HandleClimbing();
-            // Khi đang leo, không thực hiện các hành động khác như di chuyển ngang, nhảy, dash
+            // Khi đang leo, không thực hiện các hành động khác như di chuyển ngang, nhảy, dash ...
             return; 
         }
         
-        // --- Logic di chuyển và hành động bình thường ---
+        // Logic di chuyển và hành động bình thường
         HandleNormalMovementAndActions();
 
-        // --- Các logic debug hoặc chức năng đặc biệt khác ---
+        // Các logic debug / chức năng đặc biệt khác
         if (Input.GetKeyDown(KeyCode.Z))
         {
             if (!_isDoubleSized)
@@ -200,7 +197,7 @@ public class PlayerController : MonoBehaviour
         {
             foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
             {
-                // Case-insensitive check for coin objects
+                // Case-insensitive (hoa thường đều đc)
                 if (obj.name.ToLower().StartsWith("coin"))
                 {
                     if (explosionPrefab != null)
@@ -214,12 +211,12 @@ public class PlayerController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Return))
         {
-            // Instantiate a copy of the player prefab at current position + (1,0,0)
+            // Tạo 1 copy của player prefab tại vị trí hiện tại + (1,0,0)
             if (playerPrefab != null)
             {
-                Vector3 spawnPos = transform.position + Vector3.right; // Offset to avoid overlap
+                Vector3 spawnPos = transform.position + Vector3.right; // Offset để tránh chồng lên nhau
                 GameObject newPlayer = Instantiate(playerPrefab, spawnPos, transform.rotation);
-                newPlayer.SetActive(true); // Ensure the new player is active
+                newPlayer.SetActive(true); // Đảm bảo object (player) mới được kích hoạt
                 Debug.Log("Player copy instantiated at: " + newPlayer.transform.position);
             }
             else
@@ -229,24 +226,24 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- NEW: Gộp logic di chuyển và hành động bình thường vào một hàm ---
+    // Gộp logic di chuyển và hành động bình thường vào một hàm
     private void HandleNormalMovementAndActions()
     {
-        // --- NEW: Jump To Cursor ---
+        // Jump đến hướng trỏ chuột
         if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
         {
             StartCoroutine(JumpToMouseCoroutine());
         }
 
-        // --- Input ---
+        // Input
         float inputH = Input.GetAxisRaw("Horizontal");
         float inputV = Input.GetAxisRaw("Vertical");
         Vector2 direction = new Vector2(inputH, inputV).normalized;
 
-        // --- Animation ---
+        // Animation
         UpdateAnimation(direction, inputH, inputV);
 
-        // --- Movement ---
+        // Movement
         bool isSprinting = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && _currentEnergy > 0;
         float currentSpeed = isSprinting ? _speed * _moveSpeedIncreaseMultiplier : _speed;
 
@@ -259,17 +256,17 @@ public class PlayerController : MonoBehaviour
             rg.linearVelocity = Vector2.zero;
         }
 
-        // --- Dash Trigger on button Q down ---
+        // Dash Trigger bằng phím Q
         if (Input.GetKeyDown(KeyCode.Q) && _currentEnergy >= dashCost && !_isDashing)
         {
             StartCoroutine(DashCoroutine(direction));
         }
 
-        // --- Energy Regen/Depletion ---
+        // Tăng giảm năng lượng khi di chuyển hoặc đứng yên
         EnergyCalc(direction);
     }
 
-    // --- NEW: Phương thức xử lý khi đang leo thang ---
+    // Phương thức xử lý khi đang leo thang
     private void HandleClimbing()
     {
         // Chỉ cho phép di chuyển lên/xuống
@@ -279,7 +276,6 @@ public class PlayerController : MonoBehaviour
         // Cập nhật animation
         if (_animator != null)
         {
-            // --- MODIFIED: Control animation speed and direction ---
             // Đặt hướng animation dựa trên input
             // 1 = đi lên (tốc độ bình thường)
             // -1 = đi xuống (đảo ngược animation)
@@ -294,7 +290,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- NEW: Phương thức để thoát khỏi trạng thái leo ---
+    // Phương thức để thoát khỏi trạng thái leo
     private void ExitClimbingState()
     {
         if (!isClimbing) return; 
@@ -303,16 +299,16 @@ public class PlayerController : MonoBehaviour
 
         SetWeaponsActive(true);
 
-        // --- NEW: Tell the Animator to stop climbing ---
+        // Báo Animator ngừng leo
         if (_animator != null)
         {
             _animator.SetBool(AnimIsClimbing, false);
-            // Reset climb direction to avoid issues
+            // Reset hướng leo để tránh bug
             _animator.SetFloat(AnimClimbDirection, 0);
         }
     }
 
-    // --- MODIFIED: Hàm helper để bật/tắt container vũ khí ---
+    // Hàm helper để bật/tắt container vũ khí
     private void SetWeaponsActive(bool isActive)
     {
         if (weaponsContainer != null)
@@ -321,15 +317,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- Phuong thuc moi de xu ly logic cho Animation separately ---
+    //Phuong thuc moi de xu ly riêng rẽ logic cho Animation
     private void UpdateAnimation(Vector2 direction, float inputH, float inputV)
     {
         if (_animator == null) return;
 
-        // FIX: Neu dang dash, will not update animation de giu nguyen trang thai huong dash.
+        // Neu dang dash, will not update animation (de giu nguyen trang thai huong dash)
         if (_isDashing) return;
 
-        // Neu player dang move (va not dash)
+        // Neu player dang move (va ko dash)
         if (direction.magnitude > 0)
         {
             _animator.SetBool(AnimRun, true);
@@ -360,7 +356,7 @@ public class PlayerController : MonoBehaviour
 
         UpdateHpBar();
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth); // THONG BAO HEALTH MOI
-        OnDefenseChanged?.Invoke(_defense); // --- Thong bao chi so Def moi ---
+        OnDefenseChanged?.Invoke(_defense); // Thong bao chi so Def moi
 
         if (Health <= 0f)
         {
@@ -370,16 +366,16 @@ public class PlayerController : MonoBehaviour
     }
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // --- NEW: Xử lý khi vào vùng Ladder ---
+        // Xử lý khi vào vùng Ladder
         if (other.TryGetComponent<Ladder>(out Ladder ladder))
         {
             isInLadderZone = true;
             climbSpeed = ladder.climbSpeed;
         }
-        // --- MODIFIED: Thêm điều kiện !isClimbing cho Hazard ---
+        // Thêm điều kiện !isClimbing cho Hazard
         else if (other.CompareTag("Hazard"))
         {
-            // CHỈ chết nếu KHÔNG đang leo thang
+            // CHỈ chết nếu đang KHÔNG leo thang
             if (!isClimbing && !Dead)
             {
                 PlayerDie();
@@ -387,7 +383,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- NEW: Thêm phương thức OnTriggerExit2D ---
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.GetComponent<Ladder>() != null)
@@ -401,7 +396,7 @@ public class PlayerController : MonoBehaviour
     {
         Dead = true;
         rg.linearVelocity = Vector2.zero;
-        // --- Thong bao cho GameManager rang Player da chet ---
+        // Thong bao cho GameManager Player da chet
         GameManagerGam105.Instance.HandlePlayerDeath();
         StartCoroutine(DelayForDead());
     }
@@ -414,7 +409,7 @@ public class PlayerController : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    // --- Cac phuong thuc Public de GameManager goi ---
+    // Cac phuong thuc Public de GameManager goi
     public void IncreaseAttackByPercent(float percent)
     {
         Atk *= 1f + percent / 100f;
@@ -424,15 +419,14 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateSwordDamage()
     {
-        // PlayerController khong can biet chi tiet ve WeaponDamage.
-        // No ra lenh cho PlayerSword tu cap nhat, truyen vao chi so ATK hien tai.
+        // PlayerController khong can biet chi tiet ve WeaponDamage, no ra lenh cho PlayerSword tu cap nhat, truyen vao chi so ATK hien tai.
         if (_playerSword)
         {
             _playerSword.UpdateDamage(this.Atk);
         }
     }
 
-    // --- HAM DEBUG PLAYER'S HP TU EDITOR ---
+    // HAM DEBUG PLAYER'S HP TU EDITOR
 #if UNITY_EDITOR
     public void Debug_SetHealth(float value)
     {
@@ -447,11 +441,11 @@ public class PlayerController : MonoBehaviour
         Debug.Log($"DEBUG: Player health set to {value}.");
     }
 
-    // --- NEW: Debug function to instantly kill the player ---
+    // Chuwng nang debug de giet Player ngay lap tuc
     [ContextMenu("Debug: Kill Player")]
     public void Debug_KillPlayer()
     {
-        PlayerDie(); // Gọi hàm PlayerDie để xử lý chết ngay lập tức
+        PlayerDie();
     }
 #endif
 
@@ -461,14 +455,14 @@ public class PlayerController : MonoBehaviour
         Debug.Log($"Player .localscale set thanh: {multiplier}.");
     }
 
-    // --- HAM MOI DE CAC SCRIPT KHAC CO THE SET TRANG THAI BAT TU ---
+    // HAM MOI DE CAC SCRIPT KHAC CO THE SET TRANG THAI BAT TU
     public void SetInvincibility(bool state)
     {
         _isInvincible = state;
         Debug.Log("Player invincibility duoc set thanh: " + state);
     }
 
-    // --- Phuong thuc public moi de NPC co the goi ---
+    // Phuong thuc de NPC co the hoi mau full
     public void HealToFull()
     {
         if (Dead) return; // Khong the hoi mau neu da chet
@@ -482,7 +476,7 @@ public class PlayerController : MonoBehaviour
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth); // THONG BAO HEALTH MOI SAU KHI HOI MAU
     }
 
-    // --- HAM HEAL DAN DAN - GOI TU SCRIPT KHAC DUOC ---
+    // HAM HEAL DAN DAN - GOI TU SCRIPT KHAC DUOC
     public void Heal(float amount)
     {
         if (Dead) return; // Khong the hoi mau neu da chet
@@ -504,7 +498,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // FIX: Ham EnergyCalc duoc viet lai hoan toan de xu ly ca viec tieu hao va hoi phuc
+    // Ham EnergyCalc - xu ly ca viec tieu hao va hoi phuc nang luong
     private void EnergyCalc(Vector2 moveDirection)
     {
         if (_isDashing) return; // Neu dang dash thi khong lam gi ca
@@ -529,7 +523,7 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator DashCoroutine(Vector2 dashDirection)
     {
-        // FIX: Xu ly truong hop dash khi dang dung yen
+        // Xu ly truong hop dash khi dang dung yen
         if (dashDirection == Vector2.zero)
         {
             // Lay huong di chuyen cuoi cùng tu animator
@@ -543,9 +537,9 @@ public class PlayerController : MonoBehaviour
 
         _isDashing = true;
         _isInvincible = true;
-        _playerCollider.isTrigger = true; // FIX: Chuyen collider thanh Trigger
+        _playerCollider.isTrigger = true; // Chuyen collider thanh Trigger
 
-        // Freeze animation để tạo "sliding" effect ---
+        // Freeze animation để tạo cảm giác "sliding"
         if (_animator != null) _animator.speed = 0;
 
         _currentEnergy -= dashCost;
@@ -559,7 +553,7 @@ public class PlayerController : MonoBehaviour
         _isInvincible = false;
         _playerCollider.isTrigger = false; // Tra collider ve trang thai binh thuong
 
-        // Unfreeze animation về playback bình thường ---
+        // Unfreeze animation về playback bình thường
         if (_animator != null) _animator.speed = 1;
     }
 
@@ -571,14 +565,12 @@ public class PlayerController : MonoBehaviour
 
         Vector3 startPos = transform.position;
 
-        // --- MODIFIED: Calculate target position based on direction and fixed distance ---
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mousePos.z = 0; // Ensure we are on the 2D plane
+        mousePos.z = 0; // Đảm bảo z = 0 cho 2D
         Vector3 direction = (mousePos - startPos).normalized;
         Vector3 targetPos = startPos + direction * jumpDistance;
-        // --- END MODIFICATION ---
 
-        Vector3 originalScale = Vector3.one; // Assuming original scale is 1,1,1
+        Vector3 originalScale = Vector3.one; // Coi scale ban đầu là 1,1,1
 
         float elapsedTime = 0f;
         while (elapsedTime < jumpDuration)
@@ -586,26 +578,26 @@ public class PlayerController : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float progress = elapsedTime / jumpDuration;
 
-            // Move player towards target
+            // Di chuyển player về phía đích
             transform.position = Vector3.Lerp(startPos, targetPos, progress);
 
-            // Scale player using the animation curve
+            // Thay đổi kich thước player dựa trên curve
             float scaleMultiplier = jumpScaleCurve.Evaluate(progress) * (jumpMaxScale - 1f) + 1f;
             transform.localScale = originalScale * scaleMultiplier;
 
             yield return null;
         }
 
-        // Ensure final position and scale are correct
+        // Đảm bảo vị trí và kích thước cuối cùng là chính xác
         transform.position = targetPos;
         transform.localScale = originalScale;
         _isInvincible = false;
 
-        // Apply landing effects
+        // Apply hiệu ứng khi tiếp đất
         ApplyLandingAoE();
     }
 
-    // --- NEW: Method to apply AoE effects on landing ---
+    // Hiệu ứng AOE khi tiếp đất
     private void ApplyLandingAoE()
     {
         Collider2D[] hitColliders = Physics2D.OverlapCircleAll(transform.position, jumpAoeRadius);
@@ -614,10 +606,10 @@ public class PlayerController : MonoBehaviour
             EnemyLGD enemy = hitCollider.GetComponent<EnemyLGD>();
             if (enemy != null)
             {
-                // Apply Stun
+                // Stun quái
                 enemy.ApplyStun(jumpStunDuration);
 
-                // Apply Knockback
+                // Knockback quái
                 Vector2 knockbackDir = (enemy.transform.position - transform.position).normalized;
                 enemy.TakeDamage(0, jumpKnockbackForce, knockbackDir);
             }
