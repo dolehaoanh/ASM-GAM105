@@ -142,11 +142,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5aaf416a2493426392fd05f08c19397, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 5
+  speed: 10
   lifetime: 3
   canPierce: 0
   normalSprite: {fileID: -7264720045266005367, guid: fc608b995d0ca41a1b955f428a9fbc7a, type: 3}
   piercingSprite: {fileID: 8637800630277047487, guid: af9576197cb0e45a0a7a0505b17827a2, type: 3}
+  rotationOffset: -90
 --- !u!50 &-1181818944721118402
 Rigidbody2D:
   serializedVersion: 5

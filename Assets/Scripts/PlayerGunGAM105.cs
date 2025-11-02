@@ -11,8 +11,9 @@ public class PlayerGunGAM105 : MonoBehaviour
     [SerializeField] private AudioSource gunShotAudio;
 
     [Header("Gun Stats - Thong so sung")]
-    [SerializeField] private float fireRate = 0.15f;
+    [SerializeField] private float fireRate = 0.55f;
     [SerializeField] private int maxAmmo = 30;
+    [SerializeField] private float minFireRate = float.Epsilon; // Gia tri fire rate toi thieu
 
     [Header("Gun Visuals - Hinh anh sung")]
     [SerializeField] private Sprite[] gunSprites;
@@ -82,6 +83,16 @@ public class PlayerGunGAM105 : MonoBehaviour
         {
             ChangeGunSprite();
         }
+    }
+
+    // --- PHUONG THUC MOI DE TANG TOC DO BAN ---
+    public void ApplyFireRateMultiplier(float multiplier)
+    {
+        // Nhan fire rate voi he so de giam theo cap so nhan
+        fireRate *= multiplier;
+        // Dam bao fireRate khong giam xuong duoi muc toi thieu
+        fireRate = Mathf.Max(fireRate, minFireRate);
+        Debug.Log("Fire rate tăng thành: " + fireRate);
     }
 
     private void HandleAiming(Vector3 aimDirection)

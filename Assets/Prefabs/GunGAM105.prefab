@@ -173,8 +173,9 @@ MonoBehaviour:
   bulletPrefab: {fileID: 1677022463607694991, guid: eea6f0d8e185a447387d188a8c55ee21, type: 3}
   ghostBulletPrefab: {fileID: 2551486492630048778, guid: 60c297ae5086f43048f9107cea6c9574, type: 3}
   gunShotAudio: {fileID: 0}
-  fireRate: 0.15
+  fireRate: 0.5
   maxAmmo: 30
+  minFireRate: 1e-41
   gunSprites:
   - {fileID: 21300000, guid: 1440c1f0701f0473e90f284b324da284, type: 3}
   - {fileID: 21300000, guid: e3ec1127cf2ed4939bd7cbe4b44ec944, type: 3}

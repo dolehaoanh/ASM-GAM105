@@ -90,6 +90,8 @@ public class PlayerController : MonoBehaviour
     private bool _isDoubleSized;
 
     private PlayerSword _playerSword; // Refer den script PlayerSword
+    private PlayerGunGAM105 _playerGun; // Refer den script PlayerGun
+    private PlayerBow _playerBow; // Refer den script PlayerBow
 
     // Để dùng cho hiệu ứng nhấp nháy khi nhận sát thương
     private Color originalColor;
@@ -108,6 +110,8 @@ public class PlayerController : MonoBehaviour
 
         // Tim script PlayerSword trong object con
         _playerSword = GetComponentInChildren<PlayerSword>();
+        _playerGun = GetComponentInChildren<PlayerGunGAM105>();
+        _playerBow = GetComponentInChildren<PlayerBow>();
 
         // Lưu lại gravity scale ban đầu
         originalGravityScale = GetComponent<Rigidbody2D>().gravityScale;
@@ -195,17 +199,13 @@ public class PlayerController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.R))
         {
-            foreach (GameObject obj in FindObjectsByType<GameObject>(FindObjectsSortMode.None))
+            foreach (CoinPickup coin in FindObjectsByType<CoinPickup>(FindObjectsSortMode.None))
             {
-                // Case-insensitive (hoa thường đều đc)
-                if (obj.name.ToLower().StartsWith("coin"))
+                if (explosionPrefab != null)
                 {
-                    if (explosionPrefab != null)
-                    {
-                        Instantiate(explosionPrefab, obj.transform.position, Quaternion.identity);
-                    }
-                    Destroy(obj);
+                    Instantiate(explosionPrefab, coin.transform.position, Quaternion.identity);
                 }
+                Destroy(coin.gameObject);
             }
         }
 
@@ -415,6 +415,18 @@ public class PlayerController : MonoBehaviour
         Atk *= 1f + percent / 100f;
         OnAttackChanged?.Invoke(Atk);
         UpdateSwordDamage(); // GOI MOI KHI ATK CHANGE
+    }
+
+    public void ApplyFireRateMultiplier(float multiplier)
+    {
+        if (_playerGun != null)
+        {
+            _playerGun.ApplyFireRateMultiplier(multiplier);
+        }
+        if (_playerBow != null)
+        {
+            _playerBow.ApplyFireRateMultiplier(multiplier);
+        }
     }
 
     private void UpdateSwordDamage()

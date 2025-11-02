@@ -10,6 +10,7 @@ public class PlayerBow : MonoBehaviour
     [Header("Weapon Stats")]
     [SerializeField] private float fireRate = 0.8f; // Cung ban cham hon sung
     [SerializeField] private float knockbackForce = 10f; // Luc day lui cua mui ten
+    [SerializeField] private float minFireRate = float.Epsilon; // Gia tri fire rate toi thieu
 
     private float nextFireTime = 0f;
     private PlayerController playerController;
@@ -33,6 +34,15 @@ public class PlayerBow : MonoBehaviour
         Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         Vector3 aimDirection = (mousePosition - transform.position).normalized;
         transform.rotation = Quaternion.LookRotation(Vector3.forward, aimDirection);
+    }
+
+    public void ApplyFireRateMultiplier(float multiplier)
+    {
+        // Nhan fire rate voi he so de giam theo cap so nhan
+        fireRate *= multiplier;
+        // Dam bao fireRate khong giam xuong duoi muc toi thieu
+        fireRate = Mathf.Max(fireRate, minFireRate);
+        Debug.Log("Bow fire rate updated to: " + fireRate);
     }
 
     void Fire()

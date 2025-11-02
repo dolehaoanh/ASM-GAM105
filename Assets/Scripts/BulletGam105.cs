@@ -4,7 +4,7 @@ using System.Collections;
 public class BulletGam105 : MonoBehaviour
 {
     [Tooltip("Toc do di chuyen cua dan.")]
-    [SerializeField] private float speed = 25f;
+    [SerializeField] private float speed = 10f;
     [Tooltip("Thoi gian ton tai (giay).")]
     [SerializeField] private float lifetime = 3f;
 

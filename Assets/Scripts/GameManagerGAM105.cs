@@ -32,6 +32,8 @@ public class GameManagerGam105 : MonoBehaviour
     [Header("Game Balance & Settings")]
     [SerializeField] private int killsForAtkUp = 2;
     [SerializeField] private float playerAtkIncreasePercent = 1f;
+    [Tooltip("Moi khi giet quai, fire rate se duoc nhan voi gia tri nay (vi du: 0.999). Gia tri cang nho, toc do ban tang cang nhanh.")]
+    [SerializeField] private float fireRateMultiplierPerKill = 0.98f;
     [SerializeField] private int killsForSizeUp = 33;
     [SerializeField] private float playerSizeUpDuration = 5f;
     [SerializeField] private float dangerWarningDuration = 3f;
@@ -134,6 +136,9 @@ public class GameManagerGam105 : MonoBehaviour
 
     private void HandlePlayerPowerUps()
     {
+        // Logic tang toc do ban (moi khi giet quai)
+        PlayerController.Instance?.ApplyFireRateMultiplier(fireRateMultiplierPerKill);
+
         // Logic tang tan cong
         if (_enemyKillCount > 0 && _enemyKillCount % killsForAtkUp == 0)
         {
