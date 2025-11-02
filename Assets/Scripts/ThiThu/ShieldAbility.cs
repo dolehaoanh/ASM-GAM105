@@ -4,21 +4,19 @@ using System.Collections;
 public class ShieldAbility : MonoBehaviour
 {
     [Header("Settings")]
-    [Tooltip("Activation key")]
     [SerializeField] private KeyCode activationKey = KeyCode.T;
     [SerializeField] private float shieldDuration = 2f;
+    [SerializeField] private float shieldCooldown = 5f;
 
     [Header("Component References")]
-    [Tooltip("visual GameObject - assign in Inspector")]
     [SerializeField] private GameObject shieldVisual;
 
     // Private state variables
     private PlayerController playerController;
     private bool isAbilityActive = false;
-
+    private float lastActivationTime = -99f; 
     private void Start()
     {
-        // Get a reference to the PlayerController to set invincibility
         playerController = GetComponent<PlayerController>();
 
         // Dam bao shield tat khi bat dau game
@@ -30,8 +28,7 @@ public class ShieldAbility : MonoBehaviour
 
     private void Update()
     {
-        // 1.Check for input 2. ensure ability isn't already running
-        if (Input.GetKeyDown(activationKey) && !isAbilityActive)
+        if (Input.GetKeyDown(activationKey) && !isAbilityActive && Time.time >= lastActivationTime + shieldCooldown)
         {
             StartCoroutine(ActivateShield());
         }
@@ -39,15 +36,13 @@ public class ShieldAbility : MonoBehaviour
 
     private IEnumerator ActivateShield()
     {
-        // Ability activated
         isAbilityActive = true;
+        lastActivationTime = Time.time;
         if (playerController != null) playerController.SetInvincibility(true);
         if (shieldVisual != null) shieldVisual.SetActive(true);
 
-        // Wait duration
         yield return new WaitForSeconds(shieldDuration);
 
-        // End of Ability
         if (shieldVisual != null) shieldVisual.SetActive(false);
         if (playerController != null) playerController.SetInvincibility(false);
         isAbilityActive = false;

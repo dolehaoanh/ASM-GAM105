@@ -15,6 +15,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI score_Text;
     [SerializeField] private TextMeshProUGUI speed_Text;
     [SerializeField] private TextMeshProUGUI sessionCoinsText; // Text để hiển thị số coin trong phiên chơi hiện tại
+    [SerializeField] private TextMeshProUGUI countdownText; // Text cho dong ho dem nguoc
     [SerializeField] private Image energyBar;
 
     [Header("Settings Panel")]
@@ -30,7 +31,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI highScore__Board_Score;
     [SerializeField] private GameObject nameEntryPanel; // Panel để nhập tên
     [SerializeField] private TMP_InputField nameInputField; // Input field để nhập tên
-    [SerializeField] private Button submitNameButton; // Button để nhập tên
+    [SerializeField] private Button submitNameButton;
     [SerializeField] private GameObject scoreListPanel; // Panel hiển thị danh sách điểm
     [SerializeField] private Transform scoreListContainer; // Parent cho các mục điểm
     [SerializeField] private GameObject scoreEntryPrefab; // Prefab cho một dòng điểm
@@ -66,7 +67,9 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
         GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // 'Subscribe' to coin event
         GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
+        GameManagerGam105.OnTimeChanged += UpdateCountdownUI; // Dang ky lang nghe su kien thoi gian
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
+        if (nameInputField != null) nameInputField.onValueChanged.AddListener(OnNameInputValueChanged);
 
         // Listen to PlayerController
         PlayerController.OnHealthChanged += UpdateHealthUI;
@@ -88,7 +91,9 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
         GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // 'Unsubscribe' khỏi coin event
         GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
+        GameManagerGam105.OnTimeChanged -= UpdateCountdownUI; // Huy dang ky
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
+        if (nameInputField != null) nameInputField.onValueChanged.RemoveListener(OnNameInputValueChanged);
 
         // Huy lang nghe PlayerController
         PlayerController.OnHealthChanged -= UpdateHealthUI;
@@ -112,7 +117,12 @@ public class UIManager : MonoBehaviour
         UpdateWeaponIcon(false);
 
         // Thêm listener cho nút submit
-        if (submitNameButton != null) submitNameButton.onClick.AddListener(OnSubmitName);
+        if (submitNameButton != null)
+        {
+            submitNameButton.onClick.AddListener(OnSubmitName);
+            // Disable button initially
+            submitNameButton.interactable = false;
+        }
     }
 
     private void Update()
@@ -130,6 +140,20 @@ public class UIManager : MonoBehaviour
     #endregion
 
     #region Event Handlers
+    // Phuong thuc moi de cap nhat dong ho
+    private void UpdateCountdownUI(float timeRemaining)
+    {
+        if (countdownText != null)
+        {
+            if (timeRemaining < 0) timeRemaining = 0;
+
+            // Dinh dang thoi gian thanh "phut:giay"
+            int minutes = Mathf.FloorToInt(timeRemaining / 60);
+            int seconds = Mathf.FloorToInt(timeRemaining % 60);
+            countdownText.text = $"{minutes:00}:{seconds:00}";
+        }
+    }
+
     // Method để update coin counter UI
     private void UpdateSessionCoinsUI(int count)
     {
@@ -248,16 +272,26 @@ public class UIManager : MonoBehaviour
         // Cập nhật tiêu đề và hiển thị điểm số
         highScore__Board_Title.text = "Game Over";
         highScore__Board_Score.text = GameManagerGam105.Instance.Score.ToString("n0");
+
+        // Reset and disable submit button
+        if (submitNameButton != null)
+        {
+            submitNameButton.interactable = false;
+        }
+        if (nameInputField != null)
+        {
+            nameInputField.text = "";
+        }
     }
 
     // Được gọi bởi nút "Submit" trong bảng nhập tên
     private void OnSubmitName()
     {
         string playerName = nameInputField.text;
-        // Sử dụng tên mặc định nếu trường nhập liệu trống
+        // Prevent submitting if the name is empty or just whitespace
         if (string.IsNullOrWhiteSpace(playerName))
         {
-            playerName = "Player";
+            return;
         }
 
         // Thêm điểm số vào phần quản lý điểm
@@ -289,6 +323,15 @@ public class UIManager : MonoBehaviour
             texts[0].text = $"{i + 1}.";
             texts[1].text = highScores.entries[i].name;
             texts[2].text = highScores.entries[i].score.ToString("n0");
+        }
+    }
+
+    // NEW: Called when the name input field value changes
+    private void OnNameInputValueChanged(string newName)
+    {
+        if (submitNameButton != null)
+        {
+            submitNameButton.interactable = !string.IsNullOrWhiteSpace(newName);
         }
     }
     #endregion

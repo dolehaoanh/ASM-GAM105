@@ -16,6 +16,7 @@ public class GameManagerGam105 : MonoBehaviour
     public static event System.Action<bool> OnDangerZoneStatusChanged;
     public static event System.Action<int> OnSessionCoinsChanged; // Event cho coin UI
     public static event System.Action<float> OnMusicVolumeChanged;
+    public static event System.Action<float> OnTimeChanged; // Event cho dong ho dem nguoc
     #endregion
 
     #region Inspector Fields
@@ -29,6 +30,9 @@ public class GameManagerGam105 : MonoBehaviour
     [SerializeField] private AudioSource backgroundMusicSource;
     [SerializeField] private GameObject dangerWarningUIGameObject;
 
+    [Header("Game Timer")]
+    [SerializeField] private float gameDuration = 180f; // 3 phut
+
     [Header("Game Balance & Settings")]
     [SerializeField] private int killsForAtkUp = 2;
     [SerializeField] private float playerAtkIncreasePercent = 1f;
@@ -36,6 +40,8 @@ public class GameManagerGam105 : MonoBehaviour
     [SerializeField] private float fireRateMultiplierPerKill = 0.98f;
     [SerializeField] private int killsForSizeUp = 33;
     [SerializeField] private float playerSizeUpDuration = 5f;
+    [SerializeField] private int killsForHealZone = 6;
+    [SerializeField] private GameObject healZonePrefab;
     [SerializeField] private float dangerWarningDuration = 3f;
     [SerializeField] private float dangerFlashInterval = 0.2f;
 
@@ -51,6 +57,7 @@ public class GameManagerGam105 : MonoBehaviour
     public int SessionCoins { get; private set; }
     public int TotalCoins { get; private set; }
     public int GameLevel { get; private set; } = 1;
+    public float TimeRemaining { get; private set; }
     #endregion
 
     #region Private State
@@ -82,12 +89,28 @@ public class GameManagerGam105 : MonoBehaviour
         Score = 0;
         SessionCoins = 0;
         _enemyKillCount = 0;
+        TimeRemaining = gameDuration;
 
         // Cập nhật UI cho đầu game
         OnScoreChanged?.Invoke(Score);
         OnSessionCoinsChanged?.Invoke(SessionCoins);
+        OnTimeChanged?.Invoke(TimeRemaining);
 
         if (backgroundMusicSource != null) OnMusicVolumeChanged?.Invoke(backgroundMusicSource.volume);
+    }
+
+    private void Update()
+    {
+        if (TimeRemaining > 0)
+        {
+            TimeRemaining -= Time.deltaTime;
+            OnTimeChanged?.Invoke(TimeRemaining);
+        }
+        else
+        {
+            TimeRemaining = 0;
+            // Them logic khi het gio o day (vi du: ket thuc game)
+        }
     }
 
     private void OnApplicationQuit()
@@ -143,6 +166,15 @@ public class GameManagerGam105 : MonoBehaviour
         if (_enemyKillCount > 0 && _enemyKillCount % killsForAtkUp == 0)
         {
             PlayerController.Instance?.IncreaseAttackByPercent(playerAtkIncreasePercent);
+        }
+
+        // Logic spawn Heal Zone
+        if (_enemyKillCount > 0 && _enemyKillCount % killsForHealZone == 0)
+        {
+            if (healZonePrefab != null && PlayerController.Instance != null)
+            {
+                Instantiate(healZonePrefab, PlayerController.Instance.transform.position, Quaternion.identity);
+            }
         }
 
         // Logic tang kich thuoc

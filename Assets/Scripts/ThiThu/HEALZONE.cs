@@ -5,9 +5,16 @@ public class HEALZONE : MonoBehaviour
 {
     [Tooltip("Luong mau hoi phuc moi giay.")]
     [SerializeField] private float healingRate = 50f;
+    [Tooltip("Thoi gian ton tai cua vung hoi mau (giay).")]
+    [SerializeField] private float lifetime = 2f;
 
     private PlayerController playerInZone = null;
     private Coroutine healingCoroutine = null;
+
+    private void Start()
+    {
+        Destroy(gameObject, lifetime);
+    }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
