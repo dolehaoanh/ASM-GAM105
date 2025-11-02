@@ -3,12 +3,12 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class PiercingPickup : MonoBehaviour
 {
-    [Tooltip("How long the piercing effect lasts. Set to 0 for permanent until something disables it.")]
+    [Tooltip("Thời gian buff, 0 = vô tận")]
     public float durationSeconds;
 
     private void Reset()
     {
-        // Ensure it acts as a trigger
+        // Đảm bảo tương tác dạng Trigger
         var col = GetComponent<Collider2D>();
         if (col) col.isTrigger = true;
     }
@@ -19,14 +19,14 @@ public class PiercingPickup : MonoBehaviour
 
         if (PiercingPowerManager.Instance == null)
         {
-            Debug.LogWarning("PiercingPowerManager not found in scene. Add one to any GameObject.");
+            Debug.LogWarning("Không tìm thấy PiercingPowerManager trong scene! (thêm vào GO bất kỳ để fix)");
         }
         else
         {
             PiercingPowerManager.Instance.Enable(durationSeconds);
         }
 
-        // Optional: play a VFX/SFX here
+        // THÊM: chạy VFX/SFX ở dưới đây
 
         Destroy(gameObject);
     }

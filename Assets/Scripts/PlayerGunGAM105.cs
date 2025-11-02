@@ -128,17 +128,32 @@ public class PlayerGunGAM105 : MonoBehaviour
     
         if (bulletObject == null) return;
 
-        // --- FIX: Apply the same logic as FireGhost() ---
+        // Cùng logic với đạn Ghost
         BulletGam105 bulletMovement = bulletObject.GetComponent<BulletGam105>();
+        WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
+
+        // Kiem tra va kich hoat che do dan xuyen thau
+        if (PiercingPowerManager.Instance != null && PiercingPowerManager.Instance.IsActive)
+        {
+            // Bao cho bullet biet no la dan xuyen (de doi mau)
+            if (bulletMovement != null) bulletMovement.SetPiercing(true);
+            // Khong pha huy dan khi va cham (de xuyen qua)
+            if (bulletDamage != null) bulletDamage.destroyOnHit = false;
+        }
+        else
+        {
+            // Dat lai trang thai mac dinh neu khong co power-up
+            if (bulletMovement != null) bulletMovement.SetPiercing(false);
+            if (bulletDamage != null) bulletDamage.destroyOnHit = true;
+        }
+
         if (bulletMovement != null)
         {
-            // Calculate the direction from the bullet's spawn point to the mouse
+            // Tính toán hướng bắn từ điểm spawn của đạn đến vị trí chuột
             Vector3 fireDirection = (mousePosition - bulletSpawnPoint.position).normalized;
             bulletMovement.SetHuong(fireDirection);
         }
-        // --- END FIX ---
 
-        WeaponDamage bulletDamage = bulletObject.GetComponent<WeaponDamage>();
         if (bulletDamage != null)
         {
             float damageToDeal = 5f;
