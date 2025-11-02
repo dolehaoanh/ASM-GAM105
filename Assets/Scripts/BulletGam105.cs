@@ -14,8 +14,13 @@ public class BulletGam105 : MonoBehaviour
     [SerializeField] private bool canPierce;
     public bool CanPierce => canPierce;
 
-    [SerializeField] private Color normalColor = Color.white;
-    [SerializeField] private Color piercingColor = Color.deepSkyBlue;
+    [Header("Visuals")]
+    [Tooltip("Sprite cho dan thuong.")]
+    [SerializeField] private Sprite normalSprite;
+    [Tooltip("Sprite cho dan xuyen thau.")]
+    [SerializeField] private Sprite piercingSprite;
+    [Tooltip("Goc lech de dieu chinh huong cua hinh anh (vi du: -90 cho sprite dan).")]
+    [SerializeField] private float rotationOffset = -90f;
 
     private SpriteRenderer sr;
     private WeaponDamage weaponDamage;
@@ -36,13 +41,18 @@ public class BulletGam105 : MonoBehaviour
     private void Update()
     {
         // Logic di chuyển
-        transform.Translate(moveDirection * speed * Time.deltaTime);
+        transform.position += moveDirection * (speed * Time.deltaTime);
     }
 
     // --- NEW: Restore this method so the gun can tell the bullet where to go ---
     public void SetHuong(Vector3 direction)
     {
         moveDirection = direction.normalized;
+
+        // Tinh goc dua tren huong di chuyen
+        float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
+        // Ap dung goc xoay, cung voi do lech da thiet lap
+        transform.rotation = Quaternion.Euler(0f, 0f, angle + rotationOffset);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -62,6 +72,10 @@ public class BulletGam105 : MonoBehaviour
     public void SetPiercing(bool piercingEnabled)
     {
         canPierce = piercingEnabled;
-        if (sr != null) sr.color = piercingEnabled ? piercingColor : normalColor;
+        if (sr != null)
+        {
+            // Thay doi sprite thay vi mau sac
+            sr.sprite = piercingEnabled ? piercingSprite : normalSprite;
+        }
     }
 }

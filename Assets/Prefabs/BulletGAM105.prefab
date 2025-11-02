@@ -56,6 +56,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -77,6 +79,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
@@ -140,6 +143,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 5
+  lifetime: 3
+  canPierce: 0
+  normalSprite: {fileID: -7264720045266005367, guid: fc608b995d0ca41a1b955f428a9fbc7a, type: 3}
+  piercingSprite: {fileID: 8637800630277047487, guid: af9576197cb0e45a0a7a0505b17827a2, type: 3}
 --- !u!50 &-1181818944721118402
 Rigidbody2D:
   serializedVersion: 5
