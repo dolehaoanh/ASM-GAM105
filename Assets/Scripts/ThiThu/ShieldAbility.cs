@@ -8,7 +8,7 @@ public class ShieldAbility : MonoBehaviour
     [SerializeField] private float shieldDuration = 2f;
     [SerializeField] private float shieldCooldown = 5f;
 
-    [Header("Component References")]
+    [Header("Tham chieu den component")]
     [SerializeField] private GameObject shieldVisual;
 
     // Private state variables

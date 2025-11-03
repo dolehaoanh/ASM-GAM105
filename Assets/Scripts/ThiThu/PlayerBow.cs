@@ -5,7 +5,7 @@ public class PlayerBow : MonoBehaviour
     [Header("References (Tham chieu)")]
     [SerializeField] private Transform arrowSpawnPoint;
     [SerializeField] private GameObject arrowPrefab; // Keo prefab Mui ten vao day
-    [SerializeField] private AudioSource bowShotAudio;
+    [SerializeField] private AudioClip bowShotAudioClip;
 
     [Header("Weapon Stats")]
     [SerializeField] private float fireRate = 0.8f; // Cung ban cham hon sung
@@ -76,9 +76,9 @@ public class PlayerBow : MonoBehaviour
             }
         }
 
-        if (bowShotAudio != null)
+        if (bowShotAudioClip != null)
         {
-            bowShotAudio.Play();
+            AudioSource.PlayClipAtPoint(bowShotAudioClip, transform.position);
         }
     }
 }

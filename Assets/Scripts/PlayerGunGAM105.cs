@@ -8,7 +8,7 @@ public class PlayerGunGAM105 : MonoBehaviour
     [SerializeField] private Transform bulletSpawnPoint;
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private GameObject ghostBulletPrefab; //assign qua Inspector
-    [SerializeField] private AudioSource gunShotAudio;
+    [SerializeField] private AudioClip gunShotAudioClip; // THAY DOI: Tu AudioSource sang AudioClip để tiếng súng bắn của viên đạn trước không cắt ngang tiếng của viên đạn sau
 
     [Header("Gun Stats - Thong so sung")]
     [SerializeField] private float fireRate = 0.55f;
@@ -179,13 +179,11 @@ public class PlayerGunGAM105 : MonoBehaviour
             bulletDamage.damage = damageToDeal;
         }
 
-        if (gunShotAudio != null)
+        if (gunShotAudioClip != null)
         {
-            gunShotAudio.Play();
+            AudioSource.PlayClipAtPoint(gunShotAudioClip, transform.position);
         }
     }
-
-    // This method's logic is correct, so we leave it as is.
     private void FireGhost(Vector3 mousePosition)
     {
         if (Time.time < nextFireTime) return;
@@ -203,9 +201,9 @@ public class PlayerGunGAM105 : MonoBehaviour
             ghostBullet.SetHuong(fireDirection);
         }
 
-        if (gunShotAudio != null)
+        if (gunShotAudioClip != null)
         {
-            gunShotAudio.Play();
+            AudioSource.PlayClipAtPoint(gunShotAudioClip, transform.position);
         }
     }
 
