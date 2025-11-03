@@ -44,15 +44,14 @@ public class BulletGam105 : MonoBehaviour
         transform.position += moveDirection * (speed * Time.deltaTime);
     }
 
-    // --- NEW: Restore this method so the gun can tell the bullet where to go ---
     public void SetHuong(Vector3 direction)
     {
         moveDirection = direction.normalized;
 
         // Tinh goc dua tren huong di chuyen
-        float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg;
+        float angle = Mathf.Atan2(moveDirection.y, moveDirection.x) * Mathf.Rad2Deg; // Mathf.Atan trả về radian, nhân với Rad2Deg để chuyển sang độ
         // Ap dung goc xoay, cung voi do lech da thiet lap
-        transform.rotation = Quaternion.Euler(0f, 0f, angle + rotationOffset);
+        transform.rotation = Quaternion.Euler(0f, 0f, angle + rotationOffset); // rotationOffset de dieu chinh huong cua sprite (-90 cho sprite dan - xem file sprite asset de check) 
     }
 
     private void OnTriggerEnter2D(Collider2D other)

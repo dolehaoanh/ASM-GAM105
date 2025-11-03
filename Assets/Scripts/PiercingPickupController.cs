@@ -15,7 +15,7 @@ public class PiercingPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!other.CompareTag("Player")) return; // Chỉ tương tác với Player (dấu ! là để tránh lỗi NullReference nếu không có tag)
 
         if (PiercingPowerManager.Instance == null)
         {
@@ -26,7 +26,7 @@ public class PiercingPickup : MonoBehaviour
             PiercingPowerManager.Instance.Enable(durationSeconds);
         }
 
-        // THÊM: chạy VFX/SFX ở dưới đây
+        // TƯƠNG LAI: chạy VFX/SFX ở dưới đây
 
         Destroy(gameObject);
     }

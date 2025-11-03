@@ -11,7 +11,7 @@ public class ShieldAbility : MonoBehaviour
     [Header("Tham chieu den component")]
     [SerializeField] private GameObject shieldVisual;
 
-    // Private state variables
+    // Biến có private state
     private PlayerController playerController;
     private bool isAbilityActive = false;
     private float lastActivationTime = -99f; 
