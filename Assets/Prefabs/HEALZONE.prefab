@@ -658,4 +658,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healingRate: 50
-  lifetime: 2

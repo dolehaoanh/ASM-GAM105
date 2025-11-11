@@ -66,5 +66,5 @@
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj"
     },
-    "dotnet.defaultSolution": "ASM-GAM108.sln"
+    "dotnet.defaultSolution": "ASM-GAM108.slnx"
 }
