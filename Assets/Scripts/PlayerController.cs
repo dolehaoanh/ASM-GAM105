@@ -448,7 +448,7 @@ public class PlayerController : MonoBehaviour
 
         // Thong bao cho UI va cac he thong khac rang mau da thay doi
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
-        UpdateHpBar(); // Cap nhat truc tiep thanh mau
+        // UpdateHpBar(); // Cap nhat truc tiep thanh mau
 
         Debug.Log($"DEBUG: Player health set to {value}.");
     }
@@ -502,6 +502,7 @@ public class PlayerController : MonoBehaviour
         OnHealthChanged?.Invoke(Health, statsSo.maxHealth);
     }
 
+    
     private void UpdateHpBar()
     {
         if (hpBar != null && statsSo != null)
@@ -509,6 +510,7 @@ public class PlayerController : MonoBehaviour
             hpBar.fillAmount = Health / statsSo.maxHealth;
         }
     }
+    
 
     // Ham EnergyCalc - xu ly ca viec tieu hao va hoi phuc nang luong
     private void EnergyCalc(Vector2 moveDirection)

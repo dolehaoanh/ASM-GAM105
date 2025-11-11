@@ -17,6 +17,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI sessionCoinsText; // Text để hiển thị số coin trong phiên chơi hiện tại
     [SerializeField] private TextMeshProUGUI countdownText; // Text cho dong ho dem nguoc
     [SerializeField] private Image energyBar;
+    [SerializeField] private Image healthBar;
 
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
@@ -171,15 +172,19 @@ public class UIManager : MonoBehaviour
             energyBar.fillAmount = currentEnergy / maxEnergy;
         }
     }
-
     // Phuong thuc de cap nhat UI Health
     private void UpdateHealthUI(float currentHealth, float maxHealth)
     {
         if (health_Text != null)
         {
-            // Hien thi mau duoi dang "100 / 100"
-            health_Text.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";
+            // Hiển thị máu dưới dạng "100 / 100"
+            // health_Text.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";
             FlashIcon(healthIcon, ref healthFlashRoutine);
+            // Câp nhật thanh máu thay vì hiện số
+            if (healthBar != null && maxHealth > 0)
+            {
+                healthBar.fillAmount = currentHealth / maxHealth;
+            }
         }
     }
 
