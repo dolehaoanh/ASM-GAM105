@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "517612961663",
+    "project_id": "g-project-d4864",
+    "storage_bucket": "g-project-d4864.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517612961663:android:9daa85dcfc3b7de8a4244a",
+        "android_client_info": {
+          "package_name": "com.dreamymachine.galaxygunner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfgdYewNK8mcoSdFrG0yTMEHxjGTFCZQ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
