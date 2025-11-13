@@ -377,14 +377,14 @@ public class UIManager : MonoBehaviour
             settingsPanel.SetActive(false);
     }
 
-    // --- NEW: Phương thức riêng để cập nhật high score trong Settings ---
+    // --- Phương thức riêng để cập nhật high score trong Settings ---
     private void UpdateSettingsHighScore()
     {
         if (settingsHighScoreText != null && GameManagerGam105.Instance != null)
         {
             // Lấy điểm cao nhất từ danh sách high scores
             var highScores = GameManagerGam105.Instance.HighScores;
-            
+
             if (highScores != null && highScores.entries.Count > 0)
             {
                 // Điểm cao nhất sẽ là entry đầu tiên (vì đã được sắp xếp)
@@ -397,6 +397,12 @@ public class UIManager : MonoBehaviour
                 settingsHighScoreText.text = "0";
             }
         }
+    }
+    
+    public void QuitToHomeMenu_Button()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Home");
     }
     #endregion
 
