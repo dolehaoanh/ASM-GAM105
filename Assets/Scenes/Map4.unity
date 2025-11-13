@@ -2244,6 +2244,7 @@ MonoBehaviour:
   sessionCoinsText: {fileID: 934897322}
   countdownText: {fileID: 949536208}
   energyBar: {fileID: 1435596990}
+  healthBar: {fileID: 0}
   settingsPanel: {fileID: 99931676}
   settingsHighScoreText: {fileID: 2139547914}
   musicVolumeSlider: {fileID: 964329900}
