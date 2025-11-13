@@ -134,7 +134,9 @@ public class UIManager : MonoBehaviour
             // Nếu settings panel tồn tại, đảo ngược trạng thái active của nó
             if (settingsPanel != null)
             {
-                settingsPanel.SetActive(!settingsPanel.activeSelf);
+                bool isPanelOpening = !settingsPanel.activeSelf; // Giải thích cách hoạt động của dòng code này: nó kiểm tra trạng thái hiện tại của settingsPanel và lưu trạng thái ngược lại vào biến isPanelOpening. Nếu settingsPanel đang đóng (activeSelf là false), thì isPanelOpening sẽ là true, nghĩa là panel sẽ được mở. Ngược lại, nếu settingsPanel đang mở (activeSelf là true), thì isPanelOpening sẽ là false, nghĩa là panel sẽ được đóng.
+                settingsPanel.SetActive(isPanelOpening);
+                Time.timeScale = isPanelOpening ? 0 : 1;
             }
         }
     }
@@ -365,9 +367,10 @@ public class UIManager : MonoBehaviour
         if (settingsPanel != null)
         {
             settingsPanel.SetActive(true);
-            
+
             // --- NEW: Cập nhật high score khi mở panel ---
             UpdateSettingsHighScore();
+            Time.timeScale = 0;
         }
     }
     
@@ -375,6 +378,7 @@ public class UIManager : MonoBehaviour
     {
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
+        Time.timeScale = 1;
     }
 
     // --- Phương thức riêng để cập nhật high score trong Settings ---
