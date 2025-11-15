@@ -105,4 +105,35 @@ public class FirebaseManager : MonoBehaviour
             Debug.Log($"Ban dang dang nhap: {user.Email}");
         }
     }
+
+    public void SendResetPasswordEmail(string emailAddress)
+    {
+        auth.SendPasswordResetEmailAsync(emailAddress).ContinueWith(task =>
+        {
+            if (task.IsCanceled)
+            {
+                Debug.LogError("SendPasswordResetEmailAsync was canceled.");
+                return;
+            }
+            if (task.IsFaulted)
+            {
+                Debug.LogError("SendPasswordResetEmailAsync encountered an error: " + task.Exception);
+                return;
+            }
+
+            Debug.Log("Password reset email sent successfully.");
+        });
+    }
+
+    public void GhiDuLieu(FirebaseUser user, int lv, int sc)
+    {
+        Leaderboard lb = new Leaderboard()
+        {
+            levelId = lv,
+            score = sc
+        };
+        var data = JsonUtility.ToJson(lb); // Chuyển dữ liệu thành dạng json
+        db.Child("Leaderboard").Child(user.UserId).SetRawJsonValueAsync(data);
+        
+    }
 }
