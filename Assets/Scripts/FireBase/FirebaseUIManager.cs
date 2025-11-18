@@ -21,18 +21,23 @@ public class FirebaseUIManager : MonoBehaviour
 
     public void Button_Email()
     {
-        // FirebaseManager.fb.SendResetPasswordEmail(rs_email.text);
-        FirebaseManager.fb.SendResetPasswordEmail(rs_email.text);
+        FirebaseManager.fb.SendResetPasswordEmail(dn_email.text);
+    }
+
+    public void Button_Create()
+    {
+        FirebaseManager.fb.GhiDuLieu(FirebaseManager.fb.user, 10, 123456); // cần 3 thông số: username, level, số điểm hiện tại
     }
 
     public void Button_Read()
     {
-        FirebaseManager.fb.KiemTra();
+        // FirebaseManager.fb.KiemTra();
+        FirebaseManager.fb.DocDuLieu(FirebaseManager.fb.user);
     }
 
     public void Button_Update()
     {
-
+        FirebaseManager.fb.SuaDuLieu(FirebaseManager.fb.user, 25, 9999999);
     }
 
     public void Button_SignOut()

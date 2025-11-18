@@ -3,7 +3,9 @@ using Firebase;
 using UnityEngine;
 using Firebase.Auth;
 using Firebase.Database;
-
+using System;
+using System.Collections.Generic;
+using Unity.Android.Gradle.Manifest;
 public class FirebaseManager : MonoBehaviour
 {
     public static FirebaseManager fb;
@@ -133,7 +135,64 @@ public class FirebaseManager : MonoBehaviour
             score = sc
         };
         var data = JsonUtility.ToJson(lb); // Chuyển dữ liệu thành dạng json
-        db.Child("Leaderboard").Child(user.UserId).SetRawJsonValueAsync(data);
-        
+        db.Child("Leaderboard").Child(user.UserId).SetRawJsonValueAsync(data).ContinueWith(task =>
+        {
+            if (task.IsCompleted)
+            {
+                Debug.Log("Đã ghi dữ liệu thành công!");
+                return;
+            }
+            else
+            {
+                Debug.LogError("Lỗi: " + task.Exception);
+                return;
+            }
+        });
+
+    }
+
+    public void DocDuLieu(FirebaseUser user)
+    {
+        if (user != null)
+        {
+            FirebaseDatabase.DefaultInstance
+            .GetReference("Leaderboard").Child(user.UserId).GetValueAsync().ContinueWith(task =>
+            {
+                if (task.IsFaulted || task.IsCanceled)
+                {
+                    Debug.LogError("Lỗi: " + task.Exception);
+                }
+                else if (task.IsCompleted)
+                {
+                    DataSnapshot snapshot = task.Result;
+                    int level = Convert.ToInt32(snapshot.Child("levelId").Value);
+                    int score = Convert.ToInt32(snapshot.Child("score").Value);
+
+                    Debug.Log($"Thông tin của người chơi {user.Email} là: tại Lv: {level}, có {score} điểm");
+                }
+            }
+            );
+        }
+    }
+    public void SuaDuLieu(FirebaseUser user, int lv, int sc)
+    {
+        Dictionary<string, object> data = new Dictionary<string, object>();
+        data["levelId"] = lv;
+        data["score"] = sc;
+
+        DatabaseReference r = db.Child("Leaderboard").Child(user.UserId);
+        r.UpdateChildrenAsync(data).ContinueWith(task =>
+        {
+            if (task.IsCompleted)
+            {
+                Debug.Log("Đã cập nhật dữ liệu thành công!");
+                return;
+            }
+            else
+            {
+                Debug.LogError("Lỗi: " + task.Exception);
+                return;
+            }
+        });
     }
 }

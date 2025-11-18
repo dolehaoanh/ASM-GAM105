@@ -996,7 +996,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 426417984}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 837841198}
+        m_TargetAssemblyTypeName: FirebaseUIManager, Assembly-CSharp
+        m_MethodName: Button_Update
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &426417984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3292,7 +3304,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1492907648}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 837841198}
+        m_TargetAssemblyTypeName: FirebaseUIManager, Assembly-CSharp
+        m_MethodName: Button_Create
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1492907648
 MonoBehaviour:
   m_ObjectHideFlags: 0
