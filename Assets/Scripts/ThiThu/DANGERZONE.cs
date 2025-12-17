@@ -16,12 +16,33 @@ public class DangerZone : MonoBehaviour
         GetComponent<Collider2D>().isTrigger = true;
     }
 
+    //  CHUAN: Dung Gizmos de to visualize cac zone co trong gameplay trong Editor
+    private void OnDrawGizmos()
+    {
+        // Hien thi visualization cua collider 2D la hinh tron trong Editor de de tuong tuong
+        CircleCollider2D circleCol = GetComponent<CircleCollider2D>();
+        if (circleCol != null)
+        {
+            Gizmos.color = new Color(1f, 0f, 0f, 0.2f); // Mau do mo va hoi trong suot
+            Vector2 center = transform.TransformPoint(circleCol.offset);
+            float radius = circleCol.radius * Mathf.Max(transform.lossyScale.x, transform.lossyScale.y);
+
+            Gizmos.DrawSphere(center, radius);
+            Gizmos.color = Color.red; // Vien mau do dam
+            Gizmos.DrawWireSphere(center, radius);
+        }
+        else
+        {
+            Debug.LogWarning("DangerZone: Khong tim thay CircleCollider2D de ve Gizmos!");
+        }
+    }
+
     private void Start()
     {
-        // If pickupCollider is not assigned manually, try to find it in children
+        // Neu pickupCollider chua duoc gan thu cong, thu tim no trong cac con
         if (pickupCollider == null)
         {
-            // Look for the first child that has a collider
+            // Tim con dau tien co collider
             foreach (Transform child in transform)
             {
                 Collider2D col = child.GetComponent<Collider2D>();
@@ -33,14 +54,14 @@ public class DangerZone : MonoBehaviour
             }
         }
 
-        // Lock the powerup immediately
+        // Lock powerup ngay khi bat dau
         if (pickupCollider != null)
         {
             pickupCollider.enabled = false;
         }
         else
         {
-            Debug.LogWarning($"DangerZone '{name}' has no PowerUp collider assigned or found in children!");
+            Debug.LogWarning($"DangerZone '{name}' khong co PowerUp collider duoc gan hoac dc tim thay trong cac doi tuong con!");
         }
     }
 
@@ -98,7 +119,7 @@ public class DangerZone : MonoBehaviour
         if (pickupCollider != null)
         {
             pickupCollider.enabled = true;
-            Debug.Log("Danger Zone Power-up unlocked!");
+            Debug.Log("Danger Zone Power-up da duoc unlock!");
         }
         
         isUnlocked = true;
