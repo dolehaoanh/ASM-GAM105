@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro; // Them de tham chieu den TextMeshPro
 
 public class GameManagerGam105 : MonoBehaviour
 {
@@ -29,6 +31,7 @@ public class GameManagerGam105 : MonoBehaviour
     [SerializeField] private AudioSource sfxAudioSource;
     [SerializeField] private AudioSource backgroundMusicSource;
     [SerializeField] private GameObject dangerWarningUIGameObject;
+    [SerializeField] private TextMeshProUGUI dangerWarningText; // Tham chieu den TextMeshPro
 
     [Header("Game Timer")]
     [SerializeField] private float gameDuration = 180f; // 3 phut
@@ -245,7 +248,58 @@ public class GameManagerGam105 : MonoBehaviour
         _warningRoutine = StartCoroutine(DangerWarningCoroutine());
     }
 
-    private void HideDangerWarning()
+    // Phuong thuc de hien thi thoi gian con lai trong vung nguy hiem
+    public void ShowDangerTimer(float timeRemaining)
+    {
+        // 1. flash text va chay am thanh warning neu chua chay, de dam bao hieu ung flash text va am thanh tiep tuc trong khi dem nguoc
+        if (_warningRoutine == null)
+        {
+            _warningRoutine = StartCoroutine(DangerFlashLoop());
+        }
+
+        // 2. Cap nhat text voi format $"! DANGER {timeRemaining:F2} !"
+        if (dangerWarningUIGameObject != null) 
+        {
+            // Dam bao co text component
+            if (dangerWarningText == null)
+                dangerWarningText = dangerWarningUIGameObject.GetComponentInChildren<TextMeshProUGUI>();
+
+            if (dangerWarningText != null)
+            {
+                // Format: ! DANGER 3.00 !
+                dangerWarningText.text = $"! DANGER {timeRemaining:F2} !";
+            }
+        }
+    }
+
+    // New coroutine for continuous flashing (infinite loop until stopped by HideDangerWarning)
+    private IEnumerator DangerFlashLoop()
+    {
+        OnDangerZoneStatusChanged?.Invoke(true);
+
+        // Play Sound (Looping)
+        if (sfxAudioSource && dangerWarningClip)
+        {
+            // Only play if not already playing the correct clip
+            if (!sfxAudioSource.isPlaying || sfxAudioSource.clip != dangerWarningClip)
+            {
+                sfxAudioSource.clip = dangerWarningClip;
+                sfxAudioSource.loop = true;
+                sfxAudioSource.Play();
+            }
+        }
+
+        // Flashing Loop
+        while (true)
+        {
+            if (dangerWarningUIGameObject != null)
+                dangerWarningUIGameObject.SetActive(!dangerWarningUIGameObject.activeSelf);
+            
+            yield return new WaitForSeconds(dangerFlashInterval);
+        }
+    }
+
+    public void HideDangerWarning()
     {
         if (_warningRoutine != null)
         {
@@ -254,12 +308,19 @@ public class GameManagerGam105 : MonoBehaviour
         }
         if (dangerWarningUIGameObject != null) dangerWarningUIGameObject.SetActive(false);
         if (sfxAudioSource != null && sfxAudioSource.clip == dangerWarningClip) sfxAudioSource.Stop();
+        
+        // Reset text
+        if (dangerWarningText != null) dangerWarningText.text = "!!! DANGER !!!";
+        
         OnDangerZoneStatusChanged?.Invoke(false);
     }
 
     private IEnumerator DangerWarningCoroutine()
     {
         OnDangerZoneStatusChanged?.Invoke(true);
+        // Reset text ve mac dinh de phong truong hop flashing con dang hoat dong
+        if (dangerWarningText != null) dangerWarningText.text = "!!! DANGER !!!";
+
         if (sfxAudioSource && dangerWarningClip)
         {
             sfxAudioSource.clip = dangerWarningClip;

@@ -4,7 +4,11 @@ using UnityEngine;
 public class PiercingPickup : MonoBehaviour
 {
     [Tooltip("Thời gian buff, 0 = vô tận")]
-    public float durationSeconds;
+    public float durationInSeconds;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField] [Range(0f, 1f)] private float volume = 1f;
 
     private void Reset()
     {
@@ -23,10 +27,14 @@ public class PiercingPickup : MonoBehaviour
         }
         else
         {
-            PiercingPowerManager.Instance.Enable(durationSeconds);
+            PiercingPowerManager.Instance.Enable(durationInSeconds);
         }
 
-        // TƯƠNG LAI: chạy VFX/SFX ở dưới đây
+        // Chay am thanh nhan powerup neu da assign  
+        if (pickupSound != null)
+        {
+            AudioSource.PlayClipAtPoint(pickupSound, transform.position, volume);
+        }
 
         Destroy(gameObject);
     }
