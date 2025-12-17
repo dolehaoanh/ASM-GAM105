@@ -39,29 +39,40 @@ public class DangerZone : MonoBehaviour
 
     private void Start()
     {
-        // Neu pickupCollider chua duoc gan thu cong, thu tim no trong cac con
-        if (pickupCollider == null)
+        // Neu pickupCollider da duoc gan san (boi Manager) thi chi can dam bao no duoc khoa (locked).
+        if (pickupCollider != null)
         {
-            // Tim con dau tien co collider
-            foreach (Transform child in transform)
+            pickupCollider.enabled = false;
+            return; 
+        }
+
+        // Fallback: Neu ko duoc assign thu cong trong Manager Neu ko duoc assign thu cong trong Manager, thu tim no trong cac doi tuong con
+        // (De ho tro cach truyen thong - keo tha truc tiep prefabs vao scene)
+        foreach (Transform child in transform)
+        {
+            Collider2D col = child.GetComponent<Collider2D>();
+            if (col != null)
             {
-                Collider2D col = child.GetComponent<Collider2D>();
-                if (col != null)
-                {
-                    pickupCollider = col;
-                    break;
-                }
+                pickupCollider = col;
+                break;
             }
         }
 
-        // Lock powerup ngay khi bat dau
+        // Lock power-up nay ngay lap tuc
         if (pickupCollider != null)
         {
             pickupCollider.enabled = false;
         }
-        else
+        // Da bo canh bao o day de console de~ doc neu co zone duoc de trong co y
+    }
+
+    //Phuong thuc duoc call boi DangerZoneManager de inject power-up
+    public void SetupPowerUp(Collider2D col)
+    {
+        pickupCollider = col;
+        if (pickupCollider != null)
         {
-            Debug.LogWarning($"DangerZone '{name}' khong co PowerUp collider duoc gan hoac dc tim thay trong cac doi tuong con!");
+            pickupCollider.enabled = false;
         }
     }
 

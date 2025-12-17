@@ -36,6 +36,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &429340856766953286
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -81,6 +82,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 1440c1f0701f0473e90f284b324da284, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -90,7 +92,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!70 &-2408224185278807514
 CapsuleCollider2D:
@@ -141,4 +142,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8428d50d2ccae4b65a4cf2cdc45fa400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PiercingPickup
-  durationSeconds: 0
+  durationInSeconds: 0
+  pickupSound: {fileID: 8300000, guid: 2786562969d3149569901c7367a2180b, type: 3}
+  volume: 1
