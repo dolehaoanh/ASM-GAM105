@@ -4,12 +4,12 @@ using System.Collections;
 [RequireComponent(typeof(Collider2D))]
 public class DangerZone : MonoBehaviour
 {
-    [Header("Settings")]
-    [SerializeField] private float unlockTime = 10.0f;
+    [Header("Thiet lap Danger Zone")]
+    [SerializeField] private float unlockTime = 10.0f; // Thoi gian dem nguoc de unlock power-up
     [SerializeField] private Collider2D pickupCollider; // Drag your PowerUp's collider here
 
     private Coroutine countdownCoroutine;
-    private bool isUnlocked = false;
+    private bool isUnlocked = false; // Theo doi trang thai unlock cua power-up
 
     private void Awake()
     {

@@ -12,6 +12,7 @@ public class PlayerGunGAM105 : MonoBehaviour
 
     [Header("Gun Stats - Thong so sung")]
     [SerializeField] private float fireRate = 0.55f;
+    [SerializeField] private float rapidFireRate = 0.15f; // Fire rate when rapid fire is active
     [SerializeField] private int maxAmmo = 30;
     [SerializeField] private float minFireRate = float.Epsilon; // Gia tri fire rate toi thieu
 
@@ -132,7 +133,15 @@ public class PlayerGunGAM105 : MonoBehaviour
     private void Fire(Vector3 mousePosition)
     {
         if (Time.time < nextFireTime) return;
-        nextFireTime = Time.time + fireRate;
+        
+        // Check if rapid fire is active and use rapid fire rate
+        float currentFireRate = fireRate;
+        if (RapidFirePowerManager.Instance != null && RapidFirePowerManager.Instance.IsActive)
+        {
+            currentFireRate = rapidFireRate;
+        }
+        
+        nextFireTime = Time.time + currentFireRate;
 
         // Spawn bullet ko quan tâm đến rotation
         GameObject bulletObject = ObjectPooler.Instance.SpawnFromPool("PlayerBullet", bulletSpawnPoint.position, Quaternion.identity);
