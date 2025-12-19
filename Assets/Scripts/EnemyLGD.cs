@@ -5,8 +5,8 @@ using UnityEngine.AI; // Them de access NavMeshAgent
 
 public abstract class EnemyLGD : MonoBehaviour
 {
-    [Header("Explosion Prefab")]
-    [SerializeField] private GameObject explosionPrefab;
+    // [Header("Explosion Prefab")]
+    // [SerializeField] private GameObject explosionPrefab; // CHUYEN SANG BASIC ENEMY
 
     [Header("Item Drop Settings")]
     [Tooltip("Prefab vat pham se spawn khi enemy chet")]
@@ -213,11 +213,11 @@ public abstract class EnemyLGD : MonoBehaviour
     // LUU Y: Neu override Die() o subclass, phai goi base.Die() de dam bao logic drop item va log hoat dong!
     public virtual void Die(bool awardPoints = true)
     {
-        // Phat hieu ung no
-        if (explosionPrefab != null)
-        {
-            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-        }
+        // Phat hieu ung no -> CHUYEN SANG BASIC ENEMY
+        // if (explosionPrefab != null)
+        // {
+        //     Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        // }
 
         // --- Chi cong diem va kill count neu duoc phep ---
         if (awardPoints && GameManagerGam105.Instance != null)

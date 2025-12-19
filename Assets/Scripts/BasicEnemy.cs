@@ -4,6 +4,9 @@ using UnityEngine.AI;
 
 public class BasicEnemy : EnemyLGD
 {
+    [Header("Hieu ungs Hinh anh")]
+    [SerializeField] private GameObject explosionPrefab;
+
     private NavMeshAgent agent;
     [Header("Stats cua Enemy")]
     public EnemyInfomationGAM105[] levelStats;
@@ -112,12 +115,19 @@ public class BasicEnemy : EnemyLGD
         {
             hpBarImage.transform.parent.gameObject.SetActive(false);
         }
-
+        
+        // Coi "BasicEnemyExplode" la hieu ung no
         if (_animator != null)
         {
             _animator.Play("BasicEnemyExplode");
             yield return new WaitForSeconds(0.5f);
         }
+        else if (explosionPrefab != null)
+        {
+            // Fallback: Chi spawn prefab neu khong co animator de chay state
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        }
+
         if (agent != null) agent.isStopped = true;
 
         // Goi base.Die() va truyen thong tin co cong diem hay khong

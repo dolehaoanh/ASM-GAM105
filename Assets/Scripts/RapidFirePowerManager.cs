@@ -12,12 +12,11 @@ public class RapidFirePowerManager : MonoBehaviour
     [SerializeField] private float rapidFireDuration = 8f;
     [SerializeField] private float cooldownDuration = 5f;
     
-    [Header("Tham chieu UI")]
-    [Tooltip("Icon co mau, hoi phuc theo chieu doc. Can dat Image Type thanh Filled.")]
-    [SerializeField] private Image cooldownFillImage;
-    [Tooltip("Icon nen xam, hien thi khi cooldown.")]
-    [SerializeField] private Image backgroundImage;
+    [Header("Tham chieu den UI")]
+    [Tooltip("Prefab chua chua script PowerUpIcon.")]
+    [SerializeField] private GameObject uiPrefab;
 
+    private PowerUpIcon uiInstance;
     private float rapidFireTimeLeft;
     private float cooldownTimeLeft;
     private bool isInCooldown;
@@ -34,12 +33,13 @@ public class RapidFirePowerManager : MonoBehaviour
 
     private void Start()
     {
-        // Hide UI initially until picked up
-        SetUIVisibility(false);
+        // UI chi duoc tao ra khi nhat duoc pickup
     }
 
     private void Update()
     {
+        if (uiInstance == null) return;
+
         if (IsActive && !isInCooldown)
         {
             // Rapid fire active
@@ -49,9 +49,12 @@ public class RapidFirePowerManager : MonoBehaviour
                 StartCooldown();
             }
             
-            // Flashing effect when active (Alpha oscillates between 0.3 and 1.0)
+            // Hieeu ung UI nhap nhay khi active
             float alpha = 0.3f + Mathf.PingPong(Time.time * 5f, 0.7f);
-            UpdateUI(1f, alpha);
+            uiInstance.SetFillAmount(1f);
+            uiInstance.SetFillColor(Color.white); // Mau goc
+            uiInstance.SetFillAlpha(alpha);
+            uiInstance.SetBackgroundVisible(false);
         }
         else if (isInCooldown)
         {
@@ -64,20 +67,33 @@ public class RapidFirePowerManager : MonoBehaviour
             
             // Calculate fill amount (0 to 1)
             float progress = 1f - (cooldownTimeLeft / cooldownDuration);
-            UpdateUI(progress, 1f); // Full alpha
+            uiInstance.SetFillAmount(progress);
+            uiInstance.SetFillColor(Color.gray); // Chuyen sang mau xam khi dang fill
+            uiInstance.SetFillAlpha(1f);
+            uiInstance.SetBackgroundVisible(true);
         }
     }
 
     public void Enable(float duration = -1f)
     {
-        // Show UI when picked up
-        SetUIVisibility(true);
+        // Create UI if it doesn't exist yet
+        if (uiInstance == null && uiPrefab != null && PowerUpTray.Instance != null)
+        {
+            GameObject obj = Instantiate(uiPrefab, PowerUpTray.Instance.transform);
+            uiInstance = obj.GetComponent<PowerUpIcon>();
+        }
 
         IsActive = true;
         isInCooldown = false;
         rapidFireTimeLeft = duration < 0f ? rapidFireDuration : duration;
         cooldownTimeLeft = 0f;
-        UpdateUI(1f, 1f);
+        
+        if (uiInstance != null)
+        {
+            uiInstance.SetFillAmount(1f);
+            uiInstance.SetFillColor(Color.white);
+            uiInstance.SetFillAlpha(1f);
+        }
     }
 
     private void StartCooldown()
@@ -91,26 +107,7 @@ public class RapidFirePowerManager : MonoBehaviour
     {
         isInCooldown = false;
         cooldownTimeLeft = 0f;
-        // Tu dong enable tro lai khi ket thuc cooldown
+        // Tu dong kich hoat tro lai
         Enable();
-    }
-
-    private void UpdateUI(float fillAmount, float alpha)
-    {
-        if (cooldownFillImage != null)
-        {
-            cooldownFillImage.fillAmount = fillAmount;
-            
-            // Ap dung gia tri alpha cho hieu ung nhap nhay
-            Color c = cooldownFillImage.color;
-            c.a = alpha;
-            cooldownFillImage.color = c;
-        }
-    }
-
-    private void SetUIVisibility(bool visible)
-    {
-        if (cooldownFillImage != null) cooldownFillImage.gameObject.SetActive(visible);
-        if (backgroundImage != null) backgroundImage.gameObject.SetActive(visible);
     }
 }
