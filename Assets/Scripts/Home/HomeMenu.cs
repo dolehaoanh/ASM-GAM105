@@ -74,8 +74,8 @@ public class HomeMenu : MonoBehaviour
             // Play sfx
             audioSource.PlayOneShot(buttonClickSound);
 
-            // Đợi sfx chạy hết 
-            yield return new WaitForSeconds(buttonClickSound.length);
+            // Đợi sfx chạy hết - dung WaitForSecondsRealtime để không bị ảnh hưởng bởi timeScale
+            yield return new WaitForSecondsRealtime(buttonClickSound.length);
         }
         else
         {
