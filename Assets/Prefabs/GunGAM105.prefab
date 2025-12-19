@@ -175,7 +175,7 @@ MonoBehaviour:
   ghostBulletPrefab: {fileID: 2551486492630048778, guid: 60c297ae5086f43048f9107cea6c9574, type: 3}
   gunShotAudioClip: {fileID: 8300000, guid: d68fbed3471504df3801d45194a13979, type: 3}
   fireRate: 0.5
-  rapidFireRate: 0.05
+  rapidFireRate: 0.1
   maxAmmo: 30
   minFireRate: 1e-41
   gunSprites:
