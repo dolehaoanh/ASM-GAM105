@@ -41,9 +41,9 @@ public class GameManagerGam105 : MonoBehaviour
     [SerializeField] private float playerAtkIncreasePercent = 1f;
     [Tooltip("Moi khi giet quai, fire rate se duoc nhan voi gia tri nay (vi du: 0.999). Gia tri cang nho, toc do ban tang cang nhanh.")]
     [SerializeField] private float fireRateMultiplierPerKill = 0.98f;
-    [SerializeField] private int killsForSizeUp = 33;
+    // [SerializeField] private int killsForSizeUp = 33;
     [SerializeField] private float playerSizeUpDuration = 5f;
-    [SerializeField] private int killsForHealZone = 6;
+    // [SerializeField] private int killsForHealZone = 6;
     [SerializeField] private GameObject healZonePrefab;
     [SerializeField] private float dangerWarningDuration = 3f;
     [SerializeField] private float dangerFlashInterval = 0.2f;
@@ -172,6 +172,7 @@ public class GameManagerGam105 : MonoBehaviour
         }
 
         // Logic spawn Heal Zone
+        /* TAT TAM THOI
         if (_enemyKillCount > 0 && _enemyKillCount % killsForHealZone == 0)
         {
             if (healZonePrefab != null && PlayerController.Instance != null)
@@ -179,12 +180,15 @@ public class GameManagerGam105 : MonoBehaviour
                 Instantiate(healZonePrefab, PlayerController.Instance.transform.position, Quaternion.identity);
             }
         }
+        */
 
         // Logic tang kich thuoc
+        /* TAT TAM THOI
         if (_enemyKillCount > 0 && _enemyKillCount % killsForSizeUp == 0 && !_isPlayerDoubleSized)
         {
              StartCoroutine(PlayerSizeUpCoroutine());
         }
+        */
         if (Input.GetKeyDown(KeyCode.Z) && !_isPlayerDoubleSized)
         {
             //StartCoroutine(PlayerSizeUpCoroutine());
