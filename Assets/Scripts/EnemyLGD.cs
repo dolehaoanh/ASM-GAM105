@@ -14,6 +14,12 @@ public abstract class EnemyLGD : MonoBehaviour
     [Range(0, 1)]
     [Tooltip("Ti le roi vat pham (0-1)")]
     public float itemDropChance = 0.44f;
+    
+    [Header("Thiet lap Pooling")]
+    [Tooltip("Tag cua pool de spawn/return enemy nay.")]
+    public string poolTag;
+    [Tooltip("Tag cua pool de spawn item drop (neu co).")]
+    public string itemDropTag = "Coin"; // Mac dinh la Coin
 
     protected PlayerController player;
     
@@ -31,7 +37,10 @@ public abstract class EnemyLGD : MonoBehaviour
 
     protected virtual void Start()
     {
-        player = FindAnyObjectByType<PlayerController>();
+        // Start chi chay 1 lan khi khoi tao, nen chuyen logic tim kiem sang Awake hoac OnEnable neu can thiet
+        // Nhung FindAnyObjectByType kha nang, nen giu o Start hoac Awake
+        if (player == null) player = FindAnyObjectByType<PlayerController>();
+        
         enemyVisuals = transform.Find("Visuals");
         if (enemyVisuals == null)
         {
@@ -42,6 +51,41 @@ public abstract class EnemyLGD : MonoBehaviour
         if (enemyVisuals != null)
         {
             originalVisualsScale = enemyVisuals.localScale;
+        }
+    }
+
+    // --- RESET TRANG THAI KHI SPAWN TU POOL ---
+    protected virtual void OnEnable()
+    {
+        // Reset cac coroutine
+        if (knockbackCoroutine != null) StopCoroutine(knockbackCoroutine);
+        if (stunCoroutine != null) StopCoroutine(stunCoroutine);
+        knockbackCoroutine = null;
+        stunCoroutine = null;
+
+        // Reset NavMeshAgent neu co
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+        {
+            agent.isStopped = false;
+            agent.velocity = Vector3.zero;
+        }
+
+        // Reset Rigidbody neu co
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+#if UNITY_6000_0_OR_NEWER
+            rb.linearVelocity = Vector2.zero;
+#else
+            rb.velocity = Vector2.zero;
+#endif
+        }
+
+        // Reset HP Bar UI
+        if (hpBarImage != null && hpBarImage.transform.parent != null)
+        {
+            hpBarImage.transform.parent.gameObject.SetActive(true);
         }
     }
 
@@ -189,7 +233,11 @@ public abstract class EnemyLGD : MonoBehaviour
         // }
 
         // Apply an instant force
-        rb.linearVelocity = Vector2.zero; // Reset velocity before applying new force
+#if UNITY_6000_0_OR_NEWER
+        rb.linearVelocity = Vector2.zero; // Reset velocity truoc khi apply force moi
+#else
+        rb.velocity = Vector2.zero;
+#endif
         rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse);
 
         // Wait for the knockback duration
@@ -198,7 +246,11 @@ public abstract class EnemyLGD : MonoBehaviour
         // Stop the knockback movement
         if (rb != null)
         {
+#if UNITY_6000_0_OR_NEWER
             rb.linearVelocity = Vector2.zero;
+#else
+            rb.velocity = Vector2.zero;
+#endif
         }
 
         // // Re-enable AI movement
@@ -231,11 +283,31 @@ public abstract class EnemyLGD : MonoBehaviour
         // Logic roi vat pham
         if (itemDropPrefab != null && Random.value < itemDropChance)
         {
-            Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
+            // Thu spawn tu pool truoc
+            if (!string.IsNullOrEmpty(itemDropTag) && ObjectPooler.Instance != null)
+            {
+                GameObject drop = ObjectPooler.Instance.SpawnFromPool(itemDropTag, transform.position, Quaternion.identity);
+                // Neu pool tra ve null (do chua config pool), fallback ve Instantiate
+                if (drop == null)
+                {
+                    Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
+                }
+            }
+            else
+            {
+                Instantiate(itemDropPrefab, transform.position, Quaternion.identity);
+            }
         }
 
-        // Huy doi tuong enemy
-        Destroy(gameObject);
+        // Huy doi tuong enemy hoac tra ve pool
+        if (!string.IsNullOrEmpty(poolTag) && ObjectPooler.Instance != null)
+        {
+            ObjectPooler.Instance.ReturnToPool(poolTag, gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
     
 }

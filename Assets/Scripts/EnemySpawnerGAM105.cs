@@ -65,37 +65,55 @@ public class EnemySpawnerGAM105 : MonoBehaviour
             // 55% chance tao ra Slime
             if (rand < 0.55f)
             {
-                spawned = Instantiate(slimePrefab, pos, Quaternion.identity);
+                spawned = ObjectPooler.Instance.SpawnFromPool("Slime", pos, Quaternion.identity);
+                if (spawned == null) spawned = Instantiate(slimePrefab, pos, Quaternion.identity); // Fallback neu pool bi loi
+
                 var slime = spawned.GetComponent<EnemyGAM105>();
-                if (slime != null && slimeDataList.Count > levelIdx)
+                if (slime != null)
                 {
-                    slime.SetInfo(slimeDataList[levelIdx]);
+                    slime.poolTag = "Slime"; // Set tag cho pool
+                    if (slimeDataList.Count > levelIdx)
+                    {
+                        slime.SetInfo(slimeDataList[levelIdx]);
+                    }
                 }
             }
             // 33% chance tao ra BasicEnemy
             else if (rand < 0.88f)
             {
-                spawned = Instantiate(basicEnemyPrefab, pos, Quaternion.identity);
+                spawned = ObjectPooler.Instance.SpawnFromPool("BasicEnemy", pos, Quaternion.identity);
+                if (spawned == null) spawned = Instantiate(basicEnemyPrefab, pos, Quaternion.identity); // Fallback neu pool bi loi
+
                 var basic = spawned.GetComponent<BasicEnemy>();
-                if (basic != null && basicEnemyDataList.Count > levelIdx)
+                if (basic != null)
                 {
-                    basic.levelStats = new EnemyInfomationGAM105[] { basicEnemyDataList[levelIdx] };
+                    basic.poolTag = "BasicEnemy"; // Set tag cho pool
+                    if (basicEnemyDataList.Count > levelIdx)
+                    {
+                        basic.levelStats = new EnemyInfomationGAM105[] { basicEnemyDataList[levelIdx] };
+                    }
                 }
             }
             // 11% chance tao ra Orc
             else if (rand < 0.99f)
             {
-                spawned = Instantiate(orcPrefab, pos, Quaternion.identity);
+                spawned = ObjectPooler.Instance.SpawnFromPool("Orc", pos, Quaternion.identity);
+                if (spawned == null) spawned = Instantiate(orcPrefab, pos, Quaternion.identity); // Fallback neu pool bi loi
+
                 var orc = spawned.GetComponent<global::OrcEnemy>();
-                if (orc != null && orcDataList.Count > levelIdx)
+                if (orc != null)
                 {
-                    orc.SetInfo(orcDataList[levelIdx]);
+                    orc.poolTag = "Orc"; // Set tag cho pool
+                    if (orcDataList.Count > levelIdx)
+                    {
+                        orc.SetInfo(orcDataList[levelIdx]);
+                    }
                 }
             }
             // 1% reserved de spawn Boss (CHUA LAM)
             else
             {
-                // Debug.LogWarning("Boss spawning logic not implemented yet!");
+                // Debug.LogWarning("Logic de spawn boss chua co!");
             }
 
             if (spawned != null && popAudio != null)

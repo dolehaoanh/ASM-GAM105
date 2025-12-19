@@ -131,20 +131,20 @@ public class GameManagerGam105 : MonoBehaviour
         OnScoreChanged?.Invoke(Score);
     }
 
-    // --- NEW: Method to add a new high score entry ---
+    // --- Method de them entry moi vao highscore ---
     public void AddHighScore(string playerName)
     {
         HighScores.entries.Add(new HighScoreEntry { name = playerName, score = Score });
-        // Sort the list so the highest scores are first
+        // Sap xep danh sach de danh sach diem cao nhat o tren dau
         HighScores.entries.Sort((a, b) => b.score.CompareTo(a.score));
 
-        // Optional: Keep only the top 10 scores
+        // Chi giu lai top 10 diem cao nhat
         if (HighScores.entries.Count > 10)
         {
             HighScores.entries.RemoveRange(10, HighScores.entries.Count - 10);
         }
 
-        SaveData(); // Save data sau khi thêm high score mới
+        SaveData(); // Luu data sau khi them highscore moi
     }
 
     public void AddCoin(int amount = 1)
@@ -270,21 +270,32 @@ public class GameManagerGam105 : MonoBehaviour
 
             if (dangerWarningText != null)
             {
+                // Kiem tra xem font da duoc gan chuwa de tranh warning "Can't Generate Mesh"
+                if (dangerWarningText.font == null)
+                {
+                    // Thu load font mang dinh neu chua co font nao dc gan
+                    TMP_FontAsset defaultFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+                    if (defaultFont != null)
+                    {
+                        dangerWarningText.font = defaultFont;
+                    }
+                }
+
                 // Format: ! DANGER 3.00 !
                 dangerWarningText.text = $"! DANGER {timeRemaining:F2} !";
             }
         }
     }
 
-    // New coroutine for continuous flashing (infinite loop until stopped by HideDangerWarning)
+    // Coroutine moi de nhap nhay lien tuc (vong lap vo han cho den khi bi dung boi HideDangerWarning)
     private IEnumerator DangerFlashLoop()
     {
         OnDangerZoneStatusChanged?.Invoke(true);
 
-        // Play Sound (Looping)
+        // Phat am thanh (Lap vo han)
         if (sfxAudioSource && dangerWarningClip)
         {
-            // Only play if not already playing the correct clip
+            // Chi chay neu chua phat am thanh hoac clip hien tai khong phai la dangerWarningClip
             if (!sfxAudioSource.isPlaying || sfxAudioSource.clip != dangerWarningClip)
             {
                 sfxAudioSource.clip = dangerWarningClip;
@@ -293,7 +304,7 @@ public class GameManagerGam105 : MonoBehaviour
             }
         }
 
-        // Flashing Loop
+        // Vong lap hieu ung nhap nhay
         while (true)
         {
             if (dangerWarningUIGameObject != null)

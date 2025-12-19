@@ -51,26 +51,31 @@ public class ObjectPooler : MonoBehaviour
 
         Queue<GameObject> poolQueue = poolDictionary[tag];
 
-        // Nếu queue rỗng hoặc tất cả các đối tượng đều active --> tạo mới
-        if (poolQueue.Count == 0 || poolQueue.Peek().activeInHierarchy)
+        // Nếu queue rỗng, tạo mới (Expand Pool)
+        if (poolQueue.Count == 0)
         {
-            // Tìm kiếm cài đặt pool gốc để lấy prefab
             Pool p = pools.Find(pool => pool.tag == tag);
             if (p != null)
             {
-                Debug.LogWarning($"Pool '{tag}' is empty. Expanding pool size.");
+                // Debug.LogWarning($"Pool '{tag}' dang rong. Thuc hien mo rong kich thuoc pool.");
                 GameObject newObj = Instantiate(p.prefab);
-                // Chú ý: Đối tượng mới sẽ được sử dụng ngay lập tức và không được thêm vào queue ở chỗ này
-                // Nó sẽ được trả về pool khi bị deactivate.
                 newObj.transform.position = position;
                 newObj.transform.rotation = rotation;
+                newObj.SetActive(true);
                 return newObj;
             }
-            return null; // Không thể xảy ra, nhưng để an toàn thì vẫn giữ lại
+            return null;
         }
 
-        // Dequeue đối tượng từ pool, cần làm vì queue có thể rỗng
         GameObject objectToSpawn = poolQueue.Dequeue();
+
+        // Đảm bảo object chưa active (phòng trường hợp lỗi logic ở đâu đó)
+        if (objectToSpawn.activeInHierarchy)
+        {
+             // Nếu object đang active mà lại nằm trong queue, có thể do lỗi logic. 
+             // cứ dùng nó, nhưng reset lại.
+             objectToSpawn.SetActive(false);
+        }
 
         objectToSpawn.SetActive(true);
         objectToSpawn.transform.position = position;
@@ -79,13 +84,12 @@ public class ObjectPooler : MonoBehaviour
         return objectToSpawn;
     }
 
-    // METHOD MỚI: Để trả đối tượng về pool
     public void ReturnToPool(string tag, GameObject objectToReturn)
     {
         if (!poolDictionary.ContainsKey(tag))
         {
             Debug.LogWarning("Pool với tag " + tag + " không tồn tại.");
-            Destroy(objectToReturn); // Huỷ nếu pool không tồn tại
+            Destroy(objectToReturn);
             return;
         }
 

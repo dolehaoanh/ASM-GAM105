@@ -82,7 +82,10 @@ public class DangerZone : MonoBehaviour
         {
             if (isUnlocked) return;
 
+            // Reset bat ky coroutine cu nao dang chay (mac du Exit da xu ly, nhung de cho chac)
             if (countdownCoroutine != null) StopCoroutine(countdownCoroutine);
+            
+            // Bat dau dem nguoc moi tu dau
             countdownCoroutine = StartCoroutine(CountdownRoutine());
         }
     }
@@ -100,12 +103,15 @@ public class DangerZone : MonoBehaviour
             if (GameManagerGam105.Instance != null)
             {
                 GameManagerGam105.Instance.HideDangerWarning();
+                // Reset UI ve trang thai mac dinh hoac an di de lan sau hien thi dung
+                // (Tuy thuoc vao implementation cua GameManager, nhung Hide thuong la du)
             }
         }
     }
 
     private IEnumerator CountdownRoutine()
     {
+        // Luon bat dau timer tu gia tri unlockTime
         float timer = unlockTime;
 
         while (timer > 0)

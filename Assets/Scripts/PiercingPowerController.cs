@@ -10,6 +10,7 @@ public class PiercingPowerManager : MonoBehaviour
 
     [Tooltip("Neu dat > 0 thi power-up se tu dong het han sau khoang thoi gian nay (giay). Dat bang 0 de vinh vien.")]
     public float defaultDuration;
+    [SerializeField] private float cooldownDuration = 5f;
 
     [Header("Tham chieu den UI")]
     [Tooltip("Prefab chua chua script PowerUpIcon.")]
@@ -17,6 +18,8 @@ public class PiercingPowerManager : MonoBehaviour
 
     private PowerUpIcon uiInstance;
     private float timeLeft;
+    private float cooldownTimeLeft;
+    private bool isInCooldown;
 
     private void Awake()
     {
@@ -30,12 +33,37 @@ public class PiercingPowerManager : MonoBehaviour
 
     private void Update()
     {
-        if (!IsActive || timeLeft <= 0f) return;
+        if (uiInstance == null) return;
 
-        timeLeft -= Time.deltaTime;
-        if (timeLeft <= 0f)
+        if (IsActive && !isInCooldown)
         {
-            Disable();
+            // Flashing effect when active
+            float alpha = 0.3f + Mathf.PingPong(Time.time * 5f, 0.7f);
+            uiInstance.SetFillAmount(1f);
+            uiInstance.SetFillColor(Color.white);
+            uiInstance.SetFillAlpha(alpha);
+            uiInstance.SetBackgroundVisible(false);
+
+            timeLeft -= Time.deltaTime;
+            if (timeLeft <= 0f)
+            {
+                StartCooldown();
+            }
+        }
+        else if (isInCooldown)
+        {
+            cooldownTimeLeft -= Time.deltaTime;
+            if (cooldownTimeLeft <= 0f)
+            {
+                EndCooldown();
+            }
+
+            // Calculate fill amount (0 to 1)
+            float progress = 1f - (cooldownTimeLeft / cooldownDuration);
+            uiInstance.SetFillAmount(progress);
+            uiInstance.SetFillColor(Color.gray);
+            uiInstance.SetFillAlpha(1f);
+            uiInstance.SetBackgroundVisible(true);
         }
     }
 
@@ -49,26 +77,36 @@ public class PiercingPowerManager : MonoBehaviour
         }
 
         IsActive = true;
-        timeLeft = duration < 0f ? defaultDuration : duration;
+        isInCooldown = false;
+        
+        // Xac dinh thoi gian ton tai
+        float d = duration < 0f ? defaultDuration : duration;
+        // Neu duration = 0 (vinh vien) nhung muon co cooldown loop, ta phai gan gia tri mac dinh (vd: 5s)
+        if (d <= 0f) d = 5f; 
+        
+        timeLeft = d;
+        cooldownTimeLeft = 0f;
 
         if (uiInstance != null)
         {
             uiInstance.SetFillAmount(1f);
             uiInstance.SetFillColor(Color.white);
+            uiInstance.SetFillAlpha(1f);
             uiInstance.SetBackgroundVisible(false);
         }
     }
 
-    private void Disable()
+    private void StartCooldown()
     {
         IsActive = false;
-        timeLeft = 0f;
-        
-        // Them: lam mo hoac bo UI khi het han
-        if (uiInstance != null)
-        {
-            uiInstance.SetFillColor(Color.gray);
-            uiInstance.SetBackgroundVisible(true);
-        }
+        isInCooldown = true;
+        cooldownTimeLeft = cooldownDuration;
+    }
+
+    private void EndCooldown()
+    {
+        isInCooldown = false;
+        cooldownTimeLeft = 0f;
+        Enable();
     }
 }

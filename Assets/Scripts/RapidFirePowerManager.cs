@@ -9,7 +9,7 @@ public class RapidFirePowerManager : MonoBehaviour
     public bool IsActive { get; private set; }
 
     [Header("Thiet lap Rapid Fire")]
-    [SerializeField] private float rapidFireDuration = 8f;
+    [SerializeField] private float rapidFireDuration = 4f;
     [SerializeField] private float cooldownDuration = 5f;
     
     [Header("Tham chieu den UI")]

@@ -36,6 +36,32 @@ public class BasicEnemy : EnemyLGD
         }
     }
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        isDying = false;
+        
+        // Reset mau sac sprite
+        var spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = Color.white; // Gia su mau goc la trang
+        }
+
+        // Reset Animator neu can
+        if (_animator != null)
+        {
+            _animator.Rebind();
+            _animator.Update(0f);
+        }
+
+        // Re-init health neu can thiet (tuy thuoc vao logic game, co the muon giu level cu hoac reset)
+        if (levelStats.Length > 0)
+        {
+            InitializeHealth(levelStats[currentLevel].maxHealth);
+        }
+    }
+
     protected override void Update()
     {
         // Neu da chet thi khong di chuyen

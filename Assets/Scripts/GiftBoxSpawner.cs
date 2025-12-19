@@ -7,6 +7,7 @@ public class GiftBoxSpawner : MonoBehaviour
     [SerializeField] private GameObject giftBoxPrefab;
     [SerializeField] private float minSpawnTime = 33f;
     [SerializeField] private float maxSpawnTime = 177f;
+    [SerializeField] private LayerMask obstacleLayer; // Layer cua tuong/chuong ngai vat
 
     private GameObject activeGiftBox; // Track gift box da duoc spawn
 
@@ -42,19 +43,44 @@ public class GiftBoxSpawner : MonoBehaviour
         Vector3 bottomLeft = mainCamera.ViewportToWorldPoint(new Vector3(0.1f, 0.1f, mainCamera.nearClipPlane));
         Vector3 topRight = mainCamera.ViewportToWorldPoint(new Vector3(0.9f, 0.9f, mainCamera.nearClipPlane));
 
-        float randomX = Random.Range(bottomLeft.x, topRight.x);
-        float randomY = Random.Range(bottomLeft.y, topRight.y);
+        Vector3 spawnPosition = Vector3.zero;
+        bool validPositionFound = false;
+        int attempts = 0;
 
-        Vector3 spawnPosition = new Vector3(randomX, randomY, 0);
-
-        // Spawn and track the box
-        activeGiftBox = Instantiate(giftBoxPrefab, spawnPosition, Quaternion.identity);
-
-        // Listen for box destruction (de clear reference)
-        GiftBox giftBoxScript = activeGiftBox.GetComponent<GiftBox>();
-        if (giftBoxScript != null)
+        // Thu tim vi tri hop le toi da 10 lan
+        while (!validPositionFound && attempts < 10)
         {
-            giftBoxScript.OnPickedUp += HandleGiftBoxPickedUp;
+            attempts++;
+            float randomX = Random.Range(bottomLeft.x, topRight.x);
+            float randomY = Random.Range(bottomLeft.y, topRight.y);
+            Vector3 candidatePos = new Vector3(randomX, randomY, 0);
+
+            // Kiem tra xem co va cham voi obstacle khong (ban kinh 0.5f)
+            // Neu obstacleLayer chua duoc set, no se check tat ca cac layer (mac dinh)
+            Collider2D hit = Physics2D.OverlapCircle(candidatePos, 0.5f, obstacleLayer);
+            
+            if (hit == null)
+            {
+                spawnPosition = candidatePos;
+                validPositionFound = true;
+            }
+        }
+
+        if (validPositionFound)
+        {
+            // Spawn and track the box
+            activeGiftBox = Instantiate(giftBoxPrefab, spawnPosition, Quaternion.identity);
+
+            // Listen for box destruction (de clear reference)
+            GiftBox giftBoxScript = activeGiftBox.GetComponent<GiftBox>();
+            if (giftBoxScript != null)
+            {
+                giftBoxScript.OnPickedUp += HandleGiftBoxPickedUp;
+            }
+        }
+        else
+        {
+            Debug.LogWarning("GiftBoxSpawner: Khong tim thay vi tri spawn hop le sau 10 lan thu!");
         }
     }
 

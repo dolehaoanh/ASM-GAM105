@@ -12,7 +12,7 @@ public class PlayerGunGAM105 : MonoBehaviour
 
     [Header("Gun Stats - Thong so sung")]
     [SerializeField] private float fireRate = 0.55f;
-    [SerializeField] private float rapidFireRate = 0.15f; // Fire rate when rapid fire is active
+    [SerializeField] private float rapidFireRate = 0.05f; // Fire rate khi rapid fire o trang thai active
     [SerializeField] private int maxAmmo = 30;
     [SerializeField] private float minFireRate = float.Epsilon; // Gia tri fire rate toi thieu
 
