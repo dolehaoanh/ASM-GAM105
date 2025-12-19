@@ -131,7 +131,7 @@ public class MinimapBorder : MonoBehaviour
     
     void OnDestroy()
     {
-        // Don dep RT neu ta tao ra no
+        // Don dep RT neu da tao ra no
         if (_renderTexture != null && _miniCamera != null && _miniCamera.targetTexture == _renderTexture)
         {
             _miniCamera.targetTexture = null;

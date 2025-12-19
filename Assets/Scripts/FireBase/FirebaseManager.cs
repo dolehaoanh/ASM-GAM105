@@ -5,7 +5,6 @@ using Firebase.Auth;
 using Firebase.Database;
 using System;
 using System.Collections.Generic;
-using Unity.Android.Gradle.Manifest;
 public class FirebaseManager : MonoBehaviour
 {
     public static FirebaseManager fb;
