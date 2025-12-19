@@ -51,8 +51,21 @@ public class ObjectPooler : MonoBehaviour
 
         Queue<GameObject> poolQueue = poolDictionary[tag];
 
-        // Nếu queue rỗng, tạo mới (Expand Pool)
-        if (poolQueue.Count == 0)
+        GameObject objectToSpawn = null;
+
+        // Loop cho den khi tim thay mot object hop le hoac queue rong
+        while (poolQueue.Count > 0)
+        {
+            objectToSpawn = poolQueue.Dequeue();
+            // Kiem tra neu object khong phai null (chua bi destroy ngoai y muon)
+            if (objectToSpawn != null)
+            {
+                break;
+            }
+        }
+
+        // Nếu queue rỗng hoặc tất cả object trong queue đã bị destroy -> tạo mới
+        if (objectToSpawn == null)
         {
             Pool p = pools.Find(pool => pool.tag == tag);
             if (p != null)
@@ -66,8 +79,6 @@ public class ObjectPooler : MonoBehaviour
             }
             return null;
         }
-
-        GameObject objectToSpawn = poolQueue.Dequeue();
 
         // Đảm bảo object chưa active (phòng trường hợp lỗi logic ở đâu đó)
         if (objectToSpawn.activeInHierarchy)

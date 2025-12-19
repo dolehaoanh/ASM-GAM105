@@ -186,6 +186,8 @@ public class PlayerGunGAM105 : MonoBehaviour
                 damageToDeal = playerController.Atk;
             }
             bulletDamage.damage = damageToDeal;
+            // FIX: Dat pool tag de WeaponDamage tra ve pool thay vi destroy
+            bulletDamage.poolTag = "PlayerBullet";
         }
 
         if (gunShotAudioClip != null)

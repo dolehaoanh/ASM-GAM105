@@ -11,6 +11,9 @@ public class WeaponDamage : MonoBehaviour
     [Tooltip("Bat (true) cho projectile de destroy on Hit")]
     public bool destroyOnHit = false;
 
+    [Tooltip("Neu duoc gan, object se duoc tra ve pool thay vi destroy.")]
+    public string poolTag;
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         //Tim kiem enemy component tren object vua hit
@@ -24,9 +27,16 @@ public class WeaponDamage : MonoBehaviour
             //Xoa neu la projectile (Ticked box destroyOnHit)
             if (destroyOnHit)
             {
-                Destroy(gameObject);
+                if (!string.IsNullOrEmpty(poolTag) && ObjectPooler.Instance != null)
+                {
+                    ObjectPooler.Instance.ReturnToPool(poolTag, gameObject);
+                }
+                else
+                {
+                    Destroy(gameObject);
+                }
             }
-            // else: do nothing, bullet passes through
+            // else: khong lam gi ca, dan tiep tuc xuyen qua
         }
     }
 }

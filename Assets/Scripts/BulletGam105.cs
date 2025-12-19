@@ -24,11 +24,23 @@ public class BulletGam105 : MonoBehaviour
 
     private SpriteRenderer sr;
     private WeaponDamage weaponDamage;
+    private Animator animator; // Them tham chieu Animator
 
     private void Awake()
     {
+        // FIX: Tim SpriteRenderer o ca object con (Visuals) de an toan hon
         sr = GetComponent<SpriteRenderer>();
+        if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
+
+        // FIX: Tu dong lay sprite mac dinh neu chua duoc gan trong Inspector
+        if (normalSprite == null && sr != null)
+        {
+            normalSprite = sr.sprite;
+        }
+
         weaponDamage = GetComponent<WeaponDamage>();
+        animator = GetComponent<Animator>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
     }
 
     // OnEnable được gọi khi đối tượng active (bao gồm cả từ pool)
@@ -36,6 +48,15 @@ public class BulletGam105 : MonoBehaviour
     {
         // Bắt đầu timer để deactive
         StartCoroutine(DeactivateAfterTime(lifetime));
+
+        // FIX: Tu dong kiem tra trang thai Piercing ngay khi spawn
+        // --> dam bao sprite duoc set dung ngay lap tuc, ke ca khi PlayerGun chua kip goi SetPiercing
+        // --> nhu vay tat ca dan dc spawn khi PiercingPower active se co hinh dung tuong ung chu ko dung hinh mac dinh
+
+        if (PiercingPowerManager.Instance != null)
+        {
+            SetPiercing(PiercingPowerManager.Instance.IsActive);
+        }
     }
 
     private void Update()
@@ -71,10 +92,26 @@ public class BulletGam105 : MonoBehaviour
     public void SetPiercing(bool piercingEnabled)
     {
         canPierce = piercingEnabled;
+        
+        // FIX: Disable Animator neu co, de tranh viec Animator override sprite
+        if (animator != null)
+        {
+            animator.enabled = !piercingEnabled;
+        }
+
         if (sr != null)
         {
             // Thay doi sprite thay vi mau sac
-            sr.sprite = piercingEnabled ? piercingSprite : normalSprite;
+            if (piercingEnabled)
+            {
+                // Chi thay doi neu co sprite piercing, tranh bi mat hinh
+                if (piercingSprite != null) sr.sprite = piercingSprite;
+            }
+            else
+            {
+                // Tra ve sprite thuong
+                if (normalSprite != null) sr.sprite = normalSprite;
+            }
         }
     }
 }
