@@ -42,7 +42,7 @@ public class PiercingPowerManager : MonoBehaviour
             uiInstance.SetFillAmount(1f);
             uiInstance.SetFillColor(Color.white);
             uiInstance.SetFillAlpha(alpha);
-            uiInstance.SetBackgroundVisible(false);
+            uiInstance.SetBackgroundVisible(true);
 
             timeLeft -= Time.deltaTime;
             if (timeLeft <= 0f)
@@ -92,7 +92,7 @@ public class PiercingPowerManager : MonoBehaviour
             uiInstance.SetFillAmount(1f);
             uiInstance.SetFillColor(Color.white);
             uiInstance.SetFillAlpha(1f);
-            uiInstance.SetBackgroundVisible(false);
+            uiInstance.SetBackgroundVisible(true);
         }
     }
 

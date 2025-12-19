@@ -54,7 +54,7 @@ public class RapidFirePowerManager : MonoBehaviour
             uiInstance.SetFillAmount(1f);
             uiInstance.SetFillColor(Color.white); // Mau goc
             uiInstance.SetFillAlpha(alpha);
-            uiInstance.SetBackgroundVisible(false);
+            uiInstance.SetBackgroundVisible(true);
         }
         else if (isInCooldown)
         {
@@ -93,6 +93,7 @@ public class RapidFirePowerManager : MonoBehaviour
             uiInstance.SetFillAmount(1f);
             uiInstance.SetFillColor(Color.white);
             uiInstance.SetFillAlpha(1f);
+            uiInstance.SetBackgroundVisible(true);
         }
     }
 
