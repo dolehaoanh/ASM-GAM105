@@ -4,14 +4,14 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Camera))]
 public class MinimapBorder : MonoBehaviour
 {
-    [Header("Border Settings")]
-    [Tooltip("Width of the border in pixels.")]
+    [Header("Thiet lap vien minimap")]
+    [Tooltip("Do rong cua vien tinh bang pixels.")]
     [SerializeField] private float borderWidth = 5f;
-    [Tooltip("Color of the border.")]
+    [Tooltip("Mau vien minimap.")]
     [SerializeField] private Color borderColor = Color.white;
-    [Tooltip("Resolution of the minimap texture.")]
+    [Tooltip("Do phan giai cua minimap texture.")]
     [SerializeField] private int textureResolution = 512;
-    [Tooltip("If true, attempts to find an existing Canvas. If false, creates a new one.")]
+    [Tooltip("Neu la true, thi se tim mot Canvas da ton tai. Neu la false, se tao mot Canvas moi.")]
     [SerializeField] private bool useExistingCanvas = true;
 
     private Camera _miniCamera;
@@ -27,23 +27,23 @@ public class MinimapBorder : MonoBehaviour
 
     void SetupMinimapUI()
     {
-        // 1. Capture current viewport rect (Where the user placed the camera on screen)
-        // We use this to position our UI element in the exact same spot.
+        // 1. 'Capture' viewport rect hien tai (noi user dat camera tren man hinh)
+        // Su dung thong tin nay de dat UI element vao cung vi tri chinh xac.
         Rect viewportRect = _miniCamera.rect;
 
-        // 2. Create RenderTexture
+        // 2. Tao RenderTexture
         if (_miniCamera.targetTexture != null)
         {
             _renderTexture = _miniCamera.targetTexture;
         }
         else
         {
-            // FIX: Calculate aspect ratio from the screen viewport to prevent distortion
+            // Tinh toan ti le khung hinh tu viewport man hinh de tranh bien dang
             float rectWidth = Screen.width * viewportRect.width;
             float rectHeight = Screen.height * viewportRect.height;
             float aspect = (rectHeight > 0) ? rectWidth / rectHeight : 1f;
 
-            // Adjust RT width to match the screen aspect ratio
+            // Dieu chinh chieu rong cua RT (RenderTexture) de phu hop ti le man hinh
             int rtHeight = textureResolution;
             int rtWidth = Mathf.RoundToInt(textureResolution * aspect);
 
@@ -51,13 +51,13 @@ public class MinimapBorder : MonoBehaviour
             _miniCamera.targetTexture = _renderTexture;
         }
 
-        // IMPORTANT: Reset camera rect to full so it draws to the entire texture
+        // QUAN TRONG: Reset camera rect ve full de ve toan bo texture
         _miniCamera.rect = new Rect(0, 0, 1, 1);
 
-        // 3. Find or Create Canvas
+        // 3. Tim hoac tao Canvas
         Canvas canvas = null;
         
-        // Try to find a ScreenSpaceOverlay canvas specifically, to avoid WorldSpace canvases
+        // Thu tim mot Canvas ScreenSpaceOverlay cu the, de tranh Canvas WorldSpace hoac ScreenSpaceCamera
         if (useExistingCanvas)
         {
             Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
@@ -74,13 +74,13 @@ public class MinimapBorder : MonoBehaviour
         if (canvas == null)
         {
             GameObject canvasObj = new GameObject("MinimapCanvas");
-            // Set layer to UI
+            // Dat layer thanh UI
             int uiLayer = LayerMask.NameToLayer("UI");
             if (uiLayer > -1) canvasObj.layer = uiLayer;
             
             canvas = canvasObj.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100; // Ensure it's on top of most things
+            canvas.sortingOrder = 100; // Dam bao no o tren cung cua phan lon cac doi tuong UI khac trong canvas
             
             CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -89,28 +89,28 @@ public class MinimapBorder : MonoBehaviour
             canvasObj.AddComponent<GraphicRaycaster>();
         }
 
-        // 4. Create Border (Background)
+        // 4. Tao vien (nen) minimap
         GameObject borderObj = new GameObject("MinimapBorder");
-        // Set layer to UI
+        // Dat layer thanh UI
         int layerUI = LayerMask.NameToLayer("UI");
         if (layerUI > -1) borderObj.layer = layerUI;
         
         borderObj.transform.SetParent(canvas.transform, false);
-        // Ensure it draws on top of other UI elements in the same canvas
+        // Dam bao no o tren cung cua cac doi tuong UI khac trong cung mot canvas
         borderObj.transform.SetAsLastSibling(); 
         
         _borderImage = borderObj.AddComponent<Image>();
         _borderImage.color = borderColor;
 
-        // Position Border using Anchors to match the original Viewport Rect
-        // Viewport Rect is 0-1. Anchors are 0-1. Perfect match.
+        // Dat vi tri Border su dung Anchors de phu hop voi Viewport Rect goc
+        // Viewport Rect la 0-1. Anchors cung la 0-1.
         RectTransform borderRect = _borderImage.rectTransform;
         borderRect.anchorMin = viewportRect.min;
         borderRect.anchorMax = viewportRect.max;
         borderRect.offsetMin = Vector2.zero;
         borderRect.offsetMax = Vector2.zero;
 
-        // 5. Create RawImage (The Map Display)
+        // 5. Tao RawImage (Man hinh hien thi ban do)
         GameObject rawImageObj = new GameObject("MinimapImage");
         if (layerUI > -1) rawImageObj.layer = layerUI;
         
@@ -119,19 +119,19 @@ public class MinimapBorder : MonoBehaviour
         _rawImage = rawImageObj.AddComponent<RawImage>();
         _rawImage.texture = _renderTexture;
 
-        // Inset RawImage by borderWidth to reveal the border
+        // Chen RawImage vao trong border voi khoang cach borderWidth de hien thi vien
         RectTransform rawRect = _rawImage.rectTransform;
         rawRect.anchorMin = Vector2.zero;
         rawRect.anchorMax = Vector2.one;
         
-        // Positive offsetMin moves Right/Up. Negative offsetMax moves Left/Down.
+        // offsetMin co gia tri duong thi di chuyen Right/Up. Negative offsetMax thi di chuyen Left/Down.
         rawRect.offsetMin = new Vector2(borderWidth, borderWidth);
         rawRect.offsetMax = new Vector2(-borderWidth, -borderWidth);
     }
     
     void OnDestroy()
     {
-        // Clean up RT if we created it
+        // Don dep RT neu ta tao ra no
         if (_renderTexture != null && _miniCamera != null && _miniCamera.targetTexture == _renderTexture)
         {
             _miniCamera.targetTexture = null;
