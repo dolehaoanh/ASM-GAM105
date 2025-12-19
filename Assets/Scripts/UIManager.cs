@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
-    #region UI References
-    [Header("UI Elements")]
+    #region Cac Serialized Fields
+    [Header("Cac thanh phan UI")]
     [SerializeField] private TextMeshProUGUI health_Text;
     [SerializeField] private TextMeshProUGUI atk_Text;
     [SerializeField] private TextMeshProUGUI def_Text;
@@ -19,14 +19,14 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Image energyBar;
     [SerializeField] private Image healthBar;
 
-    [Header("Settings Panel")]
+    [Header("Bang Tuy Chinh")]
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private TextMeshProUGUI settingsHighScoreText;
     [SerializeField] private Slider musicVolumeSlider;
     [SerializeField] private Toggle sfxToggle;
 
 
-    [Header("High Score Board")]
+    [Header("Bang High Score")]
     [SerializeField] private GameObject highScore_Board_Panel;
     [SerializeField] private TextMeshProUGUI highScore__Board_Title;
     [SerializeField] private TextMeshProUGUI highScore__Board_Score;
@@ -38,7 +38,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject scoreEntryPrefab; // Prefab cho một dòng điểm
 
 
-    [Header("Stat Icons")]
+    [Header("Cac Icon cho Stats")]
     [SerializeField] private Image healthIcon;
     [SerializeField] private Image attackIcon;
     [SerializeField] private Image defenseIcon;
@@ -47,7 +47,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Image bowIcon;
     #endregion
 
-    #region Private State
+    #region Cac Private State
     private readonly float flashDuration = 0.2f;
     private readonly float flashAlpha = 0.3f;
     private Coroutine healthFlashRoutine;
@@ -58,7 +58,7 @@ public class UIManager : MonoBehaviour
     private readonly Dictionary<Image, float> originalAlphas = new Dictionary<Image, float>();
     #endregion
 
-    #region Event Subscriptions
+    #region Cac Event Subscriptions
     // Dang ky lang nghe Events khi UIManager duoc kich hoat
     private void OnEnable()
     {
@@ -66,11 +66,15 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnScoreChanged += UpdateScoreUI;
         // GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI; // TẠM BỎ
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
-        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // 'Subscribe' to coin event
+        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // 'Subscribe' toi coin event
         GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
         GameManagerGam105.OnTimeChanged += UpdateCountdownUI; // Dang ky lang nghe su kien thoi gian
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
-        if (nameInputField != null) nameInputField.onValueChanged.AddListener(OnNameInputValueChanged);
+        if (nameInputField != null)
+        {
+            nameInputField.onValueChanged.AddListener(OnNameInputValueChanged);
+            nameInputField.onSubmit.AddListener(OnNameSubmit);
+        }
 
         // Listen to PlayerController
         PlayerController.OnHealthChanged += UpdateHealthUI;
@@ -94,7 +98,11 @@ public class UIManager : MonoBehaviour
         GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
         GameManagerGam105.OnTimeChanged -= UpdateCountdownUI; // Huy dang ky
         if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
-        if (nameInputField != null) nameInputField.onValueChanged.RemoveListener(OnNameInputValueChanged);
+        if (nameInputField != null)
+        {
+            nameInputField.onValueChanged.RemoveListener(OnNameInputValueChanged);
+            nameInputField.onSubmit.RemoveListener(OnNameSubmit);
+        }
 
         // Huy lang nghe PlayerController
         PlayerController.OnHealthChanged -= UpdateHealthUI;
@@ -121,7 +129,7 @@ public class UIManager : MonoBehaviour
         if (submitNameButton != null)
         {
             submitNameButton.onClick.AddListener(OnSubmitName);
-            // Disable button initially
+            // Ban dau tat nut
             submitNameButton.interactable = false;
         }
     }
@@ -142,7 +150,7 @@ public class UIManager : MonoBehaviour
     }
     #endregion
 
-    #region Event Handlers
+    #region Cac Event Handlers
     // Phuong thuc moi de cap nhat dong ho
     private void UpdateCountdownUI(float timeRemaining)
     {
@@ -253,7 +261,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // PHUONG THUC MOI CHO BOW ICON TREN UI
+    // PHUONG THUC CHO BOW ICON TREN UI
     private void UpdateWeaponIcon(bool isBowActive)
     {
 
@@ -269,6 +277,13 @@ public class UIManager : MonoBehaviour
     private void ShowHighScoreBoard()
     {
         if (highScore_Board_Panel == null) return;
+
+        // An Minimap
+        GameObject minimapBorder = GameObject.Find("MinimapBorder");
+        if (minimapBorder != null)
+        {
+            minimapBorder.SetActive(false);
+        }
         
         highScore_Board_Panel.SetActive(true);
 
@@ -280,7 +295,7 @@ public class UIManager : MonoBehaviour
         highScore__Board_Title.text = "Game Over";
         highScore__Board_Score.text = GameManagerGam105.Instance.Score.ToString("n0");
 
-        // Reset and disable submit button
+        // Reset va disable nut submit
         if (submitNameButton != null)
         {
             submitNameButton.interactable = false;
@@ -295,7 +310,7 @@ public class UIManager : MonoBehaviour
     private void OnSubmitName()
     {
         string playerName = nameInputField.text;
-        // Prevent submitting if the name is empty or just whitespace
+        // Ngăn không cho gửi nếu tên trống hoặc chỉ là khoảng trắng
         if (string.IsNullOrWhiteSpace(playerName))
         {
             return;
@@ -313,6 +328,18 @@ public class UIManager : MonoBehaviour
     private void PopulateHighScoreList()
     {
         scoreListPanel.SetActive(true);
+
+        // Can chinh lai VerticalLayoutGroup neu can
+        VerticalLayoutGroup vlg = scoreListContainer.GetComponent<VerticalLayoutGroup>();
+        if (vlg != null)
+        {
+            vlg.childControlHeight = true;
+            vlg.childControlWidth = true;
+            vlg.childForceExpandHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.spacing = 10f;
+        }
 
         // Dọn dẹp mục nhập nào trước đó (nếu có) để tránh trùng lặp
         foreach (Transform child in scoreListContainer)
@@ -333,7 +360,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // NEW: Called when the name input field value changes
+    // Duoc goi khi gia tri cua name input field thay doi
     private void OnNameInputValueChanged(string newName)
     {
         if (submitNameButton != null)
@@ -341,9 +368,17 @@ public class UIManager : MonoBehaviour
             submitNameButton.interactable = !string.IsNullOrWhiteSpace(newName);
         }
     }
+
+    private void OnNameSubmit(string name)
+    {
+        if (submitNameButton != null && submitNameButton.interactable)
+        {
+            OnSubmitName();
+        }
+    }
     #endregion
 
-    #region Public Methods for UI Buttons
+    #region Cac Public Methods cho UI Buttons
     // --- Cac ham nay duoc goi tu cac nut UI (gan trong Inspector) ---
     public void Home_Button()
     {
@@ -410,7 +445,7 @@ public class UIManager : MonoBehaviour
     }
     #endregion
 
-    #region Icon Flashing Logic
+    #region Logic lam nhap nhay icon
     // Logic de lam nhap nhay icon khi chi so thay doi
     private void FlashIcon(Image icon, ref Coroutine routine)
     {
