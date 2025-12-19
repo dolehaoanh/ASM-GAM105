@@ -46,7 +46,8 @@ public class PlayerController : MonoBehaviour
     private Collider2D _playerCollider;
 
     [Header("Jump To Cursor")]
-    [SerializeField] private float jumpCooldown = 0f;
+    [SerializeField] private LayerMask jumpObstacleLayers; // Layer mask cua tuong va cac chuong ngai vat
+    [SerializeField] private float jumpCooldown = 0.5f;
     [SerializeField] private float jumpDuration = 0.5f;
     [SerializeField] private float jumpDistance = 7f; // Khoang cach nhay toi diem con tro (khong doi)
     [SerializeField] private float jumpAoeRadius = 5f;
@@ -229,16 +230,25 @@ public class PlayerController : MonoBehaviour
     // Gộp logic di chuyển và hành động bình thường vào một hàm
     private void HandleNormalMovementAndActions()
     {
-        // Jump đến hướng trỏ chuột
-        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
-        {
-            StartCoroutine(JumpToMouseCoroutine());
-        }
-
         // Input
         float inputH = Input.GetAxisRaw("Horizontal");
         float inputV = Input.GetAxisRaw("Vertical");
         Vector2 direction = new Vector2(inputH, inputV).normalized;
+
+        // Nhay
+        if (Input.GetKeyDown(KeyCode.Space) && Time.time >= _lastJumpTime + jumpCooldown)
+        {
+            Vector2 jumpDir = direction;
+            if (jumpDir == Vector2.zero)
+            {
+                if (_animator != null)
+                {
+                    jumpDir = new Vector2(_animator.GetFloat(AnimX), _animator.GetFloat(AnimY)).normalized;
+                }
+                if (jumpDir == Vector2.zero) jumpDir = Vector2.down;
+            }
+            StartCoroutine(JumpCoroutine(jumpDir));
+        }
 
         // Animation
         UpdateAnimation(direction, inputH, inputV);
@@ -572,17 +582,21 @@ public class PlayerController : MonoBehaviour
     }
 
     // Coroutine để jump
-    private IEnumerator JumpToMouseCoroutine()
+    private IEnumerator JumpCoroutine(Vector2 direction)
     {
         _lastJumpTime = Time.time;
         _isInvincible = true;
 
         Vector3 startPos = transform.position;
+        Vector3 targetPos = startPos + (Vector3)direction * jumpDistance;
 
-        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mousePos.z = 0; // Đảm bảo z = 0 cho 2D
-        Vector3 direction = (mousePos - startPos).normalized;
-        Vector3 targetPos = startPos + direction * jumpDistance;
+        // Kiem tra co chuong ngai vat khong bang RayCastHit2D
+        RaycastHit2D hit = Physics2D.Raycast(startPos, direction, jumpDistance, jumpObstacleLayers);
+        if (hit.collider != null)
+        {
+            // Neu cham vao tuong, thi nhay chi den gan cham tuong
+            targetPos = hit.point - (direction * 0.5f); // Offset 1 chut de tranh bi 'dinh' khi cham vao tuong
+        }
 
         Vector3 originalScale = Vector3.one; // Coi scale ban đầu là 1,1,1
 
