@@ -4,15 +4,17 @@ using UnityEngine.AI;
 
 public class BasicEnemy : EnemyLGD
 {
-    [Header("Hieu ungs Hinh anh")]
+    [Header("Hieu ung")]
     [SerializeField] private GameObject explosionPrefab;
+    [SerializeField] private float explosionRadius = 2f; // Ban kinh vu no
+    [SerializeField] private AudioClip explosionSound; // Am thanh no
 
     private NavMeshAgent agent;
     [Header("Stats cua Enemy")]
     public EnemyInfomationGAM105[] levelStats;
     private int currentLevel = 0;
     private Animator _animator;
-    private bool isDying = false; // BIEN CO DE KIEM SOAT TRANG THAI CHET
+    private bool isDying = false;
 
     protected override void Start()
     {
@@ -122,11 +124,11 @@ public class BasicEnemy : EnemyLGD
             yield return new WaitForSeconds(0.3f);
         }
 
-        // Gay sat thuong cho player
-        if (player != null && levelStats.Length > 0)
-        {
-            player.TakeDamage(levelStats[currentLevel].atkDmg);
-        }
+        // Gay sat thuong cho player (DA CHUYEN SANG ExplodeAndDestroy)
+        // if (player != null && levelStats.Length > 0)
+        // {
+        //     player.TakeDamage(levelStats[currentLevel].atkDmg);
+        // }
 
         // Goi coroutine no va chet (khong cong diem)
         StartCoroutine(ExplodeAndDestroy(false));
@@ -140,6 +142,51 @@ public class BasicEnemy : EnemyLGD
         if (hpBarImage != null && hpBarImage.transform.parent != null)
         {
             hpBarImage.transform.parent.gameObject.SetActive(false);
+        }
+
+        // Phat am thanh no
+        if (explosionSound != null)
+        {
+            PlaySound2D(explosionSound);
+        }
+
+        // --- XU LY SAT THUONG DIEN RONG ---
+        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(transform.position, explosionRadius);
+        foreach (var hitCollider in hitColliders)
+        {
+            if (hitCollider.gameObject == gameObject) continue;
+
+            // 1. Voi Player
+            PlayerController pc = hitCollider.GetComponent<PlayerController>();
+            if (pc != null && levelStats.Length > 0)
+            {
+                pc.TakeDamage(levelStats[currentLevel].atkDmg);
+                continue;
+            }
+
+            // 2. Voi cac Enemy khac
+            EnemyLGD enemy = hitCollider.GetComponent<EnemyLGD>();
+            if (enemy != null && levelStats.Length > 0)
+            {
+                enemy.TakeDamage(levelStats[currentLevel].atkDmg);
+                continue;
+            }
+
+            // 3. Voi coins
+            CoinPickup coin = hitCollider.GetComponent<CoinPickup>();
+            if (coin != null)
+            {
+                Destroy(coin.gameObject);
+                continue;
+            }
+
+            // 4. Voi Chest (GiftBox)
+            GiftBox chest = hitCollider.GetComponent<GiftBox>();
+            if (chest != null)
+            {
+                Destroy(chest.gameObject);
+                continue;
+            }
         }
         
         // Coi "BasicEnemyExplode" la hieu ung no
@@ -174,9 +221,23 @@ public class BasicEnemy : EnemyLGD
 
             if (currentHP <= 0f)
             {
-                // Bat dau qua trinh chet khi bi ban ha
+                // Bat dau coroutine chet khi bi giet
                 StartCoroutine(ExplodeAndDestroy(true));
             }
         }
+    }
+
+    // Helper method de phat am thanh 2D
+    private void PlaySound2D(AudioClip clip)
+    {
+        GameObject go = new GameObject("TempAudio");
+        go.transform.position = transform.position;
+        
+        AudioSource audioSource = go.AddComponent<AudioSource>();
+        audioSource.clip = clip;
+        audioSource.spatialBlend = 0f; // 2D sound
+        audioSource.Play();
+        
+        Destroy(go, clip.length);
     }
 }
