@@ -152,7 +152,7 @@ public class OrcEnemy : EnemyLGD
     {
     _animator.Play("OrcAttack");
     yield return new WaitForSeconds(0.5f);
-    player.TakeDamage(info.atkDmg);
+    PlayerController pc = player.GetComponent<PlayerController>(); if (pc) pc.TakeDamage(info.atkDmg);
     timer = info.atkCd;
     }
 

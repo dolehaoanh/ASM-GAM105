@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1965003379154980647}
   - component: {fileID: 8318520966574374573}
   - component: {fileID: 6231352945300605730}
+  - component: {fileID: 7086529321289617222}
   - component: {fileID: 8009458328291077174}
   - component: {fileID: 7087371927278228293}
   m_Layer: 8
@@ -107,7 +108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 333
---- !u!114 &8009458328291077174
+--- !u!114 &7086529321289617222
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -115,6 +116,20 @@ MonoBehaviour:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 679712854800969957}
   m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27f59d670b8144d5984f27e395bbf649, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordDamage
+  forceInstantKill: 0
+  poolTag: 
+--- !u!114 &8009458328291077174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679712854800969957}
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bd8c54bdfd8c4759b5b4bd0aceec0e2, type: 3}
   m_Name: 
@@ -1276,6 +1291,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gunWeaponObject: {fileID: 5144004942389626810}
   bowWeaponObject: {fileID: 6050084678199845471}
+  swordWeaponObject: {fileID: 7365187981978675624}
 --- !u!82 &5819253401631522276
 AudioSource:
   m_ObjectHideFlags: 0

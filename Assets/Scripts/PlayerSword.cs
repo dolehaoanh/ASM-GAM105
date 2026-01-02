@@ -6,12 +6,14 @@ public class PlayerSword : MonoBehaviour
     public float speed; // Toc do quay cua sword
 
     // --- BIEN MOI ---
-    private WeaponDamage _weaponDamage; // Tham chieu den component sat thuong
+    private WeaponDamage _weaponDamage; // Tham chieu den component sat thuong cu
+    private SwordDamage _swordDamage;   // [NEW] Tham chieu den component sat thuong moi
 
     private void Awake()
     {
-        // Lay tham chieu den component WeaponDamage tren cung object nay
+        // Lay tham chieu den cac component WeaponDamage/SwordDamage tren cung object nay
         _weaponDamage = GetComponent<WeaponDamage>();
+        _swordDamage = GetComponent<SwordDamage>();
     }
 
     void Update()
@@ -23,24 +25,33 @@ public class PlayerSword : MonoBehaviour
     // --- PHUONG THUC PUBLIC DE PLAYER CONTROLLER GOI ---
     public void UpdateDamage(float playerAttackStat)
     {
-        if (!_weaponDamage)
+        // --- LOGIC KIEM TRA INSTANT KILL MODE ---
+        var gameManager = GameManagerGam105.Instance;
+        bool isInstantKill = (gameManager && gameManager.instantKillMode);
+
+        // Uu tien cap nhat SwordDamage neu co
+        if (_swordDamage != null)
         {
-            Debug.Log("PlayerSword does not find the component WeaponDamage.");
-            return;
+            _swordDamage.forceInstantKill = isInstantKill;
+            // Khong can set damage vi no tu tinh theo HP ke dich
         }
 
-        // --- LOGIC KIEM TRA INSTANT KILL MODE ---
-        // Kiem tra xem che do Instant Kill trong GameManager co dang bat ko
-        var gameManager = GameManagerGam105.Instance;
-        if (gameManager&& gameManager.instantKillMode)
+        // Van giu ho tro cho WeaponDamage neu no ton tai (fallback)
+        if (_weaponDamage != null)
         {
-            // Neu co, gan sat thuong cuc lon de giet ke dich ngay lap tuc
-            _weaponDamage.damage = 999999f;
+            if (isInstantKill)
+            {
+                _weaponDamage.damage = 999999f;
+            }
+            else
+            {
+                _weaponDamage.damage = playerAttackStat;
+            }
         }
-        else
+        
+        if (_weaponDamage == null && _swordDamage == null)
         {
-            // Neu khong, su dung sat thuong binh thuong tu chi so ATK cua Player
-            _weaponDamage.damage = playerAttackStat;
+             Debug.Log("PlayerSword does not find any damage component (WeaponDamage or SwordDamage).");
         }
     }
 }

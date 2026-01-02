@@ -4392,6 +4392,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7365187981978675624, guid: 50f2d2fd3ee244953a0339f29cda0e57, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9122872697064222752, guid: 50f2d2fd3ee244953a0339f29cda0e57, type: 3}
       propertyPath: m_Name
       value: Player

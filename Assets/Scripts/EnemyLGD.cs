@@ -1,60 +1,62 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.AI; // Them de access NavMeshAgent
+using UnityEngine.AI;
 
-public abstract class EnemyLGD : MonoBehaviour
+public class EnemyLGD : MonoBehaviour
 {
-    // [Header("Explosion Prefab")]
-    // [SerializeField] private GameObject explosionPrefab; // CHUYEN SANG BASIC ENEMY
+    [Header("Values")]
+    public float curSpeed;
+    public Transform player;
 
-    [Header("Item Drop Settings")]
-    [Tooltip("Prefab vat pham se spawn khi enemy chet")]
+    [Header("Attack Settings")]
+    public float atk_Damage;
+    public float atk_Range;
+    public float atk_Cooldown;
+
+    public float maxHP; // FIX: De public cho de theo doi
+    public float currentHP; // Updated to public for SwordDamage access
+    [SerializeField] protected Image hpBarImage;
+
+    [Header("Visuals")]
+    public Transform enemyVisuals;
+    protected Vector3 originalVisualsScale; // Lưu scale ban đầu của visuals
+    public AudioSource soundEffect;
+
+    [Header("Item Drops (Optional)")]
+    [Tooltip("Prefab vat pham roi ra khi chet")]
     public GameObject itemDropPrefab;
-    [Range(0, 1)]
-    [Tooltip("Ti le roi vat pham (0-1)")]
-    public float itemDropChance = 0.44f;
+    [Tooltip("Ti le roi vat pham (0.0 - 1.0)")]
+    public float itemDropChance = 0.5f; // 50% mac dinh
+    [Tooltip("Neu duoc gan, script se thu lay tu ObjectPooler thay vi Instantiate")]
+    public string itemDropTag;
     
-    [Header("Thiet lap Pooling")]
-    [Tooltip("Tag cua pool de spawn/return enemy nay.")]
+    [Tooltip("Neu object nay duoc quan ly trong pool, dien Tag vao day de tra ve pool khi chet")]
     public string poolTag;
-    [Tooltip("Tag cua pool de spawn item drop (neu co).")]
-    public string itemDropTag = "Coin"; // Mac dinh la Coin
 
-    protected PlayerController player;
-    
-    // FIX: Thay doi tu GameObject sang Image de tham chieu truc tiep
-    [SerializeField] protected Image hpBarImage; 
-    
-    protected float currentHP;
-    protected float maxHP;
-
-    protected Transform enemyVisuals;
-    protected Transform enemyTransform;
-    private Vector3 originalVisualsScale; // BIEN MOI DE LUU TRU SCALE GOC
-    private Coroutine knockbackCoroutine; // To keep track of the knockback routine
-    private Coroutine stunCoroutine; // To keep track of the stun routine
+    // --- NEW: Knockback Variables ---
+    private Coroutine knockbackCoroutine;
+    private Coroutine stunCoroutine;
+    private Transform enemyTransform; // Transform cha de xoay
 
     protected virtual void Start()
     {
-        // Start chi chay 1 lan khi khoi tao, nen chuyen logic tim kiem sang Awake hoac OnEnable neu can thiet
-        // Nhung FindAnyObjectByType kha nang, nen giu o Start hoac Awake
-        if (player == null) player = FindAnyObjectByType<PlayerController>();
-        
-        enemyVisuals = transform.Find("Visuals");
-        if (enemyVisuals == null)
+        InitializeHealth(maxHP);
+
+        // Tim player neu chua gan
+        if (player == null)
         {
-            enemyVisuals = transform;
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.transform;
         }
-        
-        // FIX: Luu lai scale goc cua visuals object khi bat dau
+
+        // Lưu scale ban đầu của visuals nếu có
         if (enemyVisuals != null)
         {
             originalVisualsScale = enemyVisuals.localScale;
         }
     }
 
-    // --- RESET TRANG THAI KHI SPAWN TU POOL ---
     protected virtual void OnEnable()
     {
         // Reset cac coroutine

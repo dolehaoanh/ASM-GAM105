@@ -1,26 +1,19 @@
 using UnityEngine;
-// using UnityEngine.UI; // Khong can thiet nua
+using UnityEngine.UI;                 
+using System;                         
 
 public class WeaponSwitcher : MonoBehaviour
 {
-    // --- THEM EVENT MOI ---
-    // Event nay se thong bao cho cac script khac khi vu khi thay doi
-    // bool = true neu la Cung, bool = false neu la Sung
-    public static event System.Action<bool> OnWeaponSwitched;
-
-    [Header("Thiet lap Vu khi")]
-    [Tooltip("GameObject chua Sung")]
-    [SerializeField] private GameObject gunWeaponObject;
-    [Tooltip("GameObject chua Cung")]
-    [SerializeField] private GameObject bowWeaponObject;
-
-    // --- TAM XOA MAY DONG NAY DE KIEM TRA LOGIC MOI ---
-    // [Header("Thiet lap UI")]
-    // [Tooltip("Icon cua Cung tren UI")]
-    // [SerializeField] private Image bowIconUI;
-
-    // Bien de luu trang thai
+    public GameObject gunWeaponObject;
+    public GameObject bowWeaponObject;
+    public GameObject swordWeaponObject; // [NEW] Reference to Sword
+    
+    // public Image bowIconUI; // XOA DONG NAY, UI se do UIManager quan ly
+    
     private bool isBowEquipped = false;
+
+    // --- EVENT DE THONG BAO CHO UIMANAGER ---
+    public event Action<bool> OnWeaponSwitched; // true = bow, false = gun
 
     void Start()
     {
@@ -46,8 +39,10 @@ public class WeaponSwitcher : MonoBehaviour
 
     void SwitchToGun()
     {
-        gunWeaponObject.SetActive(true);
-        bowWeaponObject.SetActive(false);
+        if (gunWeaponObject != null) gunWeaponObject.SetActive(true);
+        if (bowWeaponObject != null) bowWeaponObject.SetActive(false);
+        if (swordWeaponObject != null) swordWeaponObject.SetActive(false);
+        
         // if (bowIconUI != null) bowIconUI.enabled = false; // XOA DONG NAY
         isBowEquipped = false;
         OnWeaponSwitched?.Invoke(false); // Thong bao rang Sung da duoc trang bi
@@ -55,10 +50,23 @@ public class WeaponSwitcher : MonoBehaviour
 
     void SwitchToBow()
     {
-        gunWeaponObject.SetActive(false);
-        bowWeaponObject.SetActive(true);
+        if (gunWeaponObject != null) gunWeaponObject.SetActive(false);
+        if (bowWeaponObject != null) bowWeaponObject.SetActive(true);
+        if (swordWeaponObject != null) swordWeaponObject.SetActive(false);
+
         // if (bowIconUI != null) bowIconUI.enabled = true; // XOA DONG NAY
         isBowEquipped = true;
         OnWeaponSwitched?.Invoke(true); // Thong bao rang Cung da duoc trang bi
+    }
+
+    // [NEW] Method to activate sword from PowerUp
+    public void ActivateSword()
+    {
+        if (gunWeaponObject != null) gunWeaponObject.SetActive(false);
+        if (bowWeaponObject != null) bowWeaponObject.SetActive(false);
+        if (swordWeaponObject != null) swordWeaponObject.SetActive(true);
+        
+        isBowEquipped = false; // Reset state
+        // Optional: Notify UI if needed, but for now we keep it simple
     }
 }

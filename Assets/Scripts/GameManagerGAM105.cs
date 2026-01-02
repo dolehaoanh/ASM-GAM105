@@ -233,7 +233,7 @@ public class GameManagerGam105 : MonoBehaviour
         OnPlayerDeath?.Invoke();
     }
 
-    public void SetMusicVolume(float volume)
+    public float musicVolume { get { return backgroundMusicSource != null ? backgroundMusicSource.volume : 1f; } } public void SetMusicVolume(float volume)
     {
         if (backgroundMusicSource != null)
         {

@@ -1,214 +1,167 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using TMPro; // De su dung TextMeshPro
 
 public class UIManager : MonoBehaviour
 {
-    #region Cac Serialized Fields
-    [Header("Cac thanh phan UI")]
-    [SerializeField] private TextMeshProUGUI health_Text;
-    [SerializeField] private TextMeshProUGUI atk_Text;
-    [SerializeField] private TextMeshProUGUI def_Text;
-    [SerializeField] private TextMeshProUGUI score_Text;
-    [SerializeField] private TextMeshProUGUI speed_Text;
-    [SerializeField] private TextMeshProUGUI sessionCoinsText; // Text để hiển thị số coin trong phiên chơi hiện tại
-    [SerializeField] private TextMeshProUGUI countdownText; // Text cho dong ho dem nguoc
-    [SerializeField] private Image energyBar;
-    [SerializeField] private Image healthBar;
+    #region Khai bao cac bien UI
+    [Header("Attack UI")]
+    public TMP_Text atk_Text;
+    public Image attackIcon;
 
-    [Header("Bang Tuy Chinh")]
-    [SerializeField] private GameObject settingsPanel;
-    [SerializeField] private TextMeshProUGUI settingsHighScoreText;
-    [SerializeField] private Slider musicVolumeSlider;
-    [SerializeField] private Toggle sfxToggle;
+    [Header("Defense UI")]
+    public TMP_Text def_Text;
+    public Image defenseIcon;
 
+    [Header("Soeed UI")]
+    public TMP_Text speed_Text;
+    public Image speedIcon;
 
-    [Header("Bang High Score")]
-    [SerializeField] private GameObject highScore_Board_Panel;
-    [SerializeField] private TextMeshProUGUI highScore__Board_Title;
-    [SerializeField] private TextMeshProUGUI highScore__Board_Score;
-    [SerializeField] private GameObject nameEntryPanel; // Panel để nhập tên
-    [SerializeField] private TMP_InputField nameInputField; // Input field để nhập tên
-    [SerializeField] private Button submitNameButton;
-    [SerializeField] private GameObject scoreListPanel; // Panel hiển thị danh sách điểm
-    [SerializeField] private Transform scoreListContainer; // Parent cho các mục điểm
-    [SerializeField] private GameObject scoreEntryPrefab; // Prefab cho một dòng điểm
+    [Header("Weapon UI")]
+    public Image bowIcon; // Icon cung
+    public Image swordIcon; // Icon kiem (Neu can)
 
+    [Header("Volume Settings")]
+    [Tooltip("Slider dieu chinh am luong nhac nen")]
+    public Slider musicVolumeSlider;
+    [Tooltip("Toggle de tat/bat am thanh SFX")]
+    public Toggle sfxToggle;
 
-    [Header("Cac Icon cho Stats")]
-    [SerializeField] private Image healthIcon;
-    [SerializeField] private Image attackIcon;
-    [SerializeField] private Image defenseIcon;
-    [SerializeField] private Image speedIcon;
-    [SerializeField] private Image scoreIcon;
-    [SerializeField] private Image bowIcon;
-    #endregion
+    [Header("Settings Panel")]
+    public GameObject settingsPanel;
+    [Tooltip("Text hien thi High Score trong Settings Panel")]
+    public TMP_Text settingsHighScoreText;
 
-    #region Cac Private State
-    private readonly float flashDuration = 0.2f;
-    private readonly float flashAlpha = 0.3f;
-    private Coroutine healthFlashRoutine;
+    [Header("Variables")]
+    private Dictionary<Image, float> originalAlphas = new Dictionary<Image, float>();
+    private float flashDuration = 0.5f; // Thoi gian cua moi lan nhap nhay
+    private float flashAlpha = 0.3f;   // Do vu mo khi nhap nhay
+
+    // Coroutine references de tranh conflict khi flash lien tuc
     private Coroutine attackFlashRoutine;
     private Coroutine defenseFlashRoutine;
     private Coroutine speedFlashRoutine;
-    private Coroutine scoreFlashRoutine;
-    private readonly Dictionary<Image, float> originalAlphas = new Dictionary<Image, float>();
+
+    // --- NEW: High Score Board UI ---
+    [Header("High Score Board UI")]
+    [Tooltip("Panel chua toan bo bang xep hang")]
+    public GameObject highScore_Board_Panel;
+    
+    [Tooltip("Panel nhap ten nguoi choi")]
+    public GameObject nameEntryPanel;
+    [Tooltip("Input Field de nhap ten")]
+    public TMP_InputField nameInputField;
+    [Tooltip("Button xac nhan ten")]
+    public Button submitNameButton;
+
+    [Tooltip("Panel hien thi danh sach diem")]
+    public GameObject scoreListPanel;
+    [Tooltip("Container (Content) de chua cac dong diem")]
+    public Transform scoreListContainer;
+    [Tooltip("Prefab cua mot dong diem (gom Rank, Name, Score texts)")]
+    public GameObject scoreEntryPrefab;
+
+    [Tooltip("Text tieu de cua bang (vi du: Game Over / High Score)")]
+    public TMP_Text highScore__Board_Title;
+    [Tooltip("Text hien thi diem so hien tai cua nguoi choi")]
+    public TMP_Text highScore__Board_Score;
+
     #endregion
 
-    #region Cac Event Subscriptions
-    // Dang ky lang nghe Events khi UIManager duoc kich hoat
-    private void OnEnable()
+    #region Unity Callbacks: Start, OnEnable, OnDisable
+    
+    void Awake()
     {
-        // Dang ky de listen to cac event tu GameManager
-        GameManagerGam105.OnScoreChanged += UpdateScoreUI;
-        // GameManagerGam105.OnHighScoreChanged += UpdateHighScoreUI; // TẠM BỎ
-        GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
-        GameManagerGam105.OnSessionCoinsChanged += UpdateSessionCoinsUI; // 'Subscribe' toi coin event
-        GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
-        GameManagerGam105.OnTimeChanged += UpdateCountdownUI; // Dang ky lang nghe su kien thoi gian
-        if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
-        if (nameInputField != null)
-        {
-            nameInputField.onValueChanged.AddListener(OnNameInputValueChanged);
-            nameInputField.onSubmit.AddListener(OnNameSubmit);
-        }
-
-        // Listen to PlayerController
-        PlayerController.OnHealthChanged += UpdateHealthUI;
-        PlayerController.OnEnergyChanged += UpdateEnergyUI; // THEM DANG KY LANG NGHE ENERGY
-        PlayerController.OnAttackChanged += UpdateAttackUI;
-        PlayerController.OnDefenseChanged += UpdateDefenseUI;
-        PlayerController.OnSpeedChanged += UpdateSpeedUI;
-
-        // Lang nghe su kien doi vu khi
-        WeaponSwitcher.OnWeaponSwitched += UpdateWeaponIcon;
+        // Luu lai alpha ban dau cua cac icon neu can
+        if (attackIcon != null) originalAlphas[attackIcon] = attackIcon.color.a;
+        if (defenseIcon != null) originalAlphas[defenseIcon] = defenseIcon.color.a;
+        if (speedIcon != null) originalAlphas[speedIcon] = speedIcon.color.a;
     }
 
-    // Huy dang ky de tranh memory leak khi UIManager bi huy
-    private void OnDisable()
+    void Start()
     {
-        // Huy dang ky de tranh loi
-        GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
-        // GameManagerGam105.OnHighScoreChanged -= UpdateHighScoreUI; // TẠM BỎ
-        GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
-        GameManagerGam105.OnSessionCoinsChanged -= UpdateSessionCoinsUI; // 'Unsubscribe' khỏi coin event
-        GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
-        GameManagerGam105.OnTimeChanged -= UpdateCountdownUI; // Huy dang ky
-        if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.RemoveListener(OnMusicSliderChanged);
-        if (nameInputField != null)
+        // Setup listener cho Volume Slider
+        if (musicVolumeSlider != null)
         {
-            nameInputField.onValueChanged.RemoveListener(OnNameInputValueChanged);
-            nameInputField.onSubmit.RemoveListener(OnNameSubmit);
+            // Set gia tri ban dau tu GameManager
+            if (GameManagerGam105.Instance != null)
+            {
+                musicVolumeSlider.value = GameManagerGam105.Instance.musicVolume;
+            }
+
+            musicVolumeSlider.onValueChanged.AddListener(OnMusicSliderChanged);
         }
 
-        // Huy lang nghe PlayerController
-        PlayerController.OnHealthChanged -= UpdateHealthUI;
-        PlayerController.OnEnergyChanged -= UpdateEnergyUI; // THEM HUY DANG KY
-        PlayerController.OnAttackChanged -= UpdateAttackUI;
-        PlayerController.OnDefenseChanged -= UpdateDefenseUI;
-        PlayerController.OnSpeedChanged -= UpdateSpeedUI;
+        // Setup listener cho SFX Toggle
+        if (sfxToggle != null)
+        {
+            // sfxToggle.onValueChanged.AddListener(OnSfxToggleChanged);
+        }
 
-        // Huy lang nghe su kien doi vu khi
-        WeaponSwitcher.OnWeaponSwitched -= UpdateWeaponIcon;
-    }
-
-    private void Start()
-    {
-        //An cac panel khi bat dau game
-        if (highScore_Board_Panel != null) highScore_Board_Panel.SetActive(false);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
-
-        // FIX: Thiet lap trang thai ban dau cho icon vu khi
-        // Dam bao icon cua Cung (Bow) duoc an khi game bat dau
-        UpdateWeaponIcon(false);
-
-        // Thêm listener cho nút submit
+        // --- NEW: Setup listeners cho High Score UI ---
         if (submitNameButton != null)
         {
             submitNameButton.onClick.AddListener(OnSubmitName);
-            // Ban dau tat nut
-            submitNameButton.interactable = false;
+            submitNameButton.interactable = false; // Disable cho den khi nhap ten
         }
+
+        if (nameInputField != null)
+        {
+            nameInputField.onValueChanged.AddListener(OnNameInputValueChanged);
+            nameInputField.onSubmit.AddListener(OnNameSubmit); // Cho phep an Enter de submit
+        }
+        
     }
 
-    private void Update()
+    void OnEnable()
     {
-        // Kiểm tra nếu phím Escape được nhấn
-        if (Input.GetKeyDown(KeyCode.Escape))
+        // Dang ky lang nghe cac su kien tu Game Manager hoac PlayerController
+        // (Gia su ban co EventManager hoac Action delegates trong PlayerController)
+        // Vi du: PlayerController.OnAttackChanged += UpdateAttackUI;
+        PlayerController.OnAttackChanged += UpdateAttackUI;
+        // Gia su ban them OnDefenseChanged va OnSpeedChanged vao PlayerController/Stats
+        PlayerController.OnDefenseChanged += UpdateDefenseUI; // Can implement event nay
+        PlayerController.OnSpeedChanged += UpdateSpeedUI;     // Can implement event nay
+        
+        GameManagerGam105.OnMusicVolumeChanged += UpdateVolumeSliderUI;
+        // GameManagerGam105.OnSfxMutedChanged += UpdateSfxToggleUI;
+
+        // --- DANG KY EVENT SWITCH VU KHI ---
+        // FIX: Find WeaponSwitcher instance dynamically
+        WeaponSwitcher ws = FindObjectOfType<WeaponSwitcher>();
+        if (ws != null)
         {
-            // Nếu settings panel tồn tại, đảo ngược trạng thái active của nó
-            if (settingsPanel != null)
-            {
-                bool isPanelOpening = !settingsPanel.activeSelf; // Giải thích cách hoạt động của dòng code này: nó kiểm tra trạng thái hiện tại của settingsPanel và lưu trạng thái ngược lại vào biến isPanelOpening. Nếu settingsPanel đang đóng (activeSelf là false), thì isPanelOpening sẽ là true, nghĩa là panel sẽ được mở. Ngược lại, nếu settingsPanel đang mở (activeSelf là true), thì isPanelOpening sẽ là false, nghĩa là panel sẽ được đóng.
-                settingsPanel.SetActive(isPanelOpening);
-                Time.timeScale = isPanelOpening ? 0 : 1;
-            }
+            ws.OnWeaponSwitched += UpdateWeaponIcon;
         }
+
+        // --- DANG KY EVENT CHET DE HIEN BANG DIEM ---
+        GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
+    }
+
+    void OnDisable()
+    {
+        PlayerController.OnAttackChanged -= UpdateAttackUI;
+        PlayerController.OnDefenseChanged -= UpdateDefenseUI;
+        PlayerController.OnSpeedChanged -= UpdateSpeedUI;
+        
+        GameManagerGam105.OnMusicVolumeChanged -= UpdateVolumeSliderUI;
+        // GameManagerGam105.OnSfxMutedChanged -= UpdateSfxToggleUI;
+
+        // --- HUY DANG KY EVENT SWITCH VU KHI ---
+        WeaponSwitcher ws = FindObjectOfType<WeaponSwitcher>();
+        if (ws != null)
+        {
+            ws.OnWeaponSwitched -= UpdateWeaponIcon;
+        }
+        
+        GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
     }
     #endregion
 
-    #region Cac Event Handlers
-    // Phuong thuc moi de cap nhat dong ho
-    private void UpdateCountdownUI(float timeRemaining)
-    {
-        if (countdownText != null)
-        {
-            if (timeRemaining < 0) timeRemaining = 0;
-
-            // Dinh dang thoi gian thanh "phut:giay"
-            int minutes = Mathf.FloorToInt(timeRemaining / 60);
-            int seconds = Mathf.FloorToInt(timeRemaining % 60);
-            countdownText.text = $"{minutes:00}:{seconds:00}";
-        }
-    }
-
-    // Method để update coin counter UI
-    private void UpdateSessionCoinsUI(int count)
-    {
-        if (sessionCoinsText != null)
-        {
-            sessionCoinsText.text = count.ToString();
-        }
-    }
-
-    // Phuong thuc de cap nhat UI Energy
-    private void UpdateEnergyUI(float currentEnergy, float maxEnergy)
-    {
-        if (energyBar != null && maxEnergy > 0)
-        {
-            energyBar.fillAmount = currentEnergy / maxEnergy;
-        }
-    }
-    // Phuong thuc de cap nhat UI Health
-    private void UpdateHealthUI(float currentHealth, float maxHealth)
-    {
-        if (health_Text != null)
-        {
-            // Hiển thị máu dưới dạng "100 / 100"
-            // health_Text.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";
-            FlashIcon(healthIcon, ref healthFlashRoutine);
-            // Câp nhật thanh máu thay vì hiện số
-            if (healthBar != null && maxHealth > 0)
-            {
-                healthBar.fillAmount = currentHealth / maxHealth;
-            }
-        }
-    }
-
-    // Phuong thuc duoc goi tu dong khi event OnScoreChanged duoc kich hoat
-    private void UpdateScoreUI(int newScore)
-    {
-        if (score_Text != null)
-        {
-            score_Text.text = newScore.ToString("n0");
-            FlashIcon(scoreIcon, ref scoreFlashRoutine);
-        }
-    }
-
-    // Cac phuong thuc moi de cap nhat UI cua Player
+    #region Private Methods xu ly UI updates
     private void UpdateAttackUI(float newAttack)
     {
         if (atk_Text != null)
