@@ -50,7 +50,7 @@ public class WeaponSwitcher : MonoBehaviour
 
     void SwitchToBow()
     {
-        if (gunWeaponObject != null) gunWeaponObject.SetActive(false);
+        // if (gunWeaponObject != null) gunWeaponObject.SetActive(false); // FIX: Keep gun active
         if (bowWeaponObject != null) bowWeaponObject.SetActive(true);
         if (swordWeaponObject != null) swordWeaponObject.SetActive(false);
 
@@ -62,7 +62,7 @@ public class WeaponSwitcher : MonoBehaviour
     // [NEW] Method to activate sword from PowerUp
     public void ActivateSword()
     {
-        if (gunWeaponObject != null) gunWeaponObject.SetActive(false);
+        // if (gunWeaponObject != null) gunWeaponObject.SetActive(false); // FIX: Keep gun active
         if (bowWeaponObject != null) bowWeaponObject.SetActive(false);
         if (swordWeaponObject != null) swordWeaponObject.SetActive(true);
         

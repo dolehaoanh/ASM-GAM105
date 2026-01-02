@@ -33,4 +33,4 @@ public class PowerUpIcon : MonoBehaviour
     {
         if (backgroundImage) backgroundImage.enabled = visible;
     }
-}
+    public void SetIconSprite(Sprite icon) { if (fillImage) fillImage.sprite = icon; } }

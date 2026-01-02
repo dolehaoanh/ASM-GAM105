@@ -151,3 +151,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bb631458876347d694961df152881d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SwordPowerUp
+  uiIconPrefab: {fileID: 921715537512356470, guid: 6471e351ae9af443881611371769bded, type: 3}
+  iconSprite: {fileID: -7296337056529428220, guid: 0e2eb969c75ae43109ecbb8de7fd5d58, type: 3}
+  iconColor: {r: 1, g: 1, b: 1, a: 1}
