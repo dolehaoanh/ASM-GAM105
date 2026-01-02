@@ -11,6 +11,7 @@ public class UIManager : MonoBehaviour
     [Header("Attack UI")]
     public TMP_Text atk_Text;
     public Image attackIcon;
+    [Header("Timer UI")] public TMP_Text timerText;
 
     [Header("Defense UI")]
     public TMP_Text def_Text;
@@ -139,6 +140,7 @@ public class UIManager : MonoBehaviour
 
         // --- DANG KY EVENT CHET DE HIEN BANG DIEM ---
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
+        GameManagerGam105.OnTimeChanged += UpdateTimerUI;
     }
 
     void OnDisable()
@@ -158,6 +160,7 @@ public class UIManager : MonoBehaviour
         }
         
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
+        GameManagerGam105.OnTimeChanged -= UpdateTimerUI;
     }
     #endregion
 
@@ -421,4 +424,14 @@ public class UIManager : MonoBehaviour
         }
     }
     #endregion
+
+    private void UpdateTimerUI(float timeRemaining)
+    {
+        if (timerText != null)
+        {
+            int minutes = Mathf.FloorToInt(timeRemaining / 60F);
+            int seconds = Mathf.FloorToInt(timeRemaining % 60F);
+            timerText.text = string.Format("{0:0}:{1:00}", minutes, seconds);
+        }
+    }
 }
