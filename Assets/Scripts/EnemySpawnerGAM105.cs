@@ -41,13 +41,13 @@ public class EnemySpawnerGAM105 : MonoBehaviour
             switch (rd)
             {
                 case 1:
-                    pos = new Vector3(Random.Range(player.position.x - 10f, player.position.x + 10f), player.position.y + 3f + Random.Range(1f, 3f), 0);
+                    pos = new Vector3(Random.Range(player.position.x - 10f, player.position.x + 10f), player.position.y + 6f + Random.Range(1f, 3f), 0);
                     break;
                 case 2:
                     pos = new Vector3(player.position.x + 10f + Random.Range(1f, 3f), Random.Range(player.position.y - 3f, player.position.y + 3f), 0);
                     break;
                 case 3:
-                    pos = new Vector3(Random.Range(player.position.x - 10f, player.position.x + 10f), player.position.y - 3f - Random.Range(1f, 3f), 0);
+                    pos = new Vector3(Random.Range(player.position.x - 10f, player.position.x + 10f), player.position.y - 6f - Random.Range(1f, 3f), 0);
                     break;
                 case 4:
                     pos = new Vector3(player.position.x - 10f - Random.Range(1f, 3f), Random.Range(player.position.y - 3f, player.position.y + 3f), 0);

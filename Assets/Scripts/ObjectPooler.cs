@@ -16,14 +16,6 @@ public class ObjectPooler : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-    }
-    #endregion
-
-    public List<Pool> pools;
-    public Dictionary<string, Queue<GameObject>> poolDictionary;
-
-    void Start()
-    {
         poolDictionary = new Dictionary<string, Queue<GameObject>>();
 
         foreach (Pool pool in pools)
@@ -40,6 +32,11 @@ public class ObjectPooler : MonoBehaviour
             poolDictionary.Add(pool.tag, objectPool);
         }
     }
+    #endregion
+
+    public List<Pool> pools;
+    public Dictionary<string, Queue<GameObject>> poolDictionary;
+
 
     public GameObject SpawnFromPool(string tag, Vector3 position, Quaternion rotation)
     {
@@ -80,7 +77,6 @@ public class ObjectPooler : MonoBehaviour
             return null;
         }
 
-        // Đảm bảo object chưa active (phòng trường hợp lỗi logic ở đâu đó)
         if (objectToSpawn.activeInHierarchy)
         {
              // Nếu object đang active mà lại nằm trong queue, có thể do lỗi logic. 
@@ -88,9 +84,9 @@ public class ObjectPooler : MonoBehaviour
              objectToSpawn.SetActive(false);
         }
 
-        objectToSpawn.SetActive(true);
         objectToSpawn.transform.position = position;
         objectToSpawn.transform.rotation = rotation;
+        objectToSpawn.SetActive(true);
 
         return objectToSpawn;
     }

@@ -138,6 +138,29 @@ public class BasicEnemy : EnemyLGD
     {
         isDying = true; // Dam bao trang thai chet duoc thiet lap chinh xac
         
+        // FIX: Dung di chuyen ngay lap tu khi bat dau no
+        if (agent != null)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero; // Reset NavMesh agent velocity
+        }
+
+        // Stop Rigidbody2D movement completely
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+#if UNITY_6000_0_OR_NEWER
+            rb.linearVelocity = Vector2.zero;
+#else
+            rb.velocity = Vector2.zero;
+#endif
+            rb.bodyType = RigidbodyType2D.Static; // Freeze completely
+        }
+
+        // Disable collider to prevent being pushed
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
         // An toan bo object cha cua thanh HP (bao gom ca border)
         if (hpBarImage != null && hpBarImage.transform.parent != null)
         {
@@ -200,8 +223,6 @@ public class BasicEnemy : EnemyLGD
             // Fallback: Chi spawn prefab neu khong co animator de chay state
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
-
-        if (agent != null) agent.isStopped = true;
 
         // Goi base.Die() va truyen thong tin co cong diem hay khong
         base.Die(shouldAddScore);

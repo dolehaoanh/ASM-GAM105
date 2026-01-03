@@ -37,6 +37,7 @@ public class PlayerController : MonoBehaviour
     public SpriteRenderer spriteRenderer;
     private Animator _animator;
     public Image hpBar; // Keo tha HP Bar Image vao day
+    public bool showOverheadHpBar = true; // Toggle hien thi HP bar tren dau Player
 
     // Sửa: Chỉ cần một tham chiếu đến container chứa toàn bộ vũ khí
     [Header("Weapon Visuals")]
@@ -140,6 +141,7 @@ public class PlayerController : MonoBehaviour
         _currentEnergy = maxEnergy;
 
         // KHOI TAO CAC GIA TRI BAN DAU
+        UpdateHpBarVisibility();
         UpdateAllStatsUI();
         UpdateSwordDamage(); // GOI KHI BAT DAU DE DAM BAO SWORD CO DAMAGE CHINH XAC
     }
@@ -660,6 +662,34 @@ public class PlayerController : MonoBehaviour
                 // Đổi về màu gốc
                 spriteRenderer.color = originalColor;
                 yield return new WaitForSeconds(interval);
+            }
+        }
+    }
+
+    private void OnValidate()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this == null) return;
+            UpdateHpBarVisibility();
+        };
+#endif
+    }
+
+    private void UpdateHpBarVisibility()
+    {
+        if (hpBar != null)
+        {
+            // Neu hpBar co parent va parent khong phai la Player (this.transform), thi disable parent (thuong la Background)
+            if (hpBar.transform.parent != null && hpBar.transform.parent != transform)
+            {
+                hpBar.transform.parent.gameObject.SetActive(showOverheadHpBar);
+            }
+            else
+            {
+                // Fallback: chi disable chinh no
+                hpBar.gameObject.SetActive(showOverheadHpBar);
             }
         }
     }

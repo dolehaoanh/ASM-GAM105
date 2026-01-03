@@ -12,6 +12,9 @@ public class UIManager : MonoBehaviour
     public TMP_Text atk_Text;
     public Image attackIcon;
     [Header("Timer UI")] public TMP_Text timerText;
+    [Header("Player Status")]
+    public Image hpBar;
+    public Image energyBar;
 
     [Header("Defense UI")]
     public TMP_Text def_Text;
@@ -46,7 +49,7 @@ public class UIManager : MonoBehaviour
     private Coroutine defenseFlashRoutine;
     private Coroutine speedFlashRoutine;
 
-    // --- NEW: High Score Board UI ---
+    // --- High Score Board UI ---
     [Header("High Score Board UI")]
     [Tooltip("Panel chua toan bo bang xep hang")]
     public GameObject highScore_Board_Panel;
@@ -131,8 +134,8 @@ public class UIManager : MonoBehaviour
         // GameManagerGam105.OnSfxMutedChanged += UpdateSfxToggleUI;
 
         // --- DANG KY EVENT SWITCH VU KHI ---
-        // FIX: Find WeaponSwitcher instance dynamically
-        WeaponSwitcher ws = FindObjectOfType<WeaponSwitcher>();
+        // Tim instance WeaponSwitcher mot cach dong
+        WeaponSwitcher ws = FindFirstObjectByType<WeaponSwitcher>();
         if (ws != null)
         {
             ws.OnWeaponSwitched += UpdateWeaponIcon;
@@ -141,6 +144,8 @@ public class UIManager : MonoBehaviour
         // --- DANG KY EVENT CHET DE HIEN BANG DIEM ---
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
         GameManagerGam105.OnTimeChanged += UpdateTimerUI;
+        PlayerController.OnHealthChanged += UpdateHealthUI;
+        PlayerController.OnEnergyChanged += UpdateEnergyUI;
     }
 
     void OnDisable()
@@ -153,7 +158,7 @@ public class UIManager : MonoBehaviour
         // GameManagerGam105.OnSfxMutedChanged -= UpdateSfxToggleUI;
 
         // --- HUY DANG KY EVENT SWITCH VU KHI ---
-        WeaponSwitcher ws = FindObjectOfType<WeaponSwitcher>();
+        WeaponSwitcher ws = FindFirstObjectByType<WeaponSwitcher>();
         if (ws != null)
         {
             ws.OnWeaponSwitched -= UpdateWeaponIcon;
@@ -161,6 +166,11 @@ public class UIManager : MonoBehaviour
         
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
         GameManagerGam105.OnTimeChanged -= UpdateTimerUI;
+        PlayerController.OnHealthChanged -= UpdateHealthUI;
+        PlayerController.OnEnergyChanged -= UpdateEnergyUI;
+
+        PlayerController.OnHealthChanged -= UpdateHealthUI;
+        PlayerController.OnEnergyChanged -= UpdateEnergyUI;
     }
     #endregion
 
@@ -208,7 +218,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    private void UpdateSfxToggleUI(bool isMuted) // Tạm thời chưa dùng vì khi kích hoạt thì Unity sập (crash)
+    private void UpdateSfxToggleUI(bool isMuted) // Tam thoi chua dung vi khi kich hoat thi Unity sap (crash)
     {
         if (sfxToggle != null)
         {
@@ -243,11 +253,11 @@ public class UIManager : MonoBehaviour
         
         highScore_Board_Panel.SetActive(true);
 
-        // Luôn hiển thị bảng nhập tên trước
+        // Luon hien thi bang nhap ten truoc
         nameEntryPanel.SetActive(true);
-        scoreListPanel.SetActive(false); // Tạm ẩn danh sách điểm ban đầu
+        scoreListPanel.SetActive(false); // Tam an danh sach diem ban dau
 
-        // Cập nhật tiêu đề và hiển thị điểm số
+        // Cap nhat tieu de va hien thi diem so
         highScore__Board_Title.text = "Game Over";
         highScore__Board_Score.text = GameManagerGam105.Instance.Score.ToString("n0");
 
@@ -262,25 +272,25 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // Được gọi bởi nút "Submit" trong bảng nhập tên
+    // Duoc goi boi nut "Submit" trong bang nhap ten
     private void OnSubmitName()
     {
         string playerName = nameInputField.text;
-        // Ngăn không cho gửi nếu tên trống hoặc chỉ là khoảng trắng
+        // Ngan khong cho gui neu ten trong hoac chi la khoang trang
         if (string.IsNullOrWhiteSpace(playerName))
         {
             return;
         }
 
-        // Thêm điểm số vào phần quản lý điểm
+        // Them diem so vao phan quan ly diem
         GameManagerGam105.Instance.AddHighScore(playerName);
 
-        // Ẩn bảng nhập tên và hiển thị danh sách điểm đã được điền
+        // An bang nhap ten va hien thi danh sach diem da duoc dien
         nameEntryPanel.SetActive(false);
         PopulateHighScoreList();
     }
 
-    // Điền nội dung cho danh sách điểm từ GameManager
+    // Dien noi dung cho danh sach diem tu GameManager
     private void PopulateHighScoreList()
     {
         scoreListPanel.SetActive(true);
@@ -297,7 +307,7 @@ public class UIManager : MonoBehaviour
             vlg.spacing = 10f;
         }
 
-        // Dọn dẹp mục nhập nào trước đó (nếu có) để tránh trùng lặp
+        // Don dep muc nhap nao truoc do (neu co) de tranh trung lap
         foreach (Transform child in scoreListContainer)
         {
             Destroy(child.gameObject);
@@ -307,9 +317,9 @@ public class UIManager : MonoBehaviour
         for (int i = 0; i < highScores.entries.Count; i++)
         {
             GameObject entryGO = Instantiate(scoreEntryPrefab, scoreListContainer);
-            // Tìm thành phần Text trong prefab
+            // Tim thanh phan Text trong prefab
             TMP_Text[] texts = entryGO.GetComponentsInChildren<TMP_Text>();
-            // Thứ tự mặc nhiên của prefab: 0=Rank, 1=Name, 2=Score
+            // Thu tu mac nhien cua prefab: 0=Rank, 1=Name, 2=Score
             texts[0].text = $"{i + 1}.";
             texts[1].text = highScores.entries[i].name;
             texts[2].text = highScores.entries[i].score.ToString("n0");
@@ -345,7 +355,7 @@ public class UIManager : MonoBehaviour
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-    public void HideScoreListPanel() // Ham de an panel danh sach diem khi ấn nút 'OK'
+    public void HideScoreListPanel() // Ham de an panel danh sach diem khi an nut 'OK'
 {
     if (scoreListPanel != null)
     {
@@ -359,7 +369,7 @@ public class UIManager : MonoBehaviour
         {
             settingsPanel.SetActive(true);
 
-            // --- NEW: Cập nhật high score khi mở panel ---
+            // --- Cap nhat high score khi mo panel ---
             UpdateSettingsHighScore();
             Time.timeScale = 0;
         }
@@ -372,23 +382,23 @@ public class UIManager : MonoBehaviour
         Time.timeScale = 1;
     }
 
-    // --- Phương thức riêng để cập nhật high score trong Settings ---
+    // --- Phuong thuc rieng de cap nhat high score trong Settings ---
     private void UpdateSettingsHighScore()
     {
         if (settingsHighScoreText != null && GameManagerGam105.Instance != null)
         {
-            // Lấy điểm cao nhất từ danh sách high scores
+            // Lay diem cao nhat tu danh sach high scores
             var highScores = GameManagerGam105.Instance.HighScores;
 
             if (highScores != null && highScores.entries.Count > 0)
             {
-                // Điểm cao nhất sẽ là entry đầu tiên (vì đã được sắp xếp)
+                // Diem cao nhat se la entry dau tien (vi da duoc sap xep)
                 int highestScore = highScores.entries[0].score;
                 settingsHighScoreText.text = $"{highestScore:n0}";
             }
             else
             {
-                // Nếu chưa có điểm nào
+                // Neu chua co diem nao
                 settingsHighScoreText.text = "0";
             }
         }
@@ -432,6 +442,22 @@ public class UIManager : MonoBehaviour
             int minutes = Mathf.FloorToInt(timeRemaining / 60F);
             int seconds = Mathf.FloorToInt(timeRemaining % 60F);
             timerText.text = string.Format("{0:0}:{1:00}", minutes, seconds);
+        }
+    }
+
+    private void UpdateHealthUI(float current, float max)
+    {
+        if (hpBar != null && max > 0)
+        {
+            hpBar.fillAmount = current / max;
+        }
+    }
+
+    private void UpdateEnergyUI(float current, float max)
+    {
+        if (energyBar != null && max > 0)
+        {
+            energyBar.fillAmount = current / max;
         }
     }
 }
