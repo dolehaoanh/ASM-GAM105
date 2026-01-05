@@ -11,6 +11,10 @@ public class UIManager : MonoBehaviour
     [Header("Attack UI")]
     public TMP_Text atk_Text;
     public Image attackIcon;
+    [Header("Game Info UI")]
+    public TMP_Text scoreText; // Keo tha Text Score vao day
+    public TMP_Text coinText;  // Keo tha Text Coin vao day
+
     [Header("Timer UI")] public TMP_Text timerText;
     [Header("Player Status")]
     public Image hpBar;
@@ -144,6 +148,8 @@ public class UIManager : MonoBehaviour
         // --- DANG KY EVENT CHET DE HIEN BANG DIEM ---
         GameManagerGam105.OnPlayerDeath += ShowHighScoreBoard;
         GameManagerGam105.OnTimeChanged += UpdateTimerUI;
+        GameManagerGam105.OnScoreChanged += UpdateScoreUI; // NEW
+        GameManagerGam105.OnSessionCoinsChanged += UpdateCoinUI; // NEW
         PlayerController.OnHealthChanged += UpdateHealthUI;
         PlayerController.OnEnergyChanged += UpdateEnergyUI;
     }
@@ -166,6 +172,8 @@ public class UIManager : MonoBehaviour
         
         GameManagerGam105.OnPlayerDeath -= ShowHighScoreBoard;
         GameManagerGam105.OnTimeChanged -= UpdateTimerUI;
+        GameManagerGam105.OnScoreChanged -= UpdateScoreUI;
+        GameManagerGam105.OnSessionCoinsChanged -= UpdateCoinUI;
         PlayerController.OnHealthChanged -= UpdateHealthUI;
         PlayerController.OnEnergyChanged -= UpdateEnergyUI;
 
@@ -175,6 +183,22 @@ public class UIManager : MonoBehaviour
     #endregion
 
     #region Private Methods xu ly UI updates
+    private void UpdateScoreUI(int newScore)
+    {
+        if (scoreText != null)
+        {
+            scoreText.text = newScore.ToString("n0"); // Format co dau phay hang nghin
+        }
+    }
+
+    private void UpdateCoinUI(int newCoins)
+    {
+        if (coinText != null)
+        {
+            coinText.text = newCoins.ToString("n0");
+        }
+    }
+
     private void UpdateAttackUI(float newAttack)
     {
         if (atk_Text != null)

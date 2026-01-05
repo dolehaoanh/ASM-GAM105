@@ -57,11 +57,23 @@ public class BasicEnemy : EnemyLGD
             _animator.Update(0f);
         }
 
-        // Re-init health neu can thiet (tuy thuoc vao logic game, co the muon giu level cu hoac reset)
-        if (levelStats.Length > 0)
+        // InitializeHealth will be called by SetStats from Spawner for pooled objects
+        // But for safety, if levelStats is already valid, re-init
+        if (levelStats != null && levelStats.Length > 0)
         {
-            InitializeHealth(levelStats[currentLevel].maxHealth);
+             // Ensure currentLevel is within bounds
+             currentLevel = Mathf.Clamp(currentLevel, 0, levelStats.Length - 1);
+             InitializeHealth(levelStats[currentLevel].maxHealth);
         }
+    }
+
+    public void SetStats(EnemyInfomationGAM105 stat)
+    {
+        // Replaces the levelStats array with a single element array containing the passed stat
+        // This is safe because Spawner is the authority
+        this.levelStats = new EnemyInfomationGAM105[] { stat };
+        this.currentLevel = 0;
+        InitializeHealth(stat.maxHealth);
     }
 
     protected override void Update()

@@ -83,6 +83,10 @@ public class EnemyLGD : MonoBehaviour
             rb.velocity = Vector2.zero;
 #endif
         }
+        
+        // FIX: Ensure Collider is enabled (it was disabled in Die/Explode)
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
 
         // Reset HP Bar UI
         if (hpBarImage != null && hpBarImage.transform.parent != null)

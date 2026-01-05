@@ -72,9 +72,12 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (slime != null)
                 {
                     slime.poolTag = "Slime"; // Set tag cho pool
-                    if (slimeDataList.Count > levelIdx)
+                    
+                    // SAFE CLAMPING & INITIALIZATION
+                    if (slimeDataList != null && slimeDataList.Count > 0)
                     {
-                        slime.SetInfo(slimeDataList[levelIdx]);
+                        int safeIdx = Mathf.Clamp(levelIdx, 0, slimeDataList.Count - 1);
+                        slime.SetInfo(slimeDataList[safeIdx]);
                     }
                 }
             }
@@ -88,9 +91,12 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (basic != null)
                 {
                     basic.poolTag = "BasicEnemy"; // Set tag cho pool
-                    if (basicEnemyDataList.Count > levelIdx)
+                    
+                    // SAFE CLAMPING & INITIALIZATION
+                    if (basicEnemyDataList != null && basicEnemyDataList.Count > 0)
                     {
-                        basic.levelStats = new EnemyInfomationGAM105[] { basicEnemyDataList[levelIdx] };
+                        int safeIdx = Mathf.Clamp(levelIdx, 0, basicEnemyDataList.Count - 1);
+                        basic.SetStats(basicEnemyDataList[safeIdx]);
                     }
                 }
             }
@@ -104,9 +110,12 @@ public class EnemySpawnerGAM105 : MonoBehaviour
                 if (orc != null)
                 {
                     orc.poolTag = "Orc"; // Set tag cho pool
-                    if (orcDataList.Count > levelIdx)
+                    
+                    // SAFE CLAMPING & INITIALIZATION
+                    if (orcDataList != null && orcDataList.Count > 0)
                     {
-                        orc.SetInfo(orcDataList[levelIdx]);
+                         int safeIdx = Mathf.Clamp(levelIdx, 0, orcDataList.Count - 1);
+                         orc.SetInfo(orcDataList[safeIdx]);
                     }
                 }
             }

@@ -57,6 +57,21 @@ public class EnemyGAM105 : EnemyLGD
         }
     }
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        // Reset internal state for pooling
+        death = false;
+        levelChangeTimer = 0f;
+        isAttacking = false;
+        isHurting = false;
+        timer = 0f;
+        
+        // Ensure collider is enabled (redundant check if base does it, but good for safety if component caching differs)
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
+    }
+
     protected override void Update()
     {
         FlipEnemy();

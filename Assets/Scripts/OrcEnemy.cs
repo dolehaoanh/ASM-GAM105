@@ -54,6 +54,20 @@ public class OrcEnemy : EnemyLGD
         }
     }
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        // Reset internal state for pooling
+        death = false;
+        levelChangeTimer = 0f;
+        isAttacking = false;
+        isHurting = false;
+        timer = 0f;
+        
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
+    }
+
     protected override void Update()
     {
         FlipEnemy(); //Goi ham nay de dam bao facing cua sprite luon dung huong
