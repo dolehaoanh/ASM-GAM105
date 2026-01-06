@@ -1,6 +1,6 @@
 # Antigravity Rules
 
-Use this file to define rules, coding standards, and knowledge items that Antigravity must follow in this project.
+Su dung file nay de dinh nghia quy dinh, chuan chinh phuc va thong tin can tuan theo trong du an.
 
 ## Coding Standards
 <!-- Add your coding style rules here -->

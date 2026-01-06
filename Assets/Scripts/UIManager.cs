@@ -242,6 +242,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    /*
     private void UpdateSfxToggleUI(bool isMuted) // Tam thoi chua dung vi khi kich hoat thi Unity sap (crash)
     {
         if (sfxToggle != null)
@@ -250,6 +251,7 @@ public class UIManager : MonoBehaviour
             sfxToggle.isOn = !isMuted;
         }
     }
+    */
 
     // PHUONG THUC CHO BOW ICON TREN UI
     private void UpdateWeaponIcon(bool isBowActive)

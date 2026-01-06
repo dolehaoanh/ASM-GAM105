@@ -82,6 +82,7 @@ public class EnemyLGD : MonoBehaviour
 #else
             rb.velocity = Vector2.zero;
 #endif
+            rb.bodyType = RigidbodyType2D.Dynamic; // FIX: Reset lai body type ve Dynamic
         }
         
         // FIX: Ensure Collider is enabled (it was disabled in Die/Explode)

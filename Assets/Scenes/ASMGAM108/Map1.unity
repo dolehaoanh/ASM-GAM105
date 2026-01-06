@@ -542,6 +542,17 @@ Transform:
   - {fileID: 217099144}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &284183398 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1207516099100101297, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
+  m_PrefabInstance: {fileID: 6362668338457303269}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &324799640
 GameObject:
   m_ObjectHideFlags: 0
@@ -3583,6 +3594,17 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 0
+--- !u!114 &1760346402 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8922603496436998738, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
+  m_PrefabInstance: {fileID: 6362668338457303269}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1787385396
 GameObject:
   m_ObjectHideFlags: 0
@@ -4560,9 +4582,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1715495731}
     - target: {fileID: 5179498691244236046, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
+      propertyPath: coinText
+      value: 
+      objectReference: {fileID: 1760346402}
+    - target: {fileID: 5179498691244236046, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
       propertyPath: energyBar
       value: 
       objectReference: {fileID: 991808131}
+    - target: {fileID: 5179498691244236046, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
+      propertyPath: scoreText
+      value: 
+      objectReference: {fileID: 284183398}
     - target: {fileID: 5179498691244236046, guid: 4d1c23404a08d49bbb6294bad58d007c, type: 3}
       propertyPath: timerText
       value: 
